@@ -123,7 +123,7 @@ d.addEventListener('pointerdown',off);addEventListener('keydown',off,{once:true}
 </style>
 <div class="dsbar" id="dsBar" hidden><button type="button" class="dsnew" id="dsNew" aria-expanded="false" aria-controls="dsPre">+ Yeni uçak tasarla</button><div class="dspre" id="dsPre" hidden></div></div>
 <div class="items" id="items"></div>
-<div class="lnote" id="lnote">Savaş uçakları, 2026 itibarıyla aktif hizmetteki ve yaygın yayımlanan sıralamalarda öne çıkan uçaklardan derlendi; liste sıra değil, katalogdur. İHA, SİHA, insansız savaş uçakları ve askerî dronlar yalnızca gövde biçimiyle, silahsız modellenmiştir.</div>
+<div class="lnote" id="lnote">Günümüz savaş uçakları, 2026 itibarıyla aktif hizmetteki ve yaygın yayımlanan sıralamalarda öne çıkan uçaklardan derlendi; liste sıra değil, katalogdur. Birinci ve İkinci Dünya Savaşı bölümlerinde pervaneli tek, çift ve üç kanatlı tarihî uçaklar vardır; bunların namlu, bomba ve roketleri “Silahlar” düğmesiyle gösterilir. İHA, SİHA, insansız savaş uçakları ve askerî dronlar yalnızca gövde biçimiyle, silahsız modellenmiştir.</div>
 </aside>
 <style>
 .view{position:relative;background:var(--pap);overflow:hidden;touch-action:none}
@@ -161,6 +161,7 @@ d.addEventListener('pointerdown',off);addEventListener('keydown',off,{once:true}
 <button class="vb" id="tGrid" aria-pressed="true">Izgara</button>
 <button class="vb" id="tGear" aria-pressed="true">İniş takımı</button>
 <button class="vb" id="tTank" aria-pressed="true">Yakıt tankları</button>
+<button class="vb" id="tArm" aria-pressed="true" hidden>Silahlar</button>
 <button class="vb" id="tUw" aria-pressed="true" hidden>Su altı gövdesi</button>
 <button class="vb" id="tAuto" aria-pressed="false">Otomatik döndür</button>
 </div>
@@ -556,7 +557,7 @@ table.gup{width:100%;border-collapse:collapse;margin:4px 0 10px}table.gup th{tex
 .gpt b{min-width:7em}.gsw{display:inline-block;width:26px;height:18px;border-radius:4px;vertical-align:middle;border:1px solid rgba(255,255,255,.35)}
 .gpy{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:6px 0}
 .gpyb{min-height:52px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.gpyb b{font-size:1.1em}.gpyb.ir{border-color:#6fb7ff}.gpyb.rd{border-color:#b98cff}.gpyb.bmb{border-color:#e0b33a}
+.gpyb b{font-size:1.1em}.gpyb.ir{border-color:#6fb7ff}.gpyb.rd{border-color:#b98cff}.gpyb.rk{border-color:#ff8f5a}.gwl{margin:4px 0;padding-left:18px;text-align:left}.gpyb.bmb{border-color:#e0b33a}
 .gseg2{flex-wrap:wrap}.gseg2 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.gseg2 small{opacity:.75;font-size:.8em}
 
 #mwSplash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 55%,#3a1606 0,#120806 55%,#050302 100%);transition:opacity .45s;color:#f2d27a;font:500 15px/1.3 system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -1024,19 +1025,166 @@ pods:[[0,[[3.2,.2,1.1,.9],[3.9,.6,1.7,.9],[5.2,.55,1.6,.9],[6.9,.22,1.25,.85]]]]
 ].map(a=>({...a,hel:1,heli:1,nt:HNT+(a.nt?' '+a.nt:'')}));
 A.push(...HEL);
 A.push(...RKT,...SHP);
+/* ---------- v21: Birinci ve İkinci Dünya Savaşı'nın pervaneli uçakları ----------
+   w2: üst (ya da üç kanatlıda üst ve alt) ek kanatlar, dp: dikme panellerinin yarı açıklıktaki yeri, d1: tek dikme,
+   gun: [x|null, y, z|null, boy, r] namlu (null: kanadın hücum kenarı), sto: ['b'|'r'|'t', y, x kayması, boy, r] kanat ya da gövde altı yük.
+   wp: tarihî silahlar (metin), am: oyundaki mermi/roket/bomba, gn: oyundaki makineli ve top sayısı, gs: oyun değerleri [çeviklik, yatış, dengelilik] */
+const wTan=d=>Math.tan(d*DEG);
+/* köşeleri yuvarlatılmış düz kanat */
+const RT=(y0,x0,c0,b,sw,c1,z0,dih,t,t1)=>{const f=y=>{const u=(y-y0)/(b-y0);return[x0+(y-y0)*wTan(sw),z0+(y-y0)*wTan(dih||0),c0+(c1-c0)*u,(t||.12)+((t1??t??.12)-(t||.12))*u]};
+return[[y0,1,0],[y0+.86*(b-y0),1,0],[y0+.95*(b-y0),.84,.09],[b,.42,.36]].map(([y,k,s])=>{const[x,z,c,q]=f(y);return[x+s*c,y,z,c*k,q]})};
+/* eliptik kanat */
+const EL=(y0,x0,c0,b,z0,dih,t)=>[0,.25,.45,.62,.76,.87,.95,1].map(u=>{const c=c0*Math.max(.16,Math.sqrt(1-u*u)),y=y0+(b-y0)*u;return[x0+.38*(c0-c),y,z0+(y-y0)*wTan(dih||0),c,t||.12]});
+/* kırık (martı) kanat: ara noktalar + yuvarlak uç */
+const GL=(P,t)=>{const n=P.length,a=P[n-2],b=P[n-1],m=u=>a.map((v,i)=>v+(b[i]-v)*u);return[...P.slice(0,n-1),m(.8),m(.94),b].map((q,i)=>{const k=i===n-1?1:i===n?.86:i===n+1?.45:1;return[q[0]+(1-k)*.55*q[3],q[1],q[2],q[3]*k,t||.13]})};
+/* dikey kuyruk, üstü yuvarlak */
+const VT=(x0,c0,z0,h,sw,c1,y)=>[[0,1,0],[.72,1,0],[.92,.82,.1],[1,.5,.3]].map(([u,k,s])=>{const c=c0+(c1-c0)*u;return[x0+h*u*wTan(sw)+s*c,y||0,z0+h*u,c*k,.09]});
+/* yıldız motorlu burun: göbek + kaporta */
+const RC=(x,r,z)=>[[0,.01,z+.01,z-.01,2],[.08,.08,z+.08,z-.08,2],[x-.03,.13,z+.13,z-.13,2],[x-.01,r*.86,z+r*.86,z-r*.86,2],[x+.12,r,z+r,z-r,2]];
+/* açık kokpit: ön cam ve başlık */
+const OCK=(x,z)=>[[x,0,z+.02,z-.1],[x+.12,.17,z+.22,z-.1],[x+.2,.18,z+.12,z-.1],[x+.75,.17,z+.1,z-.1],[x+.95,0,z+.03,z-.1]];
+const ERA=[
+{id:'e3',n:'Fokker E.III Eindecker',c:'Almanya',k:'ww1',r:'Tek kanatlı avcı',yr:'1915',vk:140,L:7.2,S:9.52,H:2.4,cr:1,w:610,mt:'Tek kanat (omuzdan bağlı)',
+wp:{g:['1 × 7,92 mm LMG 08/15 “Spandau” (pervane aralığından ateş eder)']},am:{mg:500,ca:0,rk:0,bmb:0,fl:0},gn:[1,0],gs:[52,46,58],
+nt:'Pervane kanatları arasından ateş edebilen makineli tüfeğiyle ilk gerçek avcılardan biri. Kanat gergi telleri modelde gösterilmez.',g:{
+fus:[...RC(.32,.5,0),[1.05,.5,.48,-.5,2.4],[1.45,.42,.44,-.46,3.6],[3,.38,.4,-.44,4],[5,.22,.28,-.3,4],[6.6,.05,.14,-.12,3],[6.8,.02,.1,-.06,3]],can:OCK(2.35,.4),rad:[[.27,0,0,.42]],
+wing:[RT(.4,1.3,1.8,4.76,1,1.65,.18,0,.09)],hs:[RT(.04,5.75,1,1.35,18,.75,.05,0,.06)],vt:[VT(6.15,1.05,-.2,.95,4,.7)],
+kz:[[1.55,.22,.42,1.95,.02,1.15,.022],[2.3,.22,.4,1.95,.02,1.15,.022]],pr:[[.2,0,0,1.25,2,'x',1.1,0,1.1]],gun:[[.9,.12,.56,1,.035]]}},
+{id:'camel',n:'Sopwith Camel',c:'Birleşik Krallık',k:'ww1',r:'Çift kanatlı avcı',yr:'1917',vk:182,L:5.715,S:8.53,H:2.59,cr:1,w:659,mt:'Çift kanat',
+wp:{g:['2 × 7,7 mm Vickers makineli tüfek'],b:['4 × 9 kg Cooper bombası (yer hedefleri için)']},am:{mg:500,ca:0,rk:0,bmb:4,fl:0},gn:[2,0],gs:[84,78,24],
+nt:'Adını silahların üzerindeki kambur kaportadan alır. Çok çevik ama uçurması zor bir uçaktı; oyunda da dengesi düşüktür.',g:{
+fus:[...RC(.3,.5,0),[.85,.5,.5,-.5,2.4],[1.15,.44,.58,-.5,3.2],[2,.42,.56,-.5,3.6],[2.8,.36,.4,-.44,3.8],[4.6,.14,.2,-.16,3.6],[5.35,.03,.1,-.02,3]],can:OCK(1.95,.5),rad:[[.25,0,0,.42]],
+wing:[RT(.42,1.15,1.37,4.26,0,1.37,-.42,5,.08)],w2:[RT(0,.68,1.37,4.26,0,1.37,1.12,0,.08)],dp:[[2.75]],
+hs:[RT(.04,4.35,.95,1.25,14,.6,.12,0,.06)],vt:[VT(4.75,.85,-.02,.95,10,.6)],pr:[[.18,0,0,1.25,2,'x',.9,0,1.1]],gun:[[1,.14,.62,.85,.032]],sto:[['b',.22,0,.5,.075],['b',.55,0,.5,.075]]}},
+{id:'dr1',n:'Fokker Dr.I',c:'Almanya',k:'ww1',r:'Üç kanatlı avcı',yr:'1917',vk:180,L:5.77,S:7.19,H:2.95,cr:1,w:586,mt:'Üç kanat',
+wp:{g:['2 × 7,92 mm LMG 08/15 “Spandau” makineli tüfek']},am:{mg:600,ca:0,rk:0,bmb:0,fl:0},gn:[2,0],gs:[90,82,26],
+nt:'Üst üste üç kısa kanadıyla çok iyi tırmanır ve dar döner. Kâğıt makette orta kanat Ü parçasındadır; üst ve alt kanat ayrı parçalardır.',g:{
+fus:[...RC(.3,.5,0),[.9,.5,.5,-.5,2.4],[1.2,.42,.5,-.48,3.4],[2.6,.38,.42,-.42,3.8],[4.6,.14,.2,-.14,3.6],[5.35,.03,.1,0,3]],can:OCK(1.95,.44),rad:[[.25,0,0,.42]],
+wing:[RT(.4,.95,1.02,3.12,0,1.02,.36,0,.13)],w2:[RT(0,.62,1.02,3.595,0,1.02,1.2,0,.13),RT(0,1.25,1.02,2.86,0,1.02,-.52,0,.13)],dp:[[2.45],[2.45]],d1:1,
+hs:[RT(.04,4.35,.95,1.25,24,.55,.14,0,.06)],vt:[VT(4.95,.8,-.05,.85,2,.6)],pr:[[.18,0,0,1.3,2,'x',1.2,0,1.1]],gun:[[.95,.14,.56,.95,.033]]}},
+{id:'d7',n:'Fokker D.VII',c:'Almanya',k:'ww1',r:'Çift kanatlı avcı',yr:'1918',vk:189,L:6.95,S:8.9,H:2.75,cr:1,w:906,mt:'Çift kanat',
+wp:{g:['2 × 7,92 mm LMG 08/15 “Spandau” makineli tüfek']},am:{mg:700,ca:0,rk:0,bmb:0,fl:0},gn:[2,0],gs:[74,66,56],
+nt:'Kalın kanat kesiti sayesinde düşük hızda bile dengesini korur; döneminin en iyi avcılarından sayılır.',g:{
+fus:[[0,.02,.04,-.04,2],[.14,.14,.16,-.16,2],[.24,.16,.18,-.18,2],[.26,.36,.42,-.46,5],[.9,.42,.52,-.5,5],[2.3,.42,.5,-.5,5],[3.2,.38,.44,-.46,5],[5.4,.16,.24,-.16,4],[6.4,.03,.12,.02,3]],can:OCK(2.6,.42),
+wing:[RT(.42,1.65,1.2,3.5,0,1.15,-.42,0,.14)],w2:[RT(0,.95,1.6,4.45,0,1.45,1.12,0,.14)],dp:[[2.45]],
+hs:[RT(.04,5.3,1.15,1.6,22,.65,.16,0,.06)],vt:[VT(5.75,1.15,.05,.95,18,.7)],pr:[[.18,0,0,1.4,2,'x',.8,0,1.1]],gun:[[1.25,.14,.58,.95,.033]]}},
+{id:'spad13',n:'SPAD S.XIII',c:'Fransa',k:'ww1',r:'Çift kanatlı hızlı avcı',yr:'1917',vk:211,L:6.25,S:8.25,H:2.6,cr:1,w:856.5,mt:'Çift kanat',
+wp:{g:['2 × 7,7 mm Vickers makineli tüfek'],b:['4 × 11 kg Cooper bombası']},am:{mg:760,ca:0,rk:0,bmb:4,fl:0},gn:[2,0],gs:[62,58,52],
+nt:'Sağlam gövdesi ve güçlü V8 motoruyla dalışta çok hızlıydı. Radyatör yuvarlak buruna yerleştirilmiştir.',g:{
+fus:[[0,.02,.04,-.04,2],[.1,.1,.12,-.12,2],[.24,.14,.16,-.16,2],[.27,.44,.46,-.46,2.2],[.5,.5,.5,-.5,2.3],[1.4,.46,.52,-.52,3],[2.6,.42,.5,-.5,3.4],[4.4,.22,.3,-.24,3.4],[5.8,.04,.14,0,3]],can:OCK(2.25,.48),rad:[[.24,0,0,.38]],
+wing:[RT(.45,1.35,1.3,4,0,1.3,-.46,0,.07)],w2:[RT(0,1.15,1.4,4.125,0,1.4,.98,0,.07)],dp:[[1.75,3.1]],
+hs:[RT(.04,4.9,1.05,1.55,20,.6,.18,0,.06)],vt:[VT(5.05,1.2,.08,1,22,.7)],pr:[[.17,0,0,1.25,2,'x',1,0,1.1]],gun:[[1.15,.15,.6,.95,.032]],sto:[['b',.25,0,.55,.08],['b',.6,0,.55,.08]]}},
+{id:'gotha',n:'Gotha G.V',c:'Almanya',k:'ww1',r:'Çift motorlu ağır bombardıman',yr:'1917',vk:140,L:12.36,S:23.7,H:4.3,cr:3,w:3975,mt:'Çift kanat, iki itici pervane',
+wp:{g:['2–3 × 7,92 mm Parabellum makineli tüfek (burunda ve sırtta)'],b:['14 × 25 kg bomba']},am:{mg:600,ca:0,rk:0,bmb:14,fl:0},gn:[2,0],gs:[24,18,74],
+nt:'Pervaneler motorların arkasındadır ve uçağı iter. Oyunda silahlar öne sabitlenmiştir.',g:{
+fus:[[0,.18,.12,-.1,2.4],[.12,.4,.36,-.36,3],[.7,.55,.6,-.6,4],[3,.62,.66,-.66,4.4],[6,.58,.62,-.6,4.4],[9,.36,.46,-.28,4],[11.7,.08,.24,.02,3]],can:[[2.3,0,.68,.5],[2.5,.24,.92,.5],[2.65,.26,.8,.5],[3.6,.24,.74,.5],[3.8,0,.68,.5]],
+wing:[RT(.6,3.7,2.35,10.9,3.5,2.05,-.55,1.5,.07)],w2:[RT(0,3.35,2.35,11.85,3.5,2.05,1.75,0,.07)],dp:[[2.15,5.3,8.7]],
+pods:[{y:2.15,s:[[3.35,.12,.3,.02,2.4],[3.5,.36,.62,-.22,2.8],[4.9,.4,.66,-.26,2.8],[5.8,.2,.44,-.02,2.4],[6.05,.1,.3,.1,2]]}],
+hs:[RT(.05,10.4,1.7,2.1,14,1.05,.3,0,.06)],vt:[VT(10.9,1.45,.12,1.45,14,.95)],pr:[[6.05,2.15,.2,1.5,2,'x',.9,0,1.1]],gun:[[.35,.08,.68,1,.03]],sto:[['b',0,-.6,1.1,.13],['b',.34,-.6,1.1,.13],['b',.34,.7,1.1,.13]]}},
+
+{id:'spitfire',n:'Supermarine Spitfire Mk V',c:'Birleşik Krallık',k:'ww2',r:'Tek kanatlı avcı',yr:'1938 (Mk V: 1941)',vk:595,L:9.12,S:11.23,H:3.48,cr:1,w:3039,mt:'Tek kanat, eliptik',
+wp:{g:['2 × 20 mm Hispano top','4 × 7,7 mm Browning makineli tüfek'],b:['1 × 227 kg bomba (gövde altı)']},am:{mg:900,ca:240,rk:0,bmb:1,fl:0},gn:[4,2],gs:[82,76,58],
+nt:'Eliptik kanat ucu makette düz köşelerle çok parçalı çizilir. Ölçüler Mk Vb içindir.',g:{
+fus:[[0,.01,.01,-.01,2],[.12,.13,.13,-.13,2],[.35,.25,.25,-.25,2],[.62,.32,.32,-.34,2.1],[.9,.36,.4,-.46,2.3],[2,.41,.5,-.6,2.5],[3.2,.44,.56,-.66,2.5],[4.4,.42,.6,-.6,2.4],[5.6,.32,.5,-.44,2.3],[7.4,.16,.36,-.14,2.2],[8.7,.04,.24,.04,2]],
+can:[[3.15,0,.56,.45],[3.5,.24,.86,.45],[3.9,.28,1,.45],[4.6,.26,.92,.45],[5.5,.12,.62,.4],[5.9,0,.48,.35]],
+wing:[EL(.42,2.45,2.55,5.61,-.42,6,.12)],hs:[EL(.05,7.35,1.25,1.6,.28,0,.09)],vt:[VT(7.55,1.5,.2,1.3,18,.8)],
+pods:[{y:1.45,np:1,s:[[3.35,.08,-.4,-.5,3],[3.5,.27,-.36,-.68,3.4],[4.2,.27,-.36,-.68,3.4],[4.5,.08,-.38,-.48,3]]}],
+pr:[[.32,0,0,1.6,3,'x',.4]],gun:[[null,2.05,null,.75,.035],[null,3.1,null,.06,.02],[null,3.45,null,.06,.02]],sto:[['b',0,0,1.35,.17]]}},
+{id:'bf109',n:'Messerschmitt Bf 109 G-6',c:'Almanya',k:'ww2',r:'Tek kanatlı avcı',yr:'1937 (G serisi: 1942)',vk:642,L:8.95,S:9.925,H:2.6,cr:1,w:3400,mt:'Tek kanat',
+wp:{g:['1 × 20 mm MG 151/20 top (pervane göbeğinden)','2 × 13 mm MG 131 makineli tüfek'],r:['2 × 21 cm WGr 21 roket'],b:['1 × 250 kg ya da 4 × 50 kg bomba']},am:{mg:600,ca:150,rk:2,bmb:1,fl:0},gn:[2,1],gs:[74,70,52],
+nt:'Azami hız 6.300 m yükseklikteki değerdir. Topu pervane göbeğinin içinden ateş eder.',g:{
+fus:[[0,.05,.05,-.05,2],[.1,.14,.14,-.14,2],[.35,.27,.27,-.27,2],[.6,.34,.34,-.36,2.1],[.9,.38,.46,-.48,2.4],[2.4,.42,.56,-.58,2.6],[3.6,.42,.56,-.62,2.6],[4.6,.38,.56,-.52,2.4],[6,.26,.44,-.3,2.2],[7.6,.12,.32,-.06,2],[8.6,.04,.24,.06,2]],
+can:[[3,0,.56,.45],[3.3,.25,.86,.45],[3.8,.27,.94,.45],[4.5,.25,.92,.45],[4.7,.2,.78,.45],[5.6,0,.5,.4]],
+wing:[RT(.42,2.4,2.1,4.96,2.5,1.05,-.45,6.5,.13,.11)],hs:[RT(.05,7.3,1.1,1.5,8,.7,.62,0,.09)],vt:[VT(7.3,1.55,.2,1.2,24,.75)],
+pods:[{y:1.35,np:1,s:[[3.4,.08,-.4,-.48,3],[3.55,.34,-.34,-.6,3.4],[4.2,.34,-.34,-.58,3.4],[4.45,.08,-.36,-.46,3]]}],
+pr:[[.32,0,0,1.5,3,'x',.4,0,1.2]],gun:[[.02,0,0,.1,.03],[1.5,.14,.5,.55,.028]],sto:[['t',2.75,-.35,1.3,.13]]}},
+{id:'p51',n:'P-51D Mustang',c:'ABD',k:'ww2',r:'Uzun menzilli eskort avcısı',yr:'1942 (D: 1944)',vk:708,L:9.83,S:11.28,H:4.08,cr:1,w:5490,mt:'Tek kanat',
+wp:{g:['6 × 12,7 mm AN/M2 Browning makineli tüfek'],r:['6 ya da 10 × 127 mm HVAR roket'],b:['2 × 454 kg’a kadar bomba']},am:{mg:1800,ca:0,rk:6,bmb:2,fl:0},gn:[6,0],gs:[74,66,64],
+nt:'Kanat altı yakıt tanklarıyla bombardıman uçaklarına hedefe kadar eşlik edebiliyordu.',g:{
+fus:[[0,.02,.02,-.02,2],[.12,.13,.13,-.13,2],[.4,.27,.27,-.28,2],[.65,.33,.33,-.36,2.2],[1,.37,.42,-.5,2.6],[2.4,.42,.5,-.58,2.8],[3.8,.45,.56,-.66,2.8],[4.6,.45,.6,-.72,2.8],[5.2,.43,.6,-1.05,2.8],[6,.38,.54,-1,2.6],[7,.26,.46,-.56,2.4],[8.4,.12,.34,-.14,2.2],[9.4,.04,.24,.02,2]],
+can:[[3.3,0,.54,.45],[3.65,.26,.84,.45],[4.1,.32,1.05,.45],[4.8,.3,1,.45],[5.6,.16,.78,.45],[6.1,0,.54,.4]],
+wing:[RT(.44,2.9,2.7,5.64,3.5,1.25,-.46,5,.14,.11)],hs:[RT(.05,8.1,1.25,2,7,.7,.36,0,.09)],vt:[VT(7.95,1.75,.26,1.4,24,.8)],
+pr:[[.34,0,0,1.7,4,'x',.4]],gun:[[null,2.15,null,.14,.028],[null,2.4,null,.14,.028],[null,2.65,null,.14,.028]],sto:[['r',3.2,0,1.7,.07],['r',3.65,0,1.7,.07],['r',4.1,0,1.7,.07]]}},
+{id:'zero',n:'Mitsubishi A6M2 Zero',c:'Japonya',k:'ww2',r:'Uçak gemisi avcısı',yr:'1940',vk:533,L:9.06,S:12,H:3.05,cr:1,w:2796,mt:'Tek kanat',
+wp:{g:['2 × 20 mm Type 99 top','2 × 7,7 mm Type 97 makineli tüfek'],b:['2 × 60 kg bomba']},am:{mg:1000,ca:120,rk:0,bmb:2,fl:0},gn:[2,2],gs:[90,72,54],
+nt:'Çok hafif yapısı sayesinde uzun menzilli ve çok çevikti; zırhı ise yoktu.',g:{
+fus:[...RC(.5,.56,0),[1.3,.58,.58,-.6,2.1],[2.4,.5,.56,-.6,2.2],[3.8,.46,.56,-.58,2.3],[5.4,.34,.46,-.38,2.2],[7.2,.16,.3,-.08,2],[8.8,.03,.16,.06,2]],rad:[[.45,0,0,.48]],
+can:[[2.5,0,.56,.45],[2.85,.26,.88,.45],[3.3,.32,1.04,.45],[4.6,.3,.98,.45],[5.6,.14,.66,.4],[5.9,0,.46,.35]],
+wing:[RT(.48,2.1,2.45,6,2,1.15,-.42,5.5,.13,.1)],hs:[RT(.05,7.2,1.2,2.1,10,.6,.24,0,.09)],vt:[VT(7.35,1.5,.18,1.3,22,.7)],
+pr:[[.32,0,0,1.45,3,'x',.4]],gun:[[null,2.55,null,.3,.032],[1.35,.15,.56,.5,.022]],sto:[['b',3.4,0,1,.12]]}},
+{id:'fw190',n:'Focke-Wulf Fw 190 A-8',c:'Almanya',k:'ww2',r:'Ağır silahlı avcı',yr:'1941 (A-8: 1944)',vk:652,L:8.95,S:10.506,H:3.15,cr:1,w:4900,mt:'Tek kanat',
+wp:{g:['4 × 20 mm MG 151/20 top','2 × 13 mm MG 131 makineli tüfek'],r:['2 × 21 cm WGr 21 roket'],b:['Gövde altında 1 bomba ya da kanat altında 4 bomba']},am:{mg:950,ca:500,rk:2,bmb:4,fl:0},gn:[2,4],gs:[70,88,56],
+nt:'Geniş gövdeli yıldız motoru ve hızlı yatışıyla bilinir.',g:{
+fus:[...RC(.5,.6,0),[1.4,.62,.62,-.64,2.1],[2.2,.52,.62,-.64,2.4],[3.6,.45,.62,-.62,2.6],[5,.32,.54,-.42,2.4],[6.8,.16,.4,-.12,2.2],[8.6,.04,.24,.06,2]],rad:[[.45,0,0,.52]],
+can:[[2.6,0,.62,.5],[3,.25,.94,.5],[3.4,.3,1.06,.5],[4.2,.27,.96,.5],[5.1,.12,.66,.45],[5.5,0,.5,.4]],
+wing:[RT(.5,2.25,2.3,5.25,3,1.2,-.48,5,.14,.11)],hs:[RT(.05,7.15,1.15,1.8,7,.8,.34,0,.09)],vt:[VT(7.1,1.75,.22,1.35,18,.85)],
+pr:[[.32,0,0,1.6,3,'x',.4,0,1.35]],gun:[[null,.95,null,.5,.035],[null,2.35,null,.55,.035],[1.5,.16,.61,.5,.026]],sto:[['b',0,0,1.6,.2]]}},
+{id:'il2',n:'İlyuşin Il-2 Şturmovik',c:'Sovyetler Birliği',k:'ww2',r:'Zırhlı taarruz uçağı',yr:'1941',vk:410,L:11.65,S:14.6,H:4.17,cr:2,w:6360,mt:'Tek kanat',
+wp:{g:['2 × 23 mm VYa-23 top','2 × 7,62 mm ShKAS makineli tüfek','1 × 12,7 mm arka makineli tüfek'],r:['8 × RS-82 ya da 4 × RS-132 roket'],b:['6 × 100 kg’a kadar bomba']},am:{mg:1500,ca:300,rk:8,bmb:6,fl:0},gn:[2,2],gs:[42,36,72],
+nt:'Motoru ve mürettebatı saran zırh gövdesiyle yer hedeflerine karşı kullanıldı. Oyunda arka tüfek kullanılmaz.',g:{
+fus:[[0,.02,.02,-.02,2],[.14,.14,.14,-.14,2],[.42,.28,.28,-.28,2],[.66,.36,.38,-.4,2.3],[1.2,.45,.5,-.56,2.7],[3,.5,.6,-.7,2.8],[5,.5,.62,-.68,2.8],[6.6,.4,.56,-.5,2.6],[8.8,.22,.42,-.18,2.3],[11,.05,.26,.04,2]],
+can:[[3.3,0,.6,.5],[3.7,.3,.94,.5],[4.2,.34,1.14,.5],[5.6,.33,1.1,.5],[6.5,.24,.9,.5],[7.1,0,.56,.45]],
+wing:[RT(.5,2.75,2.9,7.3,6,1.45,-.5,4,.14,.11)],hs:[RT(.05,9.2,1.5,2.5,9,.9,.36,0,.09)],vt:[VT(9.4,1.75,.24,1.55,18,.95)],
+pods:[{y:1.75,np:1,s:[[2.35,.1,-.5,-.62,2.4],[2.6,.28,-.36,-.86,2.6],[4.4,.28,-.36,-.86,2.6],[5.3,.08,-.4,-.56,2.4]]}],
+pr:[[.36,0,0,1.65,3,'x',.4,0,1.2]],gun:[[null,2.4,null,.85,.04],[null,2.75,null,.2,.022],[6.1,0,.86,-1.05,.025]],sto:[['r',3.5,0,.95,.055],['r',3.85,0,.95,.055],['r',4.2,0,.95,.055],['r',4.55,0,.95,.055]]}},
+{id:'ju87',n:'Junkers Ju 87 D Stuka',c:'Almanya',k:'ww2',r:'Pike bombardıman uçağı',yr:'1936 (D: 1941)',vk:410,L:11.5,S:13.8,H:3.89,cr:2,w:6600,mt:'Tek kanat, ters martı biçimi',
+wp:{g:['2 × 7,92 mm MG 17 makineli tüfek','2 × 7,92 mm arka makineli tüfek'],b:['1 × 250 kg (gövde altı) + 4 × 50 kg bomba']},am:{mg:2000,ca:0,rk:0,bmb:5,fl:0},gn:[2,0],gs:[46,40,70],
+nt:'Kanadı ters martı biçiminde kırıktır; iniş takımı kaportalıdır ve toplanmaz. Oyunda arka tüfek kullanılmaz.',g:{
+fus:[[0,.02,.02,-.02,2],[.12,.14,.14,-.14,2],[.4,.27,.27,-.27,2],[.62,.36,.38,-.42,2.3],[1.1,.44,.5,-.66,2.6],[2.6,.48,.6,-.68,2.8],[4.4,.48,.62,-.6,2.8],[6.4,.38,.54,-.42,2.6],[8.6,.2,.4,-.12,2.3],[10.8,.05,.26,.06,2]],
+can:[[2.9,0,.6,.5],[3.3,.32,1,.5],[3.8,.36,1.22,.5],[5.8,.34,1.16,.5],[6.5,.24,.92,.5],[7,0,.56,.45]],
+wing:[GL([[2.95,.48,-.35,2.7],[3.1,2.1,-.8,2.5],[3.75,6.9,-.1,1.3]],.14)],hs:[RT(.05,9.2,1.35,2.45,3,1.05,.42,0,.09)],vt:[VT(9.4,1.7,.26,1.45,10,1.05)],
+pods:[{y:2.1,np:1,s:[[2.55,.06,-1.45,-1.6,2.4],[2.75,.2,-1,-1.95,2.6],[3.4,.23,-.7,-2.02,2.6],[4.1,.2,-.7,-1.9,2.6],[4.75,.05,-.85,-1.25,2.4]]}],
+pr:[[.32,0,0,1.7,3,'x',.4,0,1.2]],gun:[[null,2.75,null,.18,.022],[6.2,.05,.86,-1,.02]],sto:[['b',0,-.1,1.7,.19],['b',4,0,1.1,.1],['b',4.5,0,1.1,.1]]}},
+{id:'p38',n:'P-38L Lightning',c:'ABD',k:'ww2',r:'Çift kuyruk kirişli ağır avcı',yr:'1941',vk:666,L:11.53,S:15.85,H:3.91,cr:1,w:9798,mt:'Tek kanat, iki motor',
+wp:{g:['1 × 20 mm Hispano top','4 × 12,7 mm M2 Browning makineli tüfek'],r:['4 × üçlü 114 mm M10 roket tüpü'],b:['2 × 907 kg’a kadar bomba']},am:{mg:2000,ca:150,rk:12,bmb:2,fl:0},gn:[4,1],gs:[60,48,70],
+nt:'Bütün silahları burundadır. İki motorun pervaneleri ters yönlere döner; iniş takımı burun tekerleklidir.',g:{
+fus:[[.35,.02,-.05,-.12,2],[.7,.24,.2,-.3,2.2],[1.4,.42,.46,-.5,2.4],[2.6,.5,.58,-.62,2.5],[4.2,.48,.6,-.6,2.5],[5.6,.34,.4,-.4,2.3],[6.7,.06,.12,-.1,2]],
+can:[[2.5,0,.54,.45],[3,.3,.92,.45],[3.5,.36,1.08,.45],[4.4,.32,1,.45],[5.3,.14,.62,.35],[5.6,0,.4,.3]],
+wing:[RT(.48,3.35,2.75,7.92,4.5,.95,-.12,5.6,.15,.11)],
+pods:[{y:2.45,s:[[0,.03,.13,.07,2],[.35,.24,.34,-.14,2],[.6,.36,.48,-.32,2.2],[1.6,.42,.56,-.5,2.4],[3.8,.42,.54,-.4,2.4],[5.6,.36,.44,-.26,2.3],[8,.26,.36,-.1,2.2],[11,.1,.26,.06,2]]}],
+hs:[RT(.03,9.8,1.1,3.25,0,1.05,.2,0,.09)],vt:[VT(9.75,1.65,.2,1,14,.9,2.45),[[10,2.45,.05,1.2,.09],[10.3,2.45,-.5,.7,.09]]],
+pr:[[.32,2.45,.1,1.75,3,'x',.4]],gun:[[.95,0,.1,.7,.032],[1,.16,.14,.6,.026],[1.05,.22,-.02,.6,.026]],sto:[['t',3.6,-.2,1.6,.15],['t',4.05,-.2,1.6,.15]]}},
+{id:'corsair',n:'F4U-4 Corsair',c:'ABD',k:'ww2',r:'Uçak gemisi avcı-bombardımanı',yr:'1942 (F4U-4: 1944)',vk:717,L:10.26,S:12.5,H:4.5,cr:1,w:6650,mt:'Tek kanat, ters martı biçimi',
+wp:{g:['6 × 12,7 mm M2 Browning makineli tüfek'],r:['8 × 127 mm HVAR roket'],b:['1.800 kg’a kadar bomba']},am:{mg:2350,ca:0,rk:8,bmb:3,fl:0},gn:[6,0],gs:[68,74,60],
+nt:'Ters martı kanat, dev pervanenin yere değmeden kısa iniş takımıyla kullanılmasını sağlar.',g:{
+fus:[...RC(.6,.64,0),[1.5,.66,.66,-.68,2.1],[3,.6,.66,-.66,2.2],[4.8,.52,.62,-.58,2.3],[6.4,.38,.52,-.36,2.2],[8.2,.18,.36,-.06,2],[9.7,.04,.2,.08,2]],rad:[[.55,0,0,.56]],
+can:[[3.9,0,.66,.5],[4.25,.28,.96,.5],[4.7,.33,1.12,.5],[5.4,.3,1.02,.5],[6.3,.14,.68,.45],[6.7,0,.5,.4]],
+wing:[GL([[2.65,.6,-.2,2.7],[2.7,1.95,-.78,2.55],[3.2,6.25,-.05,1.35]],.14)],hs:[RT(.05,8,1.35,2.5,8,.8,.36,0,.09)],vt:[VT(7.75,1.6,.28,1.5,16,.9)],
+pr:[[.36,0,0,2,4,'x',.4]],gun:[[null,2.75,null,.08,.028],[null,3,null,.08,.028],[null,3.25,null,.08,.028]],sto:[['r',3.7,0,1.7,.07],['r',4.05,0,1.7,.07],['r',4.4,0,1.7,.07],['r',4.75,0,1.7,.07]]}},
+{id:'b17',n:'B-17G Flying Fortress',c:'ABD',k:'ww2',r:'Dört motorlu ağır bombardıman',yr:'1938 (G: 1943)',vk:472,L:22.66,S:31.62,H:5.82,cr:10,w:29700,mt:'Tek kanat, dört motor',
+wp:{g:['13 × 12,7 mm M2 Browning makineli tüfek (kuleler, burun, yanlar, kuyruk)'],b:['Kısa menzilde 3.600 kg, uzun menzilde 2.000 kg bomba (gövde içinde)']},am:{mg:3000,ca:0,rk:0,bmb:16,fl:0},gn:[4,0],gs:[20,14,80],
+nt:'Bombalar gövde içindeki yuvada taşınır, dışarıdan görünmez. Oyunda yalnızca öne ateş eden tüfekler kullanılır.',g:{
+fus:[[0,.1,.1,-.2,2],[.25,.5,.5,-.6,2],[.9,.82,.82,-.9,2.1],[2.6,1.05,1.06,-1.05,2.1],[6,1.12,1.15,-1.12,2.1],[11,1.08,1.1,-1.08,2.1],[15,.86,.98,-.66,2.1],[19,.5,.8,-.1,2.1],[21.6,.24,.56,.14,2.1],[22.3,.12,.42,.22,2]],
+can:[[2.6,0,1.05,.9],[3.3,.6,1.5,.9],[4,.66,1.72,.9],[5,.6,1.55,.9],[5.8,0,1.12,.9]],
+wing:[RT(1.05,5.6,5.6,15.8,8,2.35,-.45,4.5,.16,.11)],hs:[RT(.2,17.3,3,6.55,11,1.4,.5,0,.1)],vt:[[[12.4,0,.85,8.8,.05],[15.6,0,1.7,5.9,.07],[17.4,0,3.1,4,.08],[18.6,0,4.2,2.6,.08],[19.3,0,4.6,1.3,.08]]],
+pods:[{y:4.1,s:[[3.3,.03,-.1,-.16,2],[3.55,.18,.05,-.31,2],[3.62,.62,.49,-.75,2.1],[4.6,.68,.56,-.82,2.1],[6.6,.55,.42,-.7,2.1],[8.6,.1,-.02,-.3,2]]},{y:8.35,s:[[3.95,.03,.14,.08,2],[4.2,.18,.29,-.07,2],[4.27,.62,.73,-.51,2.1],[5.2,.68,.8,-.58,2.1],[7,.5,.62,-.4,2.1],[8.8,.1,.2,-.06,2]]}],rad:[[3.58,4.1,-.13,.52],[4.23,8.35,.11,.52]],
+bl:[[5.7,0,1.32,.48],[12.2,0,-1.18,.55]],pr:[[3.55,4.1,-.13,1.75,3,'x',.4],[4.2,8.35,.11,1.75,3,'x',.8]],
+gun:[[.9,.2,-1.05,1,.035],[5.4,.16,1.55,1.1,.035],[12.3,.14,-1.3,1,.035],[11.2,1.1,.3,-1,.035],[22.2,.1,.32,-.75,.035]]}}
+].map(a=>({...a,era:1,wl:'Yüklü ağırlık',zpm:{e3:.1,dr1:.08,gotha:-.3,p38:-.02,b17:-.2}[a.id]??(a.k==='ww1'?-.28:-.18)}));
+/* namlu ve yüklerin kanada göre yeri; ölçeklemeden önce bir kez çözülür */
+ERA.forEach(a=>{const g=a.g,at=y=>{const w=g.wing[0];let i=0;while(i<w.length-2&&w[i+1][1]<y)i++;const p=w[i],q=w[i+1],u=Math.max(0,Math.min(1,(y-p[1])/((q[1]-p[1])||1)));return p.map((v,j)=>v+(q[j]-v)*u)};
+g.gun=(g.gun||[]).map(([x,y,z,l,r])=>{const s=at(y);return[x==null?s[0]+.06*s[3]:x,y,z==null?s[2]:z,l,r]});
+const fb=x=>{const F=g.fus;let i=0;while(i<F.length-2&&F[i+1][0]<x)i++;const u=(x-F[i][0])/(F[i+1][0]-F[i][0]);return F[i][3]+(F[i+1][3]-F[i][3])*u};
+g.sto=(g.sto||[]).map(([k,y,dx,l,r])=>{const s=at(y),x=s[0]+.42*s[3]+dx-l/2,zt=y<.7?fb(x+l/2):s[2]-.5*s[4]*s[3];return[k,x,y,zt-(k==='r'?.1:.07)-r,l,r,zt]})});
+A.push(...ERA);
 /* liste türü: helikopterler geometri bakımından 'ucak', listede ayrı bölümdür */
 function tOf(a){return a.heli?'heli':a.ty}
 
 function ext(g){let X=0,Y=0;const q=(x,y)=>{X=Math.max(X,x);Y=Math.max(Y,y)};
 g.fus.forEach(s=>q(s[0],s[1]));(g.pods||[]).forEach(p=>p.s.forEach(s=>q(s[0],Math.abs(p.y)+(s[5]||0)+s[1])));(g.tb||[]).forEach(t=>{q(t[0],Math.abs(t[1])+t[6]);q(t[3],Math.abs(t[4])+t[6])});(g.mo||[]).forEach(m=>q(m[0]+m[4],Math.abs(m[1])+m[4]));(g.bl||[]).forEach(b=>q(b[0]+b[3],Math.abs(b[1])+b[3]));
-['wing','hs','cn','vt','mt'].forEach(k=>(g[k]||[]).forEach(sf=>sf.forEach(s=>q(s[0]+s[3],Math.abs(s[1])))));
+['wing','w2','hs','cn','vt','mt'].forEach(k=>(g[k]||[]).forEach(sf=>sf.forEach(s=>q(s[0]+s[3],Math.abs(s[1])))));
 (g.inl||[]).forEach(i=>q(i[1],i[2]+i[4]));(g.nz||[]).forEach(n=>q(n[0]+n[4],Math.abs(n[1])+Math.max(n[3],n[6]||0)));(g.ms||[]).forEach(m=>q(m[0]+m[3],m[1]+m[4]));
 (g.pr||[]).forEach(p=>{if(p[5]==='z')q(p[0]+p[3],Math.abs(p[1])+p[3]);else if(p[5]==='y')q(p[0]+p[3],Math.abs(p[1]))});
 (g.dk||[]).forEach(d=>d.p.forEach(p=>q(p[0],Math.abs(p[1]))));(g.bx||[]).forEach(b=>q(b[1],Math.abs(b[2])+b[3]));return[X,Y]}
 function scaleG(g,sx,sy,sz){const sm=(sy+sz)/2,o={};
 o.fus=g.fus.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sz,s[4]]);
 if(g.can)o.can=g.can.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sz]);
-for(const k of['wing','hs','cn','vt'])if(g[k])o[k]=g[k].map(sf=>sf.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sx,s[4]]));
+if(g.dp){o.dp=g.dp.map(l=>l.map(y=>y*sy));o.d1=g.d1}
+if(g.rad)o.rad=g.rad.map(r=>[r[0]*sx,r[1]*sy,r[2]*sz,r[3]*sm]);
+if(g.gun)o.gun=g.gun.map(r=>[r[0]*sx,r[1]*sy,r[2]*sz,r[3]*sx,r[4]*sm]);
+if(g.sto)o.sto=g.sto.map(r=>[r[0],r[1]*sx,r[2]*sy,r[3]*sz,r[4]*sx,r[5]*sm,r[6]*sz]);
+if(g.kz)o.kz=g.kz.map(t=>[t[0]*sx,t[1]*sy,t[2]*sz,t[3]*sx,t[4]*sy,t[5]*sz,t[6]*sm]);
+for(const k of['wing','w2','hs','cn','vt'])if(g[k])o[k]=g[k].map(sf=>sf.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sx,s[4]]));
 if(g.inl)o.inl=g.inl.map(i=>[i[0]*sx,i[1]*sx,i[2]*sy,i[3]*sz,i[4]*sy,i[5]*sz,i[6]]);
 if(g.nz)o.nz=g.nz.map(n=>[n[0]*sx,n[1]*sy,n[2]*sz,n[3]*sm,n[4]*sx,n[5]]);
 if(g.ms)o.ms=g.ms.map(m=>[m[0]*sx,m[1]*sy,m[2]*sz,m[3]*sx,m[4]*sm]);
@@ -1050,7 +1198,7 @@ A.forEach((a,i)=>{a.no=i+1;if(a.ty){if(a.ty==='roket')a.S=+(2*ext(a.g)[1]).toFix
 /* ================= v9: Tasarım atölyesi — kendi uçağını tasarla ================= */
 /* Tasarımlar tarayıcıda 'mh-tasarim' anahtarıyla saklanır. Geometri metre cinsinden ve hazır uçaklarla aynı biçimde (g) üretilir;
    böylece 3B görünüm, A4 maket, kılavuz, animasyon, karşılaştırma ve uçuş oyunu tasarımlar için de aynen çalışır. */
-const MWV='20.0';/* sw.js içindeki sürümle aynı olmalı */
+const MWV='21.0';/* sw.js içindeki sürümle aynı olmalı */
 const DSK='mh-tasarim',DSMAX=30;
 const DSPRE={
 egitim:{n:'Eğitim uçağı',d:'Düz kanat, önde pervane, iki kişilik',col:'#e4e6e2',p:{L:9,fw:.13,fh:1.05,nose:.16,tail:.3,cr:2,canX:.3,b:10.5,wc:.2,tp:.6,sw:2,dh:5,wx:.3,wz:-.6,wt:.13,tt:'klasik',hs:.2,vs:.12,eng:'pervane',cg:32}},
@@ -1168,7 +1316,7 @@ const mac=Ar>0?I2/Ar:0,xle=Ar>0?IX/Ar:r[0],n=Math.abs(r[1])>.01?2:1;return{S:Ar*
 const clA=(AR,swh)=>2*Math.PI*AR/(2+Math.sqrt(4+AR*AR*(1+Math.tan(swh)**2)));
 const swHalf=s=>Math.atan(Math.tan(s.sw*DEG)-(2/Math.max(.1,s.AR))*(1-s.lam)/(1+s.lam));
 function aeroOf(a){const g=a.g;if(!g||!g.wing||!g.wing.length)return null;
-const ws=g.wing.map(wingRef).sort((p,q)=>q.S-p.S),w=ws[0],aw=clA(w.AR,swHalf(w));
+const ws=g.wing.map(wingRef).sort((p,q)=>q.S-p.S),w=ws[0];if(g.w2){g.w2.map(wingRef).forEach(q=>{w.S+=q.S;w.b=Math.max(w.b,q.b)});w.AR=w.b*w.b/w.S}const aw=clA(w.AR,swHalf(w));
 let Sh=0,xh=0,ah=0;(g.hs||[]).map(wingRef).forEach(h=>{Sh+=h.S;xh+=h.S*h.xac;ah=clA(h.AR,swHalf(h))});if(Sh>0)xh/=Sh;
 let Sv=0,xv=0,SvH=0,xvH=0,arV=3;(g.vt||[]).map(finRef).forEach(f=>{const sv=f.S*Math.cos(f.cant)**2,sh=f.S*Math.sin(f.cant)**2;Sv+=sv;xv+=sv*f.xac;SvH+=sh;xvH+=sh*f.xac;arV=f.Sp>0?(2*f.h)**2/(2*f.Sp):3});if(Sv>0)xv/=Sv;if(SvH>0)xvH/=SvH;
 if(SvH>.05*w.S){const av=clA(arV,0);ah=Sh>0?(Sh*ah+SvH*av)/(Sh+SvH):av;xh=(Sh*xh+SvH*xvH)/(Sh+SvH);Sh+=SvH}
@@ -1186,21 +1334,22 @@ let tr=({avci:70,mius:62,iha:48,dron:58,bomb:32}[k]??(jets?62:52))+20*cl((1.8-wl
 let rl=100-55*cl((ae.b/a.L-.6)/1.4);if(k==='bomb')rl*=.6;
 const sm=d?ae.hnp-d.cg/100:null;let dn=d?35+200*sm:({avci:45,mius:55,iha:75,dron:70,bomb:72}[k]??55);
 dn+=(ae.Sh>0?cl(50*(ae.VH-.45),-15,15):0)+cl(150*(ae.VV-.05),-10,10)+cl(1.2*(ae.dih||0),-8,10);
+if(a.era)return{hz:Math.round(8+a.vk*.066),tr:a.gs[0],rl:a.gs[1],dn:a.gs[2],sm:null,ae,uns:false};
 return{hz:Math.round(cl(hz,8,100)),tr:Math.round(cl(tr,8,100)),rl:Math.round(cl(rl,8,100)),dn:Math.round(cl(dn,3,100)),sm,ae,uns:sm!=null&&sm<0}}
 
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const S={i:0,f:'all',q:'',style:'shade',edge:true,ortho:false,grid:true,auto:false,th:-2.35,ph:1.05,r:24,orient:'land',gear:true,tanks:true,om:'easy',ty:'ucak',last:{},uw:true,sct:{ucak:'auto',roket:'auto',gemi:'auto'},pt:{ucak:{tri:1,sil:1,form:0,guide:1,map:1,snap:0},roket:{tri:1,sil:1,form:1,guide:1,map:1,snap:0},gemi:{tri:1,sil:1,form:1,guide:1,map:1,snap:0}},pp:{t:.1,lam:'karton',tk:.5,cx:100,cy:100},paint:true,pcol:false,cmp:{on:false,ids:[]}};
+const S={i:0,f:'all',q:'',style:'shade',edge:true,ortho:false,grid:true,auto:false,th:-2.35,ph:1.05,r:24,orient:'land',gear:true,tanks:true,arms:true,om:'easy',ty:'ucak',last:{},uw:true,sct:{ucak:'auto',roket:'auto',gemi:'auto'},pt:{ucak:{tri:1,sil:1,form:0,guide:1,map:1,snap:0},roket:{tri:1,sil:1,form:1,guide:1,map:1,snap:0},gemi:{tri:1,sil:1,form:1,guide:1,map:1,snap:0}},pp:{t:.1,lam:'karton',tk:.5,cx:100,cy:100},paint:true,pcol:false,cmp:{on:false,ids:[]}};
 Object.defineProperty(S,'parts',{get(){return S.pt[(A[S.i]&&A[S.i].ty)||'ucak']}});
 Object.defineProperty(S,'scale',{get(){return S.sct[(A[S.i]&&A[S.i].ty)||'ucak']},set(v){S.sct[(A[S.i]&&A[S.i].ty)||'ucak']=v}});
-try{const s=JSON.parse(localStorage.getItem('maket-hangari')||'{}');if(s.i>=0&&s.i<A.length)S.i=s.i;if(s.sct&&typeof s.sct==='object')['ucak','roket','gemi'].forEach(t=>{if(s.sct[t])S.sct[t]=String(s.sct[t])});else if(s.scale)S.sct.ucak=String(s.scale);if(s.last&&typeof s.last==='object')S.last=s.last;if(s.uw===false)S.uw=false;S.ty=tOf(A[S.i]);if(s.orient)S.orient=s.orient;if(s.gear===false)S.gear=false;if(s.tanks===false)S.tanks=false;if(s.om==='pro')S.om='pro';if(s.pp&&typeof s.pp==='object')S.pp=Object.assign({},S.pp,s.pp);if(s.paint===false)S.paint=false;if(s.pcol)S.pcol=true;if(s.cmp&&Array.isArray(s.cmp.ids))S.cmp={on:!!s.cmp.on,ids:s.cmp.ids.filter(id=>A.some(a=>a.id===id)).slice(0,6)}}catch(e){eLog('tasarım ayarı okunamadı',e)}
-const save=()=>{try{localStorage.setItem('maket-hangari',JSON.stringify({i:S.i,sct:S.sct,last:S.last,uw:S.uw,orient:S.orient,gear:S.gear,tanks:S.tanks,om:S.om,pp:S.pp,paint:S.paint,pcol:S.pcol,cmp:S.cmp}))}catch(e){eLog('tasarım ayarı kaydı',e)}};
+try{const s=JSON.parse(localStorage.getItem('maket-hangari')||'{}');if(s.i>=0&&s.i<A.length)S.i=s.i;if(s.sct&&typeof s.sct==='object')['ucak','roket','gemi'].forEach(t=>{if(s.sct[t])S.sct[t]=String(s.sct[t])});else if(s.scale)S.sct.ucak=String(s.scale);if(s.last&&typeof s.last==='object')S.last=s.last;if(s.arms===false)S.arms=false;if(s.uw===false)S.uw=false;S.ty=tOf(A[S.i]);if(s.orient)S.orient=s.orient;if(s.gear===false)S.gear=false;if(s.tanks===false)S.tanks=false;if(s.om==='pro')S.om='pro';if(s.pp&&typeof s.pp==='object')S.pp=Object.assign({},S.pp,s.pp);if(s.paint===false)S.paint=false;if(s.pcol)S.pcol=true;if(s.cmp&&Array.isArray(s.cmp.ids))S.cmp={on:!!s.cmp.on,ids:s.cmp.ids.filter(id=>A.some(a=>a.id===id)).slice(0,6)}}catch(e){eLog('tasarım ayarı okunamadı',e)}
+const save=()=>{try{localStorage.setItem('maket-hangari',JSON.stringify({i:S.i,sct:S.sct,last:S.last,uw:S.uw,orient:S.orient,gear:S.gear,tanks:S.tanks,arms:S.arms,om:S.om,pp:S.pp,paint:S.paint,pcol:S.pcol,cmp:S.cmp}))}catch(e){eLog('tasarım ayarı kaydı',e)}};
 const lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ================= v7 boya şemaları (≈ genel renkler; logo, amblem ve yazı yok) ================= */
 const PAINTD={
-ucak:{f22:'#8a9096',f35:'#7d848a',su57:'#9aa7b3',j20:'#585f66',f15ex:'#8c9399',su35:'#93a3b1',typhoon:'#9aa0a5',rafale:'#8e9499',f18:'#9aa1a8',f16:'#a3aaaf',gripen:'#8f969c',su30:'#8e979c',j16:'#8b9197',su34:'#8fa3b5',j10c:'#9aa2aa',mig31:'#a7adb2',b2:'#4a4f54',tu160:'#e6e8ea',b1b:'#4b5055',tu22:'#c4c9cc',tb2:'#c9ced3',tb3:'#bfc5ca',akinci:'#b9c0c6',ankas:'#c3c8cc',aksungur:'#c4c9cd',mq9:'#a8afb4',wingloong2:'#c8ccd0',rq4:'#d0d4d7',kizilelma:'#6d757c',anka3:'#5d646b',mq28:'#7c858c',xq58:'#8b9298',s70:'#3e4347',raven:'#8c9196',puma:'#8f969b',scaneagle:'#c9cdd0',shadow:'#9ea6ab',orlan10:'#d3d8d5',blackhornet:'#3f4448',t129:'#6b7263',gokbey:'#8a9199',uh60:'#5a6152',ah64:'#596049',ka52:'#5e6a66',mi24:'#76805f',ch47:'#5b624f',h145:'#d9a21b',uh1h:'#5d6647'},
+ucak:{e3:'#c9b98c',camel:'#6d6242',dr1:'#a8302a',d7:'#5f6d57',spad13:'#8d8659',gotha:'#7d7f86',spitfire:'#5d6750',bf109:'#7f8a8c',p51:'#b3b8bb',zero:'#b4b6a4',fw190:'#707a7c',il2:'#5b6a4a',ju87:'#4f5b4c',p38:'#a9aeb0',corsair:'#2f4463',b17:'#6b6a4c',f22:'#8a9096',f35:'#7d848a',su57:'#9aa7b3',j20:'#585f66',f15ex:'#8c9399',su35:'#93a3b1',typhoon:'#9aa0a5',rafale:'#8e9499',f18:'#9aa1a8',f16:'#a3aaaf',gripen:'#8f969c',su30:'#8e979c',j16:'#8b9197',su34:'#8fa3b5',j10c:'#9aa2aa',mig31:'#a7adb2',b2:'#4a4f54',tu160:'#e6e8ea',b1b:'#4b5055',tu22:'#c4c9cc',tb2:'#c9ced3',tb3:'#bfc5ca',akinci:'#b9c0c6',ankas:'#c3c8cc',aksungur:'#c4c9cd',mq9:'#a8afb4',wingloong2:'#c8ccd0',rq4:'#d0d4d7',kizilelma:'#6d757c',anka3:'#5d646b',mq28:'#7c858c',xq58:'#8b9298',s70:'#3e4347',raven:'#8c9196',puma:'#8f969b',scaneagle:'#c9cdd0',shadow:'#9ea6ab',orlan10:'#d3d8d5',blackhornet:'#3f4448',t129:'#6b7263',gokbey:'#8a9199',uh60:'#5a6152',ah64:'#596049',ka52:'#5e6a66',mi24:'#76805f',ch47:'#5b624f',h145:'#d9a21b',uh1h:'#5d6647'},
 roket:{
 saturn5:{b:'#f4f4f1',bands:[[41.3,43.8,'#1b1c1e',0,90],[41.3,43.8,'#1b1c1e',180,270],[97,110.6,'#1b1c1e',90,180],[97,110.6,'#1b1c1e',270,360]],nt:'Beyaz gövde; S-IVB arka eteğinde ve S-IC alt bölümünde siyah dönüş (roll) deseni. Desen uçuştan uçuşa değişti; burada sadeleştirildi.'},
 sls:{b:'#f2f2f0',bands:[[33.1,98.1,'#c8742f']],boost:{b:'#f2f2f0'},nt:'Ana kademe boyasız turuncu yalıtım köpüğü; yan iticiler ve üst bölüm beyaz.'},
@@ -1250,7 +1399,10 @@ su34:{n:[.19,2],m:[.57,2.2,'t'],r:.48,tk:[[.42,3000]]},j10c:{n:[.28,1],m:[.62,1.
 b2:{n:[.27,2],m:[.58,6.1,4],r:.55,k:1.2},tu160:{n:[.2,2],m:[.56,2.7,6],r:.63,k:1.3},b1b:{n:[.22,2],m:[.6,2.21,4],r:.58,k:1.2},tu22:{n:[.21,2],m:[.56,3.65,6],r:.52,k:1.3},
 tb2:{n:[.12,1],m:[.5,.75,1],r:.16},akinci:{n:[.15,1],m:[.36,2.6,1],r:.3},kizilelma:{n:[.25,1],m:[.62,1.3,1],r:.33},mq9:{n:[.14,1],m:[.47,.75,1],r:.25},rq4:{n:[.15,1],m:[.47,1.3,1],r:.32},
 tb3:{n:[.12,1],m:[.47,.85,1],r:.2,k:1.8},ankas:{n:[.13,1],m:[.42,.4,1],r:.22,k:2},aksungur:{n:[.12,1],m:[.42,2.4,1],r:.28,k:1.5},wingloong2:{n:[.13,1],m:[.45,1.2,1],r:.3,k:2.1},
-anka3:{n:[.22,1],m:[.55,1.5,1],r:.32,k:1.4},mq28:{n:[.22,1],m:[.6,1,1],r:.3,k:1.3},s70:{n:[.2,1],m:[.55,1.9,1],r:.42,k:1},shadow:{n:[.12,1],m:[.4,.45,1],r:.1,k:2.2}};
+anka3:{n:[.22,1],m:[.55,1.5,1],r:.32,k:1.4},mq28:{n:[.22,1],m:[.6,1,1],r:.3,k:1.3},s70:{n:[.2,1],m:[.55,1.9,1],r:.42,k:1},shadow:{n:[.12,1],m:[.4,.45,1],r:.1,k:2.2},
+e3:{n:[.92,1],m:[.23,.85,1],r:.34},camel:{n:[.9,1],m:[.24,.72,1],r:.33},dr1:{n:[.9,1],m:[.25,.85,1],r:.33},d7:{n:[.88,1],m:[.24,.88,1],r:.36},spad13:{n:[.88,1],m:[.23,.78,1],r:.34},gotha:{n:[.88,1],m:[.36,2.15,2],r:.45},
+spitfire:{n:[.92,1],m:[.27,.86,1],r:.31},bf109:{n:[.9,1],m:[.27,1,1],r:.33},p51:{n:[.8,1],m:[.3,1.8,1],r:.34,tk:[[.31,284]]},zero:{n:[.92,1],m:[.26,1.75,1],r:.3},fw190:{n:[.9,1],m:[.26,1.75,1],r:.35},il2:{n:[.9,1],m:[.3,1.75,1],r:.44},ju87:{n:[.92,1],m:[.3,2.1,1],r:.38,sk:1},corsair:{n:[.86,1],m:[.3,1.85,1],r:.4},b17:{n:[.9,1],m:[.3,3.2,1],r:.7},p38:{n:[.2,1],m:[.48,2.45,1],r:.42}};
+['e3','camel','dr1','d7','spad13'].forEach(k=>EXS[k].v=1);['gotha','spitfire','bf109','p51','zero','fw190','il2','ju87','corsair','b17'].concat('e3','camel','dr1','d7','spad13').forEach(k=>{EXS[k].tw=1;EXS[k].k=.35});
 const EXC={},TKP=[[0,0],[.05,.42],[.14,.72],[.28,.95],[.38,1],[.66,1],[.8,.9],[.93,.6],[1,.22]];
 function exData(a){if(a.id in EXC)return EXC[a.id];const sp=EXS[a.id];if(!sp)return EXC[a.id]=null;const g=a.g,L=a.L,wg=g.wing&&g.wing[0],li=(p,q,t)=>p+(q-p)*t;
 const wAt=y=>{if(!wg)return null;const ay=Math.abs(y);if(ay<wg[0][1]-1e-6||ay>wg[wg.length-1][1])return null;let i=0;while(i<wg.length-2&&wg[i+1][1]<ay)i++;const s0=wg[i],s1=wg[i+1],u=Math.max(0,Math.min(1,(ay-s0[1])/((s1[1]-s0[1])||1)));return{xl:li(s0[0],s1[0],u),c:li(s0[3],s1[3],u),z:li(s0[2],s1[2],u),t:li(s0[4],s1[4],u)}};
@@ -1262,14 +1414,14 @@ tanks.push({x0,Lt,D,y,zlo,zc:zlo-Math.max(.25*D,.15)-D/2,px0:Math.max(x0+.22*Lt,
 let zl=1e9;const q=z=>{zl=Math.min(zl,z)},f0=g.fus[0][0],f1=g.fus[g.fus.length-1][0];for(let i=0;i<=60;i++){const e=envelope(g,f0+(f1-f0)*i/60);if(e)q(e[2])}
 (g.vt||[]).forEach(sf=>sf.forEach(s=>q(s[2])));(g.nz||[]).forEach(n=>q(n[2]-n[3]));(g.pods||[]).forEach(p=>p.s.forEach(s=>q(s[3])));(g.bl||[]).forEach(b=>q(b[2]-b[3]));(g.ms||[]).forEach(m=>q(m[2]-m[4]));
 ['wing','hs','cn'].forEach(k=>(g[k]||[]).forEach(sf=>sf.forEach(s=>q(s[2]-.5*s[4]*s[3]))));const zlt=Math.min(1e9,...tanks.map(t=>t.zc-t.D/2));
-const rm=sp.r||.021*L,rn=rm*(a.k==='bomb'?.55:.62),xn=sp.n[0]*L,xm=sp.m[0]*L,ym=sp.m[1],zan=bot(xn,0),zam=bot(xm,ym);let zg=Math.min(zam-2*rm*(1+(sp.k||1)),zl-.35*rm,zlt-.9*rm);zl=Math.min(zl,zlt);
-return EXC[a.id]={tanks,zl,gear:{xn,nw:sp.n[1],rn,zan,xm,ym,mt:sp.m[2],rm,zam,zg}}}
+const rm=sp.r||.021*L,rn=rm*(sp.tw?.42:a.k==='bomb'?.55:.62),xn=sp.n[0]*L,xm=sp.m[0]*L,ym=sp.m[1],zan=bot(xn,0),zam=sp.v?bot(xm,0):bot(xm,ym);if(a.era)(g.pr||[]).forEach(p=>{zl=Math.min(zl,p[2]-p[3]-.12+.35*rm)});if(g.w2)g.w2.forEach(sf=>sf.forEach(s=>q(s[2]-.5*s[4]*s[3])));let zg=Math.min(zam-(sp.sk?.4*rm:2*rm*(1+(sp.k||1))),zl-.35*rm,zlt-.9*rm);zl=Math.min(zl,zlt);
+return EXC[a.id]={tanks,zl,gear:{xn,nw:sp.n[1],rn,zan,xm,ym,mt:sp.m[2],rm,zam,zg,tw:sp.tw||0,v:sp.v||0,zgn:sp.tw?zan-2.6*rn:zg}}}
 const whX=(t,r)=>t===6?[-2.1*r,0,2.1*r]:t==='t'||t===4?[-1.05*r,1.05*r]:[0];
 
 
-const KN={hsal:'Taarruz',hgen:'Genel maksat',hnak:'Ağır nakliye',denizalti:'Denizaltı',tasarim:'Tasarımlarım',avci:'Avcı',bomb:'Bombardıman',iha:'İHA / SİHA',mius:'İnsansız savaş uçağı',dron:'Dron',superagir:'Süper ağır',agir:'Ağır',orta:'Orta ve küçük',ucg:'Uçak gemisi',amfibi:'Amfibi hücum gemisi',muhrip:'Muhrip',firkateyn:'Fırkateyn ve korvet'};
-const TY={ucak:{n:'Uçaklar',ks:['avci','bomb','iha','mius','dron','tasarim'],ph:'Ara (ör. F-16, TB3, Puma)',
-ln:'Savaş uçakları, 2026 itibarıyla aktif hizmetteki ve yaygın yayımlanan sıralamalarda öne çıkan uçaklardan derlendi; liste sıra değil, katalogdur. İHA, SİHA, insansız savaş uçakları ve askerî dronlar yalnızca gövde biçimiyle, silahsız modellenmiştir.',
+const KN={hsal:'Taarruz',hgen:'Genel maksat',hnak:'Ağır nakliye',denizalti:'Denizaltı',tasarim:'Tasarımlarım',avci:'Avcı',bomb:'Bombardıman',ww1:'I. Dünya Savaşı',ww2:'II. Dünya Savaşı',iha:'İHA / SİHA',mius:'İnsansız savaş uçağı',dron:'Dron',superagir:'Süper ağır',agir:'Ağır',orta:'Orta ve küçük',ucg:'Uçak gemisi',amfibi:'Amfibi hücum gemisi',muhrip:'Muhrip',firkateyn:'Fırkateyn ve korvet'};
+const TY={ucak:{n:'Uçaklar',ks:['avci','bomb','ww1','ww2','iha','mius','dron','tasarim'],ph:'Ara (ör. F-16, Spitfire, TB3)',
+ln:'Günümüz savaş uçakları, 2026 itibarıyla aktif hizmetteki ve yaygın yayımlanan sıralamalarda öne çıkan uçaklardan derlendi; liste sıra değil, katalogdur. Birinci ve İkinci Dünya Savaşı bölümlerinde pervaneli tek, çift ve üç kanatlı tarihî uçaklar vardır; bunların namlu, bomba ve roketleri “Silahlar” düğmesiyle gösterilir. İHA, SİHA, insansız savaş uçakları ve askerî dronlar yalnızca gövde biçimiyle, silahsız modellenmiştir.',
 sil:'Maket parçaları (üst ve yan silüet, kuyruklar, pervaneler)',form:'Gövde kesitleri (isteğe bağlı hacim)',
 tips:'Maket “çapraz silüet” yöntemiyle yapılır: üst silüet (Ü) ile yan silüet (Y) yuvalarından birbirine geçirilir; kuyruklar, yakıt tankları, iniş takımı ve pervaneler sonra eklenir. Evdeki malzemeler yeter: makas, cetvel, kurşun kalem, stick yapıştırıcı, bant ve kürdan. Parçalar kutu kartonuna (mısır gevreği kutusu) ya da ikinci bir kâğıda yapıştırılarak sertleştirilir; bıçak gerekmez, her şey makasla kesilir. İniş takımı ve tanklar, görüntüleyicideki düğmeler açıksa baskıya eklenir. Sıralı adımlar baskıdaki kılavuz sayfalarındadır.'},
 heli:{n:'Helikopterler',ks:['hsal','hgen','hnak','tasarim'],ph:'Ara (ör. ATAK, Gökbey, Chinook)',
@@ -1300,10 +1452,10 @@ $('#q').placeholder=T.ph;$('#lnote').textContent=T.ln;$('#lbSil').textContent=T.
 document.querySelectorAll('[data-p]').forEach(c=>c.checked=!!S.parts[c.dataset.p]);
 const oa=t==='ucak';['#oriBtn','#oriBtn2'].forEach(q=>{const b=$(q);if(b){b.disabled=!oa;b.title=oa?'':'Origami yalnızca kanatlı modeller içindir'}});
 $('#oriTxt').textContent=oa?'Birbirine geçen 2–6 parçalı modüler model: tek A4, 1:1 baskı şablonu, numaralı çizgiler, adım adım diyagramlar ve bitmiş modelin 3B önizlemesi. İki yol var: Kolay yolda her parça ortadan katlanır, kenarları makasla kesilir; Uzman yolda kenarlar yalnızca içe katlamalarla şekillenir. Kanatlı modellerde kullanılır.':t==='heli'?'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; helikopterlerin taşıyıcı kanadı yoktur. Bu türde kâğıt maket bölümünü kullanın: rotoru dönen bir model çıkar.':t==='roket'?'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; roketler katlanmış tek kâğıtla değil, sarılmış borularla yapılır. Bu türde kâğıt maket bölümünü kullanın.':'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; gemilerin gövdesi ve üst yapısı bu yöntemle doğru biçimde katlanamaz. Bu türde kâğıt maket bölümünü kullanın.';
-$('#tGear').hidden=!oa&&t!=='heli';$('#tTank').hidden=!oa;$('#tUw').hidden=t!=='gemi'}
+$('#tGear').hidden=!oa&&t!=='heli';$('#tTank').hidden=!oa;$('#tArm').hidden=!oa;$('#tUw').hidden=t!=='gemi'}
 function setType(t){if(!TY[t]||t===S.ty)return;S.ty=t;S.f='all';S.q='';$('#q').value='';typeUI();if(S.cmp&&S.cmp.on){renderList();return}const j=S.last[t]!=null&&A[S.last[t]]&&tOf(A[S.last[t]])===t?S.last[t]:A.findIndex(a=>tOf(a)===t);select(j)}
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
-function hsub(){const c=(t,k)=>A.filter(a=>a.ty===t&&(!k||a.k===k)).length;$('#hsub').textContent=`${c('ucak','avci')+c('ucak','bomb')} savaş uçağı · ${c('ucak','iha')} İHA/SİHA · ${c('ucak','mius')} insansız savaş uçağı · ${c('ucak','dron')} askerî dron · ${A.filter(a=>a.heli&&!a.custom).length} helikopter · ${c('roket')} uzay roketi · ${c('gemi')} savaş gemisi · 3B inceleme ve karşılaştırma · ölçekli A4 kâğıt maket · uçaklarda origami · kendi uçağını tasarla · uçuş oyunu`}
+function hsub(){const c=(t,k)=>A.filter(a=>a.ty===t&&(!k||a.k===k)).length;$('#hsub').textContent=`${c('ucak','avci')+c('ucak','bomb')} savaş uçağı · ${c('ucak','ww1')+c('ucak','ww2')} tarihî pervaneli uçak · ${c('ucak','iha')} İHA/SİHA · ${c('ucak','mius')} insansız savaş uçağı · ${c('ucak','dron')} askerî dron · ${A.filter(a=>a.heli&&!a.custom).length} helikopter · ${c('roket')} uzay roketi · ${c('gemi')} savaş gemisi · 3B inceleme ve karşılaştırma · ölçekli A4 kâğıt maket · uçaklarda origami · kendi uçağını tasarla · uçuş oyunu`}
 
 /* ================= v7: kaynak ve güncellik etiketleri ================= */
 /* Durum satırları 9 Aralık 2026’da web aramasıyla yeniden doğrulandı; bağlantılar o aramalarda bulunan sayfalardır. */
@@ -1321,12 +1473,12 @@ soyuz2:[['RussianSpaceWeb · 2026 Soyuz fırlatmaları','https://russianspaceweb
 h3:[['Space.com · H3 uçuşa dönüş','https://space.com/space-exploration/launches-spacecraft/japans-h3-rocket-bounces-back-from-failure-with-successful-return-to-flight-launch-carrying-6-satellites']],
 electron:[['SatNews · 26 Kasım 2026 fırlatışı','https://satnews.com/2026/11/29/rocket-lab-sets-annual-electron-launch-record-with-nov-26-synspective-flight/']]};
 const RETIRED={saturn5:1,ariane5:1};
-const WQ={t129:'TAI/AgustaWestland T129 ATAK',gokbey:'TAI T625 Gökbey',uh60:'Sikorsky UH-60 Black Hawk',ah64:'Boeing AH-64 Apache',ka52:'Kamov Ka-50',mi24:'Mil Mi-24',ch47:'Boeing CH-47 Chinook',h145:'Airbus Helicopters H145',uh1h:'Bell UH-1 Iroquois',cz5:'Long March 5',fujian:'Chinese aircraft carrier Fujian',starship:'SpaceX Starship',sls:'Space Launch System',h3:'H3 (rocket)',electron:'Electron (rocket)',soyuz2:'Soyuz-2',ariane64:'Ariane 6',falcon9:'Falcon 9',ariane5:'Ariane 5',blackhornet:'Black Hornet Nano',burke:'Arleigh Burke-class destroyer',type45:'Type 45 destroyer',type055:'Type 055 destroyer',fremm:'FREMM multipurpose frigate',cdg:'French aircraft carrier Charles de Gaulle',qe:'HMS Queen Elizabeth (R08)',america:'USS America (LHA-6)',ankas:'TAI Anka',f16:'General Dynamics F-16 Fighting Falcon',f18:'Boeing F/A-18E/F Super Hornet',su35:'Sukhoi Su-35',tu22:'Tupolev Tu-22M',mig31:'Mikoyan MiG-31',gripen:'Saab JAS 39 Gripen',j10c:'Chengdu J-10'};
+const WQ={e3:'Fokker E.III',camel:'Sopwith Camel',dr1:'Fokker Dr.I',d7:'Fokker D.VII',spad13:'SPAD S.XIII',gotha:'Gotha G.V',spitfire:'Supermarine Spitfire',bf109:'Messerschmitt Bf 109',p51:'North American P-51 Mustang',zero:'Mitsubishi A6M Zero',fw190:'Focke-Wulf Fw 190',il2:'Ilyushin Il-2',ju87:'Junkers Ju 87',p38:'Lockheed P-38 Lightning',corsair:'Vought F4U Corsair',b17:'Boeing B-17 Flying Fortress',t129:'TAI/AgustaWestland T129 ATAK',gokbey:'TAI T625 Gökbey',uh60:'Sikorsky UH-60 Black Hawk',ah64:'Boeing AH-64 Apache',ka52:'Kamov Ka-50',mi24:'Mil Mi-24',ch47:'Boeing CH-47 Chinook',h145:'Airbus Helicopters H145',uh1h:'Bell UH-1 Iroquois',cz5:'Long March 5',fujian:'Chinese aircraft carrier Fujian',starship:'SpaceX Starship',sls:'Space Launch System',h3:'H3 (rocket)',electron:'Electron (rocket)',soyuz2:'Soyuz-2',ariane64:'Ariane 6',falcon9:'Falcon 9',ariane5:'Ariane 5',blackhornet:'Black Hornet Nano',burke:'Arleigh Burke-class destroyer',type45:'Type 45 destroyer',type055:'Type 055 destroyer',fremm:'FREMM multipurpose frigate',cdg:'French aircraft carrier Charles de Gaulle',qe:'HMS Queen Elizabeth (R08)',america:'USS America (LHA-6)',ankas:'TAI Anka',f16:'General Dynamics F-16 Fighting Falcon',f18:'Boeing F/A-18E/F Super Hornet',su35:'Sukhoi Su-35',tu22:'Tupolev Tu-22M',mig31:'Mikoyan MiG-31',gripen:'Saab JAS 39 Gripen',j10c:'Chengdu J-10'};
 function wikiQ(a){const n=WQ[a.id]||a.n.replace(/\s*\([^)]*\)\s*$/,'');return'https://en.wikipedia.org/w/index.php?go=Go&search='+encodeURIComponent(n)}
 function srcHTML(a){const L=(SRCX[a.id]||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
 return`<div class="srcs"><span class="lg"><span class="mk ok">✓</span> yayımlanmış değer · <span class="mk tm">~</span> açık kaynak tahmini · ≈ şekil ayrıntıları fotoğraflardan yaklaşık</span>${L.length?`<span class="sl">Durum kaynakları: ${L.join(' · ')}</span>`:''}<span class="sl">Karşılaştırmak için: <a href="${esc(wikiQ(a))}" target="_blank" rel="noopener">Wikipedia’da ara</a></span></div>`}
 /* ölçülen satırlara işaret: tahmini modellerde ~, ötekilerde ✓ */
-const MKROW=/^(Uzunluk|Kanat açıklığı|Genişlik|Ana rotor çapı|Yükseklik|Azami kalkış ağırlığı|Boy|Uçuş güvertesi genişliği|Su çekimi|Deplasman|Hız|Gövde çapı|En geniş|Kalkış kütlesi|Alçak yörüngeye|Yer eşzamanlı|Ay’a aktarım|Mürettebat|Kademe)/;
+const MKROW=/^(Uzunluk|Kanat açıklığı|Genişlik|Ana rotor çapı|Yükseklik|Azami kalkış ağırlığı|Yüklü ağırlık|Azami hız|Boy|Uçuş güvertesi genişliği|Su çekimi|Deplasman|Hız|Gövde çapı|En geniş|Kalkış kütlesi|Alçak yörüngeye|Yer eşzamanlı|Ay’a aktarım|Mürettebat|Kademe)/;
 const ESTROW=/^(Uzunluk|Kanat açıklığı|Genişlik|Ana rotor çapı|Yükseklik|Boy|Uçuş güvertesi genişliği|Su çekimi|Deplasman|Azami kalkış ağırlığı|Gövde çapı|En geniş)/;
 function mkRow(a,k,v){if(!MKROW.test(k))return v;const est=!!a.est&&ESTROW.test(k);return v+` <span class="mk ${est?'tm':'ok'}" title="${est?'Açık kaynak tahmini; resmî değer yayımlanmadı':'Yayımlanmış değer'}">${est?'~':'✓'}</span>`}
 function stRow(a,v){if(a.ty!=='roket')return v;return v+(RETIRED[a.id]?' <span class="chk">(tarihsel bilgi)</span>':` <span class="chk">(son kontrol: ${CHK})</span>`)}
@@ -1341,13 +1493,13 @@ else if(ty==='gemi'){rows=[['Ülke',esc(a.c)],['Sınıf',KN[a.k]],['Görev',esc(
 rows.push(['Su çekimi',ln(a.dr)],['Deplasman',esc(a.disp)],['Hız',esc(a.v)],['Mürettebat',esc(a.cr)],['Hizmete giriş',esc(a.com)]);
 if(a.est)no.push('≈ Bazı ölçüler resmî olarak yayımlanmadı; değerler açık kaynak tahminidir.');if(a.nt)no.push(a.nt);no.push('Model silah sistemleri olmadan gösterilir. Kâğıt maket su hattı modelidir: su hattından yukarısı yapılır; su altı gövdesi yalnızca 3B görünümdedir.')}
 else if(a.custom){rows=[['Tür','Kendi tasarımım'],['Şablon',esc((dsTp(a.custom.tpl)||DSPRE.egitim).n)],['Uzunluk',ln(a.L)],[a.heli?'Ana rotor çapı':'Kanat açıklığı',ln(a.S)],['Yükseklik',ln(a.H)],['Mürettebat',a.cr?a.cr:'İnsansız']];no.push('Bu model sizin tasarımınızdır; gerçek bir aracın ölçüleri değildir.')}
-else{rows=[['Ülke',esc(a.c)],['Görev',esc(a.r)],['Uzunluk',ln(a.L)],[a.mr?'Genişlik':a.hel?'Ana rotor çapı':'Kanat açıklığı',ln(a.S)]];if(a.H)rows.push(['Yükseklik',ln(a.H)]);if(a.w)rows.push([a.wl||'Azami kalkış ağırlığı',wt(a.w)]);rows.push(['Mürettebat',a.cr?a.cr:'İnsansız']);
+else{rows=[['Ülke',esc(a.c)],['Görev',esc(a.r)],['Uzunluk',ln(a.L)],[a.mr?'Genişlik':a.hel?'Ana rotor çapı':'Kanat açıklığı',ln(a.S)]];if(a.H)rows.push(['Yükseklik',ln(a.H)]);if(a.w)rows.push([a.wl||'Azami kalkış ağırlığı',wt(a.w)]);rows.push(['Mürettebat',a.cr?a.cr:'İnsansız']);if(a.era)rows.push(['Azami hız',nf(a.vk,0)+' km/sa'],['Kanat düzeni',esc(a.mt)],['Hizmete giriş',esc(a.yr)],[a.am.ca?'Makineli tüfek ve top':'Makineli tüfek',a.wp.g.map(esc).join('<br>')],['Roket',(a.wp.r||[]).map(esc).join('<br>')],['Bomba',(a.wp.b||[]).map(esc).join('<br>')]);
 if(a.est)no.push('≈ Resmî ölçüler yayımlanmadı; değerler açık kaynak tahminidir.');if(a.sw)no.push('Değişken kanat: model kanat tam açık konumda.');if(a.nt)no.push(a.nt)}
 $('#spec').innerHTML=rows.filter(r=>r[1]&&r[1]!=='—').map(([k,v])=>`<dt>${k}</dt><dd>${a.custom?v:k==='Durum'?stRow(a,v):mkRow(a,k,v)}</dd>`).join('');
 if(!a.custom)no.push('Geometri kamuya açık ölçülerden türetilmiş yaklaşık bir modeldir; üretici çizimi değildir.');
-if(ty==='ucak'){const ex=exData(a),hT=!!(ex&&ex.tanks.length),hG=!!ex||(a.g.tb||[]).some(t=>t[8]),bT=$('#tTank'),bG=$('#tGear');if(bT){bT.disabled=!hT;bT.title=hT?'':'Bu model olağan kullanımda kanat altı yakıt tankı taşımaz'}if(bG){bG.disabled=!hG;bG.title=hG?'':'Bu modelde iniş takımı yok'}
+if(ty==='ucak'){const ex=exData(a),hT=!!(ex&&ex.tanks.length),hG=!!ex||(a.g.tb||[]).some(t=>t[8]),bT=$('#tTank'),bG=$('#tGear');if(bT){bT.disabled=!hT;bT.title=hT?'':'Bu model olağan kullanımda kanat altı yakıt tankı taşımaz'}{const b=$('#tArm');if(b){b.disabled=!a.era;b.title=a.era?'Namlu, bomba ve roketleri gösterir ya da gizler':'Silahlar yalnızca I. ve II. Dünya Savaşı uçaklarında gösterilir'}}if(bG){bG.disabled=!hG;bG.title=hG?'':'Bu modelde iniş takımı yok'}
 {const t=a.mr?'Ölçüler kollar açık, pervaneler hariç verilir.':((a.k==='iha'||a.k==='dron'||a.k==='mius'?'Model silahsız gösterilir. ':'')+(a.ng||(a.H?'Yükseklik iniş takımı dahil verilir.':''))).trim();if(t)no.push(t)}
-if(ex&&S.gear)no.push('İniş takımı açık konumda; teker sayıları gerçek uçaktaki gibi, konum ve uzunluklar yaklaşıktır.');
+if(a.era){no.push('Silahlar uçağın bilinen tarihî donanımıdır; modelde yalnızca dış görünüşleriyle ve yaklaşık yerlerinde gösterilir, kâğıt makette yer almaz.');if(ex&&S.gear)no.push(ex.gear.tw?'Uçak yerdeyken kuyruk tekerinin üstüne oturur; 3B görünümde gövde yatay çizilir.':'İniş takımı açık konumda gösterilir.')}else if(ex&&S.gear)no.push('İniş takımı açık konumda; teker sayıları gerçek uçaktaki gibi, konum ve uzunluklar yaklaşıktır.');
 if(hT&&S.tanks)no.push('Kanat altı tank boyutları tank kapasitesinden yaklaşık hesaplandı.');else if(!hT&&ex&&(a.k==='avci'||a.k==='bomb'))no.push('Bu model olağan kullanımda kanat altı yakıt tankı taşımaz.')}
 if(S.paint)no.push('Boya: '+paintOf(a).nt);$('#est').textContent=no.join(' ');$('#srcs').innerHTML=a.custom?'':srcHTML(a);
 const ly=layout(a,sc),nrw=ly.pages.reduce((t,p)=>t+p.filter(q=>q.it.grp!=='tri'&&q.it.grp!=='snap'&&!q.it.fixed).length,0),pages=ly.pages.length+(S.parts.guide?guideCount(a,sc):0)+(S.parts.map&&nrw?(typeof THREE!=='undefined'?1:0)+Math.ceil(nrw/(S.orient==='land'?29:44)):0),dim=ty==='roket'?['yüksekliği',a.L,'en geniş yeri',a.S]:ty==='gemi'?['boyu',a.L,'genişliği',a.BW||a.B]:[a.mr?'boyu':'uzunluğu',a.L,a.mr?'genişliği':a.hel?'rotor çapı':'açıklığı',a.S];
@@ -1410,10 +1562,25 @@ BTAG='bulb';(g.pods||[]).forEach(p=>{if(p.ub&&!S.uw)return;add(p.s.map(s=>ring(s
 return parts}
 function shipWL(g){const st=g.fus.filter(s=>s[3]<0&&s[5]>0);if(st.length<2)return null;const pts=[...st.map(s=>[s[0],s[5]]),...st.slice().reverse().map(s=>[s[0],-s[5]])],P=[];pts.forEach(p=>P.push(p[0],.002*(g.fus[g.fus.length-1][0]),-p[1]));
 const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return new THREE.LineLoop(G,new THREE.LineBasicMaterial({color:0x1d4f8a}))}
+/* dikmeler: kanatlar arası ve gövdeden üst kanada (metre) */
+function secAt(w,y){let i=0;while(i<w.length-2&&w[i+1][1]<y)i++;const p=w[i],q=w[i+1],u=Math.max(0,Math.min(1,(y-p[1])/((q[1]-p[1])||1)));return p.map((v,j)=>v+(q[j]-v)*u)}
+function strOf(a){const g=a.g,o=(g.kz||[]).slice();if(!g.w2)return o;const r=Math.min(.045,.0048*a.L);
+g.w2.forEach((w,k)=>{(g.dp[k]||[]).forEach(y=>{const l=secAt(g.wing[0],y),u=secAt(w,y);(g.d1?[.4]:[.15,.68]).forEach(f=>o.push([l[0]+f*l[3],y,l[2],u[0]+f*u[3],y,u[2],g.d1?2*r:r]))});
+const c=secAt(w,0);if(c[2]>.5)[.2,.66].forEach(f=>{const x=c[0]+f*c[3],e=envelope(g,x);if(e)o.push([x,.72*e[0],.72*e[1],x,.95*e[0],c[2],r])})});return o}
+/* kanat altı yükler: b bomba, r roket, t roket tüpü */
+function stoG(q,y,add){const[k,x,,z,l,r,zt]=q,cy=(P,m)=>add(P.map(([u,f])=>ring(x+u*l,y,Math.max(1e-3,f*r),z+f*r,z-f*r,z,2,16)),m||'noz');
+if(k==='b')cy([[0,0],[.06,.5],[.18,.88],[.32,1],[.55,1],[.78,.62],[1,.2]]);else if(k==='r')cy([[0,0],[.05,.6],[.14,1.25],[.3,1.25],[.32,.75],[1,.75]]);else{cy([[0,1],[1,1]]);cy([[-.004,.8],[.01,.8]],'dark')}
+if(k!=='t'){const f=k==='b'?1.25*r:2.1*r,x0=x+.8*l,c=.2*l;add([[x0,1],[x0+c,1]].map(([X])=>ring(X,y,f,z+.04*r,z-.04*r,z,4,8)),'noz');add([[x0,1],[x0+c,1]].map(([X])=>ring(X,y,.05*r,z+f,z-f,z,4,8)),'noz')}
+add(tubeG([x+.42*l,y,z+.6*r],[x+.42*l,y,zt+.03],.02+.12*r,.02+.12*r,8),'noz')}
 function build(a,bare){const g=a.g,parts=[],add=(r,k)=>{const G=geom(r);G.userData.tag=BTAG;parts.push([G,k])};if(g.ship)return buildShip(a);
 BTAG='fus';add(g.fus.map(s=>ring(s[0],0,s[1],s[2],s[3],0,s[4],40)),'body');
 BTAG='can';if(g.can)add(g.can.map(s=>ring(s[0],0,s[1],s[2],s[3],s[3],2,28)),'glass');
 for(const k of['wing','hs','cn','vt'])(g[k]||[]).forEach(sf=>{BTAG=k;add(airfoil(sf,false),'body');if(k!=='vt'||sf[0][1]>.01)add(airfoil(sf,true),'body')});
+BTAG='w2';(g.w2||[]).forEach(sf=>{add(airfoil(sf,false),'body');add(airfoil(sf,true),'body')});
+BTAG='str';strOf(a).forEach(t=>[1,-1].forEach(sg=>add(tubeG([t[0],sg*t[1],t[2]],[t[3],sg*t[4],t[5]],t[6],t[6],10),'noz')));
+BTAG='rad';(g.rad||[]).forEach(r=>mir(r[1]).forEach(y=>add([r[0],r[0]+.03].map(x=>ring(x,y,r[3],r[2]+r[3],r[2]-r[3],r[2],2,28)),'dark')));
+if(S.arms!==false||bare){BTAG='gun';(g.gun||[]).forEach(q=>mir(q[1]).forEach(y=>add(tubeG([q[0],y,q[2]],[q[0]-q[3],y,q[2]],q[4],q[4]*.85,10),'noz')));
+BTAG='sto';if(!bare)(g.sto||[]).forEach(q=>mir(q[2]).forEach(y=>stoG(q,y,add)))}
 BTAG='inl';(g.inl||[]).forEach(i=>mir(i[2]).forEach(y=>{const[x0,x1,,z,hw,hh,n]=i,L=x1-x0;add([[x0,1],[x0+L*.25,1],[x1,.72]].map(([x,f])=>ring(x,y,hw*f,z+hh*f,z-hh*f,z,n||4,28)),'body');add([x0-.012,x0+.02].map(x=>ring(x,y,hw*.82,z+hh*.82,z-hh*.82,z,n||4,28)),'dark')}));
 BTAG='nz';(g.nz||[]).forEach(q=>mir(q[1]).forEach(y=>{const[x,,z,r,len,n,re]=q;if(re){add([0,.08,.22,.42,.68,1].map(t=>{const rr=r+(re-r)*Math.pow(t,.62);return ring(x+len*t,y,rr,z+rr,z-rr,z,2,24)}),'noz');add([x+len*.97,x+len*1.002].map(xx=>ring(xx,y,re*.92,z+re*.92,z-re*.92,z,2,24)),'dark');return}add([[x,1],[x+len*.6,1.03],[x+len,.94]].map(([xx,f])=>ring(xx,y,r*f,z+r*f,z-r*f,z,n||2,28)),'noz');add([x+len-.02,x+len+.012].map(xx=>ring(xx,y,r*.78,z+r*.78,z-r*.78,z,n||2,28)),'dark')}));
 BTAG='ms';(g.ms||[]).forEach(m=>mir(m[1]).forEach(y=>{const[x,,z,len,r]=m;add([[x,.05],[x+len*.12,1],[x+len*.96,1],[x+len,.75]].map(([xx,f])=>ring(xx,y,r*f,z+r*f,z-r*f,z,2,14)),'noz')}));
@@ -1422,12 +1589,12 @@ BTAG='tb';(g.tb||[]).filter(t=>!t[8]||S.gear).forEach(t=>(t[1]>.01||t[4]>.01?[1,
 BTAG='mo';(g.mo||[]).forEach(m=>mir(m[1]).forEach(y=>add(tubeG([m[0],y,m[2]],[m[0],y,m[3]],m[4],m[4],20),'noz')));
 BTAG='bl';(g.bl||[]).forEach(b=>mir(b[1]).forEach(y=>{const rs=[];for(let i=0;i<=10;i++){const th=Math.PI*i/10,rr=Math.max(1e-4,b[3]*Math.sin(th));rs.push(ring(b[0]-b[3]*Math.cos(th),y,rr,b[2]+rr,b[2]-rr,b[2],2,20))}add(rs,'glass')}));
 BTAG='pr';(g.pr||[]).forEach(p=>mir(p[1]).forEach(y=>propG([p[0],y+(p[7]||0),p[2],p[3],p[4],p[5],y<0?-(p[6]||0):(p[6]||0),p[8]],add)));
-const ex=bare?null:exData(a);BTAG='tank';
+const fxG=bare&&a.era&&EXS[a.id]&&(EXS[a.id].v||a.id==='gotha'||a.id==='ju87'),ex=bare?(fxG?{tanks:[],gear:exData(a).gear}:null):exData(a);BTAG='tank';
 if(ex&&S.tanks)ex.tanks.forEach(t=>mir(t.y).forEach(y=>{add(TKP.map(([u,f])=>{const x=t.x0+u*t.Lt,r=Math.max(1e-4,f*t.D/2);return ring(x,y,r,t.zc+r,t.zc-r,t.zc,2,24)}),'body');const pc=Math.max(.05,t.px1-t.px0);add(airfoil([[t.px0,y,t.zlo+.03,pc,.12],[t.px0+.04*pc,y,t.zc+.42*t.D,pc*.94,.12]],false),'body')}));
-if(ex&&S.gear){BTAG='gear';const G=ex.gear,wl=(x,y,z,r)=>{const w=r*.55;add(tubeG([x,y-w/2,z],[x,y+w/2,z],r,r,22),'glass');add(tubeG([x,y-w*.56,z],[x,y+w*.56,z],r*.42,r*.42,14),'noz')},
+if(ex&&(S.gear||fxG)){BTAG='gear';const G=ex.gear,wl=(x,y,z,r)=>{const w=r*.55;add(tubeG([x,y-w/2,z],[x,y+w/2,z],r,r,22),'glass');add(tubeG([x,y-w*.56,z],[x,y+w*.56,z],r*.42,r*.42,14),'noz')},
 wset=(x,y,z,r,t)=>{const dy=r*.355,xs=whX(t,r),ys=t===2||t===4||t===6?[-dy,dy]:[0];xs.forEach(dx=>ys.forEach(d=>wl(x+dx,y+d,z,r)));if(xs.length>1)add(tubeG([x+xs[0],y,z],[x+xs[xs.length-1],y,z],r*.16,r*.16,12),'body')};
-add(tubeG([G.xn,0,G.zan+.02],[G.xn,0,G.zg+G.rn],G.rn*.24,G.rn*.2,14),'body');wset(G.xn,0,G.zg+G.rn,G.rn,G.nw);
-mir(G.ym).forEach(y=>{add(tubeG([G.xm,y,G.zam+.02],[G.xm,y,G.zg+G.rm],G.rm*.22,G.rm*.18,14),'body');wset(G.xm,y,G.zg+G.rm,G.rm,G.mt)})}
+add(tubeG([G.xn,0,G.zan+(G.tw?.08:.02)],[G.xn+(G.tw?.5*G.rn:0),0,G.zgn+G.rn],G.rn*.24,G.rn*.2,14),'body');wset(G.xn+(G.tw?.5*G.rn:0),0,G.zgn+G.rn,G.rn,G.nw);
+if(G.v)add(tubeG([G.xm,-G.ym,G.zg+G.rm],[G.xm,G.ym,G.zg+G.rm],.035,.035,10),'noz');mir(G.ym).forEach(y=>{if(G.v){[-.42,.3].forEach(d=>{const e=envelope(g,G.xm+d);if(e)add(tubeG([G.xm+d,Math.sign(y)*.8*e[0],.8*e[2]],[G.xm,y*.86,G.zg+G.rm],.032,.032,10),'noz')});wset(G.xm,y,G.zg+G.rm,G.rm,1);return}add(tubeG([G.xm,y,G.zam+.02],[G.xm,y,G.zg+G.rm],G.rm*.22,G.rm*.18,14),'body');wset(G.xm,y,G.zg+G.rm,G.rm,G.mt)})}
 return parts}
 
 function load(){if(model){scene.remove(model);model.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
@@ -1457,7 +1624,7 @@ const tog=(id,key,fn)=>$(id).addEventListener('click',e=>{S[key]=!S[key];e.curre
 $('#tStyle').addEventListener('click',e=>{S.style=S.style==='shade'?'line':'shade';e.currentTarget.setAttribute('aria-pressed',S.style==='line');if(S.cmp.on)cmpLoad();else applyStyle()});
 $('#tPaint').setAttribute('aria-pressed',S.paint);$('#tPaint').addEventListener('click',e=>{S.paint=!S.paint;e.currentTarget.setAttribute('aria-pressed',S.paint);save();if(S.cmp.on)cmpLoad();else load();info()});
 tog('#tEdge','edge',()=>{edges.forEach(x=>x.visible=S.edge);if(CMP.G)CMP.G.traverse(o=>{if(o.userData.cmpEdge)o.visible=S.edge})});tog('#tOrtho','ortho');tog('#tGrid','grid',()=>{if(S.cmp.on){if(CMP.grid)CMP.grid.visible=S.grid}else if(grid)grid.visible=S.grid});tog('#tAuto','auto');
-[['#tGear','gear'],['#tTank','tanks'],['#tUw','uw']].forEach(([id,k])=>{const b=$(id);b.setAttribute('aria-pressed',S[k]);b.addEventListener('click',()=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);save();if(S.cmp.on)cmpLoad();else load();info()})});
+[['#tGear','gear'],['#tTank','tanks'],['#tArm','arms'],['#tUw','uw']].forEach(([id,k])=>{const b=$(id);b.setAttribute('aria-pressed',S[k]);b.addEventListener('click',()=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);save();if(S.cmp.on)cmpLoad();else load();info()})});
 
 const pts=new Map();let pd=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);S.auto=false;$('#tAuto').setAttribute('aria-pressed',false)});
@@ -1563,11 +1730,17 @@ for(const k of['wing','hs','cn'])(g[k]||[]).forEach(sf=>U.push([...sf.map(s=>[s[
 (g.tb||[]).filter(t=>!t[8]||S.gear).forEach(t=>{(t[1]>.01||t[4]>.01?[1,-1]:[1]).forEach(sg=>{if(Math.hypot(t[3]-t[0],sg*(t[4]-t[1]))>2*t[6])U.push(SG([t[0],sg*t[1]],[t[3],sg*t[4]],t[6]))});if(t[7])Y.push(SG([t[0],t[2]],[t[3],t[5]],t[6]))});
 let ycf=0;(g.vt||[]).forEach(sf=>{const r=sf[0],tp=sf[sf.length-1];if(Math.abs(r[1])<=.01&&Math.abs(tp[1]-r[1])<=.02*Math.abs(tp[2]-r[2])+.002){Y.push([...sf.map(s=>[s[0],s[2]]),...sf.map(s=>[s[0]+s[3],s[2]]).reverse()]);ycf++}else fins.push(sf)});
 const arms=(g.tb||[]).filter(t=>!t[7]),zp=a.zpm!=null?a.zpm:g.wing?g.wing[0][0][2]:arms.length?arms.reduce((q,t)=>q+(t[2]+t[5])/2,0)/arms.length:0;
+(g.w2||[]).forEach((w,k)=>{const[x0,x1,z]=w2Pyl(g,k),e=envelope(g,(x0+x1)/2)||[0,0,0],zi=z>zp?Math.min(e[1]-.05,z):Math.max(e[2]+.05,z);Y.push(R4(x0,zi,x1,z))});
 const bb=Ps=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;Ps.forEach(P=>P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));return[x0,y0,x1,y1]},bU=bb(U),bY=bb(Y);
 const NS=700,q0=Math.min(bU[0],bY[0]),q1=Math.max(bU[2],bY[2]);let c0=1e9,c1=-1e9,u0=1e9,y1=-1e9;
 for(let i=0;i<=NS;i++){const x=lerp(q0,q1,i/NS),iu=U.some(P=>pipP(P,x,0)),iy=Y.some(P=>pipP(P,x,zp));if(iu)u0=Math.min(u0,x);if(iy)y1=Math.max(y1,x);if(iu&&iy){c0=Math.min(c0,x);c1=Math.max(c1,x)}}
 const wg=g.wing&&g.wing[0],bends=[];if(wg){let dp=null;for(let i=0;i<wg.length-1;i++){const d=Math.atan2(wg[i+1][2]-wg[i][2],wg[i+1][1]-wg[i][1])/DEG,ang=i?d-dp:d;if(Math.abs(ang)>=1.5&&(i||wg[0][1]>.01))bends.push({x:wg[i][0],y:wg[i][1],c:wg[i][3],ang,i});dp=d}}
 return SILC[ck]={U,Y,fins,zp,bU,bY,xm:c1>c0?(c0+c1)/2:null,u0,y1,xa,xb,ycf,bends}}
+/* çift ve üç kanatlılar: ek kanat (W), dikme paneli (D) ve gövde sırtındaki direk (Y'nin parçası) */
+function dkPan(g,zp,k,y){const l=secAt(g.wing[0],y),u=secAt(g.w2[k],y),[f0,f1]=g.d1?[.18,.62]:[.12,.7],za=zp+l[2]-g.wing[0][0][2],zb=u[2];return{p:[[l[0]+f0*l[3],za],[l[0]+f1*l[3],za],[u[0]+f1*u[3],zb],[u[0]+f0*u[3],zb]],up:zb>za}}
+function w2Pyl(g,k){const c=secAt(g.w2[k],0);return[c[0]+.2*c[3],c[0]+.64*c[3],c[2]]}
+const w2Nm=(g,k)=>g.w2[k][0][2]>g.wing[0][0][2]?'Üst kanat':'Alt kanat';
+function dkList(g,zp){const o=[];(g.w2||[]).forEach((w,k)=>(g.dp[k]||[]).forEach(y=>o.push({k,y,code:'D'+(o.length+1),...dkPan(g,zp,k,y)})));return o}
 function finTg(sf,sc,zp){const r=sf[0],up=sf[sf.length-1][2]>=r[2];return Math.abs(r[1])*1000/sc>=6?(up?'Uu':'Ub'):(up?'Y':'Ub')}
 function finNm(sf){const r=sf[0],tp=sf[sf.length-1];if(tp[2]<r[2])return'Karın yüzgeci';return Math.atan2(Math.abs(tp[1]-r[1]),Math.abs(tp[2]-r[2]))/DEG>=25?'Kuyruk yüzeyi':'Dikey kuyruk'}
 const f2=v=>v.toFixed(2);
@@ -1589,10 +1762,11 @@ m=rotU?p=>[PAD+(p[1]-uy0)*f,PAD+(p[0]-ux0)*f]:p=>[PAD+(p[0]-ux0)*f,PAD+(p[1]-uy0
 if(D.xm!=null){s+=lnM(m([D.xm,0]),m([D.xb,0]),'4 1 1 1',.15);s+=slotR(m([D.xm,0]),m([D.u0,0]),SLW(),2)}
 D.bends.forEach(b=>[1,-1].forEach(sg=>s+=lnM(m([b.x-.04*b.c,sg*b.y]),m([b.x+1.04*b.c,sg*b.y]),'1.6 1',.3)));
 D.fins.forEach((sf,j)=>{if(finTg(sf,sc,D.zp)==='Y')return;const r=sf[0];mir(r[1]).forEach(y=>{const p=m([r[0],y]),q=m([r[0]+r[3],y]);s+=lnM(p,q,'2 .7',.4)+txt((p[0]+q[0])/2+(rotU?1.6:0),(p[1]+q[1])/2-(rotU?0:1),'F'+(j+1),2.2,rotU?'start':'middle')})});
+dkList(g,D.zp).forEach(d=>mir(d.y).forEach(y=>{const p=m([d.p[0][0],y]),q=m([d.p[1][0],y]);s+=lnM(p,q,'2 .7',.4)+txt((p[0]+q[0])/2+(rotU?1.6:0),(p[1]+q[1])/2-(rotU?0:1)-2.5*d.k,d.code,2.2,rotU?'start':'middle')}));
 const exU=exData(a);if(exU&&S.tanks)exU.tanks.forEach((t,j)=>mir(t.y).forEach(y=>{const p=m([t.px0,y]),q=m([t.px1,y]);s+=lnM(p,q,'2 .7',.4)+txt((p[0]+q[0])/2+(rotU?1.6:0),(p[1]+q[1])/2-(rotU?0:1),'T'+(j+1),2.2,rotU?'start':'middle')}));
 if(exU&&S.gear){const G=exU.gear,hl=Math.max(3.2/f,1.3*G.rm);mir(G.ym).forEach(y=>{const p=m([G.xm-hl,y]),q=m([G.xm+hl,y]);s+=lnM(p,q,'1 .6',.5)+txt((p[0]+q[0])/2+(rotU?1.6:0),(p[1]+q[1])/2-(rotU?0:1),'A',2.2,rotU?'start':'middle')})}
 if(S.parts.form)ks.forEach(k=>{const e=envelope(g,k.x),p=m([k.x,-e[0]]),q=m([k.x,e[0]]);s+=lnM(p,q,'1 .8',.2)+txt(p[0]+(rotU?-1.6:0),p[1]-(rotU?0:.8),k.lab,1.9,rotU?'end':'middle')});
-s+=txt(w/2,h-.8,`burun ${rotU?'yukarıda':'solda'} · gri şerit: yuva${D.bends.length?' · kesikli: bükme':''}${D.fins.some(sf=>finTg(sf,sc,D.zp)!=='Y')?' · F: kuyruk yeri':''}${exU&&S.tanks&&exU.tanks.length?' · T: tank':''}${exU&&S.gear?' · A: ana takım':''}`,2.1,'middle');
+s+=txt(w/2,h-.8,`burun ${rotU?'yukarıda':'solda'} · gri şerit: yuva${D.bends.length?' · kesikli: bükme':''}${D.fins.some(sf=>finTg(sf,sc,D.zp)!=='Y')?' · F: kuyruk yeri':''}${exU&&S.tanks&&exU.tanks.length?' · T: tank':''}${exU&&S.gear?' · A: ana takım':''}${g.w2?' · D: dikme':''}`,2.1,'middle');
 return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}});
 /* Y: yan silüet */
 const[yx0,yz0,yx1,yz1]=D.bY;
@@ -1601,7 +1775,7 @@ if(g.can)s+=`<path d="M${[...g.can.map(c=>[c[0],c[2]]),...g.can.map(c=>[c[0],c[3
 if(D.xm!=null)s+=slotR(m([D.xm,D.zp]),m([D.y1,D.zp]),SLW(),2);
 D.fins.forEach((sf,j)=>{if(finTg(sf,sc,D.zp)!=='Y')return;const r=sf[0],p=m([r[0],r[2]]),q=m([r[0]+r[3],r[2]]);s+=lnM(p,q,'2 .7',.4)+txt((p[0]+q[0])/2,p[1]+2.6,'F'+(j+1),2.2,'middle')});
 const exY=exData(a);if(exY&&S.gear){const e=envelope(g,exY.gear.xn);if(e){const p=m([exY.gear.xn,e[2]]);s+=`<path d="M${f2(p[0]-3)} ${f2(p[1])}V${f2(p[1]-4)}H${f2(p[0]+3)}V${f2(p[1])}" stroke-width=".4" stroke-dasharray="1 .6"/>`+txt(p[0],p[1]-4.8,'N',2.2,'middle')}}
-s+=txt(w/2,h-.8,'burun solda · gri şerit: yuva'+(exY&&S.gear?' · N: burun takımı':'')+(g.can?' · gri: kanopi':'')+(D.fins.some(sf=>finTg(sf,sc,D.zp)==='Y')?' · F: kuyruk yeri (iki yüzde)':''),2.1,'middle');
+s+=txt(w/2,h-.8,'burun solda · gri şerit: yuva'+(exY&&S.gear?exY.gear.tw?' · N: kuyruk tekeri':' · N: burun takımı':'')+(g.can?' · gri: kanopi':'')+(D.fins.some(sf=>finTg(sf,sc,D.zp)==='Y')?' · F: kuyruk yeri (iki yüzde)':''),2.1,'middle');
 return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}});
 /* F: ayrı kuyruk ve yüzgeçler, her adet ayrı çizilir */
 D.fins.forEach((sf,j)=>{const r=sf[0],ss=sf.map(q=>Math.hypot(q[1]-r[1],q[2]-r[2])),xs=sf.flatMap(q=>[q[0],q[0]+q[3]]),x0=Math.min(...xs),x1=Math.max(...xs),sm=Math.max(...ss),n=mir(r[1]).length,nm=finNm(sf);
@@ -1609,6 +1783,16 @@ for(let c=0;c<n;c++)out.push({grp:'sil',title:`F${j+1} · ${nm}${n>1?` · ${c+1}
 let s=poly([...sf.map((q,i)=>[q[0],-ss[i]]),...sf.map((q,i)=>[q[0]+q[3],-ss[i]]).reverse()],f,ox,oy,'fill="#fff"');const a1=r[0]*f+ox,b1=(r[0]+r[3])*f+ox,i1=Math.min(1.5,(b1-a1)/4),i2=Math.min(3,(b1-a1)/3);
 s+=`<path d="M${f2(a1+i1)} ${f2(oy)}L${f2(a1+i2)} ${f2(oy+4)}H${f2(b1-i2)}L${f2(b1-i1)} ${f2(oy)}" stroke-width=".25"/>`+lnM([a1,oy],[b1,oy],'1.5 1',.3);
 s+=txt(w/2,h-.8,'kesikli: yapıştırma payı'+(n>1&&c?' · ters yöne katla':''),2.1,'middle');return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}})});
+/* D: dikme panelleri, W: ek kanatlar */
+dkList(g,D.zp).forEach(d=>{const xs=d.p.map(q=>q[0]),zs=d.p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),z1=Math.max(...zs),z0=Math.min(...zs);
+for(let c=0;c<2;c++)out.push({grp:'sil',title:`${d.code} · Dikme paneli · ${c+1}/2`,mW:x1-x0,mH:z1-z0,ow:2*PAD,oh:2*PAD+TT+13,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+13,m=p=>[PAD+(p[0]-x0)*f,PAD+4+(z1-p[1])*f];
+let s=uniP([d.p],m,.25);const tab=(p,q,sg)=>{const a=m(p),b=m(q),l=Math.min(3,(b[0]-a[0])/4);s+=`<path d="M${f2(a[0]+l/2)} ${f2(a[1])}L${f2(a[0]+l)} ${f2(a[1]+4*sg)}H${f2(b[0]-l)}L${f2(b[0]-l/2)} ${f2(a[1])}" stroke-width=".25"/>`+lnM(a,b,'1.5 1',.3)};
+tab(d.p[0],d.p[1],d.up?1:-1);tab(d.p[3],d.p[2],d.up?-1:1);s+=txt(w/2,h-.8,'kesikli: iki yapıştırma payı'+(c?' · ters yöne katla':''),2.1,'middle');return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}})});
+(g.w2||[]).forEach((wn,k)=>{const xs=wn.flatMap(q=>[q[0],q[0]+q[3]]),x0=Math.min(...xs),x1=Math.max(...xs),yT=wn[wn.length-1][1],nm=w2Nm(g,k),PL=[...wn.map(q=>[q[0],q[1]]),...wn.slice().reverse().map(q=>[q[0]+q[3],q[1]]),...wn.map(q=>[q[0]+q[3],-q[1]]),...wn.slice().reverse().map(q=>[q[0],-q[1]])];
+out.push({grp:'sil',title:`W${k+1} · ${nm} · 1 adet`,mW:2*yT,mH:x1-x0,ow:2*PAD,oh:2*PAD+TT+4,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+4,m=p=>[PAD+(p[1]+yT)*f,PAD+(p[0]-x0)*f];let s=uniP([PL],m,.25);
+const[p0,p1]=w2Pyl(g,k);s+=lnM(m([p0,0]),m([p1,0]),'2 .7',.4)+txt(m([p0,0])[0]+1.4,(m([p0,0])[1]+m([p1,0])[1])/2,'Y',2.2);
+dkList(g,D.zp).filter(d=>d.k===k).forEach(d=>mir(d.y).forEach(y=>{const p=m([d.p[3][0],y]),q=m([d.p[2][0],y]);s+=lnM(p,q,'2 .7',.4)+txt(p[0]+1.4,(p[1]+q[1])/2,d.code,2.2)}));
+s+=txt(w/2,h-.8,'burun yukarıda · Y: gövde direği · D: dikme yeri',2.1,'middle');return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}})});
 /* P: pervaneler (her adet ayrı) */
 (g.pr||[]).forEach((p,j)=>{const R=p[3],nb=p[4],cnt=mir(p[1]).length;for(let c=0;c<cnt;c++)out.push({grp:'sil',title:`P${j+1} · ${p[5]==='y'?'Kuyruk rotoru':a.hel&&p[5]==='z'?'Ana rotor':'Pervane'}${cnt>1?` · ${c+1}/${cnt}`:''}`,mW:2*R,mH:2*R,ow:2*PAD,oh:2*PAD+TT+3,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+3,cx=w/2,cy=PAD+R*f,polys=[];
 for(let i=0;i<nb;i++){const t=(p[6]||0)+2*Math.PI*i/nb,ca=Math.cos(t),sa=Math.sin(t),bl=[[.08,.075],[.5,.072],[.85,.05],[.97,.025],[1,0]],pts=[...bl.map(([r1,c1])=>[r1*R,c1*R]),...bl.slice(0,-1).reverse().map(([r1,c1])=>[r1*R,-c1*R])];polys.push(pts.map(([u,v])=>[u*ca-v*sa,u*sa+v*ca]))}
@@ -1626,13 +1810,13 @@ body=[...TKP.map(([u,k])=>[t.x0+u*t.Lt,t.zc+k*t.D/2]),...TKP.slice().reverse().m
 let s=uniP([body,py],m,.25);const a1=m([t.px0,t.zlo]),b1=m([t.px1,t.zlo]),i1=Math.min(1.5,(b1[0]-a1[0])/4),i2=Math.min(3,(b1[0]-a1[0])/3);
 s+=`<path d="M${f2(a1[0]+i1)} ${f2(a1[1])}L${f2(a1[0]+i2)} ${f2(a1[1]-4)}H${f2(b1[0]-i2)}L${f2(b1[0]-i1)} ${f2(a1[1])}" stroke-width=".25"/>`+lnM(a1,b1,'1.5 1',.3)+txt(w/2,h-.8,'kesikli: yapıştırma payı'+(n>1&&c?' · ters yöne katla':''),2.1,'middle');
 return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}})});
-if(exd&&S.gear){const G=exd.gear,gi=(ttl,x,zt,r,t,flat)=>({grp:'sil',title:ttl,mW:2*Math.abs(whX(t,r)[0])+2*r,mH:zt-G.zg,ow:2*PAD,oh:2*PAD+TT+9,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+9,xs=whX(t,r),x0=x+xs[0]-r,m=p=>[PAD+(p[0]-x0)*f,PAD+5+(zt-p[1])*f],za=G.zg+r,rs=Math.max(.24*r,.5/f),
+if(exd&&S.gear){const G=exd.gear,gi=(ttl,x,zt,r,t,flat)=>({grp:'sil',title:ttl,mW:2*Math.abs(whX(t,r)[0])+2*r,mH:zt-(flat?G.zgn:G.zg),ow:2*PAD,oh:2*PAD+TT+9,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+9,xs=whX(t,r),x0=x+xs[0]-r,m=p=>[PAD+(p[0]-x0)*f,PAD+5+(zt-p[1])*f],za=(flat?G.zgn:G.zg)+r,rs=Math.max(.24*r,.5/f),
 P=[[[x-rs,zt],[x+rs,zt],[x+rs,za],[x-rs,za]],...xs.map(d=>CIRC(x+d,za,r,32))];if(xs.length>1)P.push([[x+xs[0],za-.16*r],[x+xs[xs.length-1],za-.16*r],[x+xs[xs.length-1],za+.16*r],[x+xs[0],za+.16*r]]);
 let s=uniP(P,m,.25);xs.forEach(d=>{const c=m([x+d,za]);s+=`<circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="${f2(r*.42*f)}" stroke-width=".2"/>`});
 const a1=m([x,zt]),tw=Math.max(6,2*rs*f+2),cx=a1[0],y0=a1[1];
 s+=flat?`<path d="M${f2(cx-tw/2)} ${f2(y0)}V${f2(y0-4)}H${f2(cx+tw/2)}V${f2(y0)}" stroke-width=".25"/>`:`<path d="M${f2(cx-tw/2+.8)} ${f2(y0)}L${f2(cx-tw/2+1.6)} ${f2(y0-4)}H${f2(cx+tw/2-1.6)}L${f2(cx+tw/2-.8)} ${f2(y0)}" stroke-width=".25"/>`+lnM([cx-tw/2+.8,y0],[cx+tw/2-.8,y0],'1.5 1',.3);
 s+=txt(w/2,h-.8,flat?'üst pay katlanmaz: Y’nin yüzüne':'kesikli: yapıştırma payı',2.1,'middle');return`<div class="t">${esc(this.title)}</div>`+svgw(w,h,s)}});
-const eN=envelope(g,G.xn);out.push(gi('N · Burun iniş takımı · 1 adet',G.xn,eN?eN[2]:G.zan,G.rn,G.nw,1));for(const c of[1,2])out.push(gi(`A · Ana iniş takımı · ${c}/2`,G.xm,D.zp,G.rm,G.mt,0))}
+const eN=envelope(g,G.xn);out.push(gi(G.tw?'N · Kuyruk tekeri · 1 adet':'N · Burun iniş takımı · 1 adet',G.xn,eN?eN[2]:G.zan,G.rn,G.nw,1));for(const c of[1,2])out.push(gi(`A · Ana iniş takımı · ${c}/2`,G.xm,D.zp,G.rm,G.mt,0))}
 /* K: gövde kesitleri, Ü ve Y çizgilerinden çeyreklere ayrılır */
 ks.forEach(k=>{const e=envelope(g,k.x),fu=g.fus[k.i];
 out.push({grp:'form',title:`${k.lab} · Gövde kesiti`,mW:2*e[0],mH:e[1]-e[2],ow:2*PAD,oh:2*PAD+TT+3,draw(sc){const f=1000/sc,w=Math.max(44,this.mW*f+2*PAD),h=this.mH*f+2*PAD+3,ox=w/2,oy=PAD+e[1]*f;
@@ -1659,7 +1843,7 @@ const thU=(bx,by,bw,bh,band)=>{const t=fitT(D.U,bx,by,bw,bh,false);return{t,s:un
 const slotT=(t,p,q)=>{const P=t.m(p),Q=t.m(q);return`<path d="M${f2(P[0])} ${f2(P[1])}L${f2(Q[0])} ${f2(Q[1])}" stroke="#000" stroke-width="1.5"/><path d="M${f2(P[0])} ${f2(P[1])}L${f2(Q[0])} ${f2(Q[1])}" stroke="#a0a0a0" stroke-width=".9"/>`};
 if(k==='tools'){const ks=st,OPT=st.opt||['karton','uhu'];ks.forEach((t,i)=>{const c=i%3,r=Math.floor(i/3);s+=gI(t,2+c*33,1+r*9.6,7)+gT(10.5+c*33,6.4+r*9.6,TOOLS[t]+(OPT.includes(t)?'*':''),2.6,'start')})}
 else if(k==='print'){s=`<rect x="10" y="2" width="26" height="35" fill="#fff" stroke="#000" stroke-width=".4"/>`+[7,11,15,19,23].map(y=>`<path d="M13 ${y}H33" stroke="#9a9a9a" stroke-width=".7"/>`).join('')+`<path d="M13 32H33M13 30.5V33.5M33 30.5V33.5" stroke="#000" stroke-width=".4"/>`+gT(23,29.4,'50 mm',2.4)+`<rect x="44" y="21" width="52" height="7" fill="#fff" stroke="#000" stroke-width=".4"/>`+[...Array(11)].map((_,i)=>`<path d="M${46+i*4.8} 21V${i%5?23:25}" stroke="#000" stroke-width=".3"/>`).join('')+gT(70,14,'%100 · gerçek boyut',4,'middle',1)+gT(70,34,'cetvelle ölçün: tam 50 mm',3)}
-else if(k==='parts'){const u=thU(2,5,52,30),y=thY(60,8,38,22);s=u.s+y.s+gT(4,5,'Ü',4,'start',1)+gT(60,7,'Y',4,'start',1)+gT(79,37,D.fins.length?'+ F parçaları':a.mr?'+ P ve R parçaları':(g.pr||[]).length?'+ P parçaları':'',2.8)}
+else if(k==='parts'){const u=thU(2,5,52,30),y=thY(60,8,38,22);s=u.s+y.s+gT(4,5,'Ü',4,'start',1)+gT(60,7,'Y',4,'start',1)+gT(79,37,g.w2?'+ W, D ve F':D.fins.length?'+ F parçaları':a.mr?'+ P ve R parçaları':(g.pr||[]).length?'+ P parçaları':'',2.8)}
 else if(k==='rough'){const u=thU(8,4,62,32,5);s=u.s+gI('makas',78,10,14)+gT(85,34,'≈5 mm pay',3)}
 else if(k==='lam'){s=`<rect x="8" y="28.5" width="62" height="3.5" fill="#d6d6d6" stroke="#000" stroke-width=".4"/><rect x="8" y="12" width="62" height="1.3" fill="#fff" stroke="#000" stroke-width=".4"/><path d="M39 15.5V23" stroke="#000" stroke-width=".5"/><path d="M36.8 22L39 25.6L41.2 22Z" fill="#000"/>`+gT(10,10,'kâğıt (arkasına stick yapıştırıcı)',2.8,'start')+gT(10,38.2,'kutu kartonu ya da ikinci kâğıt',2.8,'start')+gI('pritt',76,4,13)+gI('kitap',76,22,13)+gT(89,38.2,'10 dk',2.8)}
 else if(k==='cut'){const y=thY(4,3,64,34);s=y.s+gI('makas',72,5,16)+gT(86,29,'çizginin',2.8)+gT(86,32.4,'tam üstünden',2.8)+gT(86,35.8,'kesin',2.8)}
@@ -1677,19 +1861,20 @@ else if(k==='form'){const kk=kSt(g),big=kk.map(q=>({q,e:envelope(g,q.x)})).sort(
 s=`<path d="${sePath(0,0,fu[1],fu[2],fu[3],0,fu[4],sc2,30,cy)}" fill="#fff" stroke="#000" stroke-width=".45"/>`+lnM([30,6],[30,34],'1.4 .9',.4).replace('<path','<path stroke="#000"')+lnM([14,cy-D.zp*sc2],[46,cy-D.zp*sc2],'1.4 .9',.4).replace('<path','<path stroke="#000"')+
 `<path d="M60 20H96M78 4V36" stroke="#000" stroke-width="1.1"/>`+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>`<path d="M${78+u*2.4} ${20+v*2.4}h${u*9}v${v*0}q0 ${v*9} ${-u*9} ${v*9}Z" fill="#e4e4e4" stroke="#000" stroke-width=".4"/>`).join('')+gT(30,39,'K: kesikliden kes',2.6)+gT(78,39.4,'köşelere yapıştır',2.6)}}
 else if(k==='tank'){s=`<path d="M8 15L60 15L86 6L34 6Z" fill="#fff" stroke="#000" stroke-width=".45"/><path d="M42 12.5L54 12.5L52.5 19.5L43.5 19.5Z" fill="#fff" stroke="#000" stroke-width=".5"/><path d="M24 24.5Q26 19.5 37 19.5H58Q70 19.5 75 24.5Q70 29.5 58 29.5H37Q26 29.5 24 24.5Z" fill="#fff" stroke="#000" stroke-width=".55"/>`+gT(64,11,'Ü alt yüzü',2.8,'start')+gT(50,37,'T: pilon payı Ü’nün altına yapışır',2.8)}
-else if(k==='gear'){s=`<path d="M6 34H94" stroke="#000" stroke-width=".6"/><path d="M10 14Q18 9 40 10L84 11Q90 12 92 15L84 18L18 19Q10 18 10 14Z" fill="#fff" stroke="#000" stroke-width=".5"/>`+[[24,18.6,3.6],[66,18.2,4.6]].map(([x,y0,r])=>`<path d="M${x} ${y0}V${34-r}" stroke="#000" stroke-width="1.1"/><circle cx="${x}" cy="${34-r}" r="${r}" fill="#fff" stroke="#000" stroke-width=".6"/>`).join('')+gT(24,7.6,'N',3.4,'middle',1)+gT(66,7.6,'A',3.4,'middle',1)+gT(50,39.4,'üç takım birden masaya değmeli',2.8)}
+else if(k==='w2'){const n=g.w2.length>1;s=`<path d="M12 27H78M8 9H82${n?'M16 35.5H74':''}" stroke="#000" stroke-width="1.4"/><ellipse cx="45" cy="${n?28:24}" rx="5" ry="5.5" fill="#fff" stroke="#000" stroke-width=".5"/><path d="M45 ${n?22:18.5}V9.6" stroke="#000" stroke-width="1"/>`+[24,66].map(x=>`<path d="M${x-3} 9.8H${x}V26.3H${x-3}${n?`M${x} 27.7V34.8`:''}" fill="none" stroke="#000" stroke-width=".7"/>`).join('')+gT(27,18,'D',3.2,'start',1)+gT(69,18,'D',3.2,'start',1)+gT(85,10,'W1',3,'start',1)+gT(82,28,'Ü',3,'start',1)+(n?gT(78,36.5,'W2',3,'start',1):'')+gT(47,15,'Y',3,'start',1)+(n?'':gT(45,37,'önden görünüş: dikmeler dik, kanatlar paralel',2.8))}
+else if(k==='gear'){s=`<path d="M6 34H94" stroke="#000" stroke-width=".6"/><path d="M10 14Q18 9 40 10L84 11Q90 12 92 15L84 18L18 19Q10 18 10 14Z" fill="#fff" stroke="#000" stroke-width=".5"/>`+[[24,18.6,3.6],[66,18.2,4.6]].map(([x,y0,r])=>`<path d="M${x} ${y0}V${34-r}" stroke="#000" stroke-width="1.1"/><circle cx="${x}" cy="${34-r}" r="${r}" fill="#fff" stroke="#000" stroke-width=".6"/>`).join('')+gT(24,7.6,'N',3.4,'middle',1)+gT(66,7.6,'A',3.4,'middle',1)+gT(50,39.4,(q=>q&&q.gear.tw)(exData(a))?'N kuyruğa, A kanat altına':'üç takım birden masaya değmeli',2.8)}
 else if(k==='dry'){s=`<circle cx="24" cy="20" r="11" fill="#fff" stroke="#000" stroke-width=".6"/><path d="M24 12V20L30 23" stroke="#000" stroke-width=".8" fill="none"/>`+gT(24,37,'birkaç saat',3)+gI('kitap',50,8,16)+gT(58,30,'düz yüzeyde',3)+gT(82,20,'✓ simetri',3.2)}
 return s}
 function guideSteps(a,sc){if(a.ty!=='ucak')return guideN(a,sc);const ex=exData(a),tkOn=!!(ex&&S.tanks&&ex.tanks.length),grOn=!!(ex&&S.gear),D=silData(a),g=a.g,st=[],pr=g.pr||[],hasK=S.parts.form&&!a.mr&&kSt(g).length>0,fs=D.fins.map((sf,j)=>({sf,code:'F'+(j+1),n:mir(sf[0][1]).length,tg:finTg(sf,sc,D.zp)})),nMot=(g.mo||[]).reduce((q,m)=>q+mir(m[1]).length,0);
 const pl=[`Ü üst silüet${a.mr?' (gövde, kollar, motorlar)':a.hel?' (gövde ve kuyruk kirişi)':' (gövde, kanat ve yatay kuyruk)'}`,`Y yan silüet${D.ycf?' (gövde ve ortadaki kuyruk)':' (gövde)'}`];
-fs.forEach(f=>pl.push(`${f.code} ${finNm(f.sf).toLocaleLowerCase('tr-TR')} ×${f.n}`));pr.forEach((p,j)=>pl.push(`P${j+1} ${p[5]==='y'?'kuyruk rotoru':a.hel&&p[5]==='z'?'ana rotor':'pervane'} ×${mir(p[1]).length}`));if(a.mr)pl.push(`R pervane altlığı ×${nMot*3}`);if(hasK)pl.push(`K1–K${kSt(g).length} gövde kesitleri`);if(tkOn)ex.tanks.forEach((t,j)=>pl.push(`T${j+1} yakıt tankı ×${mir(t.y).length}`));if(grOn)pl.push('N burun takımı ×1','A ana takım ×2');
+fs.forEach(f=>pl.push(`${f.code} ${finNm(f.sf).toLocaleLowerCase('tr-TR')} ×${f.n}`));pr.forEach((p,j)=>pl.push(`P${j+1} ${p[5]==='y'?'kuyruk rotoru':a.hel&&p[5]==='z'?'ana rotor':'pervane'} ×${mir(p[1]).length}`));if(g.w2){g.w2.forEach((w,k)=>pl.push(`W${k+1} ${w2Nm(g,k).toLocaleLowerCase('tr-TR')} ×1`));dkList(g,D.zp).forEach(d=>pl.push(`${d.code} dikme paneli ×2`))}if(a.mr)pl.push(`R pervane altlığı ×${nMot*3}`);if(hasK)pl.push(`K1–K${kSt(g).length} gövde kesitleri`);if(tkOn)ex.tanks.forEach((t,j)=>pl.push(`T${j+1} yakıt tankı ×${mir(t.y).length}`));if(grOn)pl.push(ex.gear.tw?'N kuyruk tekeri ×1':'N burun takımı ×1','A ana takım ×2');
 const pr1=fs.some(f=>f.tg==='Ub')||tkOn||grOn||D.bends.some(b=>b.ang<0),used=['makas','cetvel','kursun','kalem','pritt','bant','kitap'];if(fs.length||tkOn||grOn)used.push('mandal');if(pr.length||pr1)used.push('kurdan');used.push('karton','uhu');
 st.push({h:'Malzeme ve araçlar',f:'tools',tl:[],fa:used,t:'Hepsi evde bulunur; bıçak gerekmez, her şey makasla kesilir. Stick yapıştırıcı kâğıdı kartona ya da ikinci bir kâğıda kaplamak ve küçük payları yapıştırmak içindir. Ü ile Y’nin birleşimini bantla sağlamlaştırın. * işaretliler isteğe bağlıdır: kutu kartonu (mısır gevreği ya da bisküvi kutusu) maketi sertleştirir, sıvı yapıştırıcı (UHU ya da beyaz tutkal) birleşimleri güçlendirir.'});
 st.push({h:'Yazdırın ve ölçün',f:'print',tl:['cetvel'],t:`Sayfaları “Gerçek boyut / %100” ile yazdırın; “Sayfaya sığdır” kapalı olsun. Her sayfanın altındaki 50 mm çizgisini cetvelle ölçün. Tutmuyorsa yazıcı ayarını düzeltip yeniden yazdırın. Bu baskının ölçeği 1:${sc}.`});
 st.push({h:'Parçaları tanıyın',f:'parts',tl:[],t:pl.join(' · ')+'. Her parçanın adı üstünde yazar. Aynı harfli çizgiler, parçanın nereye geleceğini gösterir.'});
 st.push({h:'Kaba kesim',f:'rough',tl:['makas'],t:'Parçaları sayfadan, çizginin 5 mm kadar dışından makasla kesip birbirinden ayırın. İnce ayrıntılara ve yuvalara henüz dokunmayın.'});
 const sm=[pr.length?'pervaneler':'',grOn?'N ve A':'',tkOn?'T':''].filter(Boolean);
-st.push({h:'Sertleştirin',f:'lam',tl:['pritt','karton','kitap'],t:`Ü, Y${fs.length?', F':''}${hasK?' ve K':''} parçalarının arka yüzüne kenarlara kadar stick yapıştırıcı sürün. Kutu kartonunun baskısız gri yüzüne ya da ikinci bir kâğıda yapıştırıp elinizle ortadan kenarlara doğru düzleyin; kabarcık kalmasın. Kitap altında 10 dakika bekletin.${sm.length?` Küçük parçaları (${sm.join(', ')}) yalnızca ikinci bir kâğıda yapıştırın; kartonda zor kesilir.`:''}`});
+st.push({h:'Sertleştirin',f:'lam',tl:['pritt','karton','kitap'],t:`Ü, Y${g.w2?', W, D':''}${fs.length?', F':''}${hasK?' ve K':''} parçalarının arka yüzüne kenarlara kadar stick yapıştırıcı sürün. Kutu kartonunun baskısız gri yüzüne ya da ikinci bir kâğıda yapıştırıp elinizle ortadan kenarlara doğru düzleyin; kabarcık kalmasın. Kitap altında 10 dakika bekletin.${sm.length?` Küçük parçaları (${sm.join(', ')}) yalnızca ikinci bir kâğıda yapıştırın; kartonda zor kesilir.`:''}`});
 st.push({h:'Çizgiden kesin',f:'cut',tl:['makas'],t:'Kalın dış çizginin tam üzerinden kesin. Makası çok açmadan kısa kesiklerle ilerleyin; dönemeçlerde makası değil kâğıdı çevirin. Dar iç köşelere iki yönden gelin. Uzun düz kenarlarda makası çizgiye paralel tutun.'});
 if(D.xm!=null)st.push({h:'Yuvaları açın',f:'slot',tl:['makas'],t:'Gri şeritler yuvadır: Ü’de burundan ortaya, Y’de kuyruktan ortaya uzanır. Şeridin iki uzun kenarından, dış kenardan başlayıp şeridin sonuna kadar makasla kesin; aradaki ince şeridi uçtan kesip çıkarın. Yalnızca kâğıt kullandıysanız şeridin ortasından tek bir kesik de yeterlidir.'});
 if(D.bends.length){const dn=D.bends.some(b=>b.ang<0),ls=D.bends.map(b=>`${b.i?'kırılma çizgisinden':'kök çizgisinden'} yaklaşık ${Math.abs(b.ang).toFixed(0)}° ${b.ang>0?'yukarı':'aşağı'}`).join(', ');
@@ -1699,6 +1884,8 @@ else st.push({h:'Ü ile Y’yi birleştirin',f:'join',tl:['bant'],t:'Y’yi Ü�
 if(fs.length){const ln=fs.map(f=>{const r=f.sf[0],tp=f.sf[f.sf.length-1],cs=Math.atan2(tp[1]-r[1],Math.abs(tp[2]-r[2]))/DEG,wh=f.tg==='Uu'?`Ü’nün üst yüzündeki ${f.code} çizgilerine`:f.tg==='Ub'?`Ü’nün alt yüzüne, üstteki ${f.code} çizgilerinin tam altına`:`Y’nin iki yan yüzüne, ${f.code} çizgisi hizasına (ikincisi karşı yüze)`;
 return`${f.code}: ${wh}${Math.abs(cs)<3?', dik':f.n>1&&cs<0?'; üst uçları ortada buluşur, uçları birbirine yapıştırın':`, önden bakınca yaklaşık ${Math.abs(cs).toFixed(0)}° dışa yatık`}`});
 st.push({h:'Kuyruk ve yüzgeçler',f:'fins',tl:['kalem','pritt','mandal'],t:`F parçalarının dibindeki kesikli çizgiyi cetvel ve boş tükenmezle çizip payı 90° katlayın; çift parçalarda ikincisinin payını ters yöne katlayın. Paya stick yapıştırıcı sürüp yerine bastırın; mandalla ya da parmağınızla 1 dakika tutun. ${ln.join('. ')}.${fs.some(f=>f.tg==='Ub')?' Alt yüzdeki yeri bulmak için çizgi uçlarını kürdanla delin.':''}`})}
+if(g.w2){const DL=dkList(g,D.zp),ord=g.w2.map((w,k)=>k).sort((p,q)=>g.w2[p][0][2]-g.w2[q][0][2]),up=ord.filter(k=>w2Nm(g,k)==='Üst kanat'),dn=ord.filter(k=>!up.includes(k)),cd=ks=>DL.filter(d=>ks.includes(d.k)).map(d=>d.code).join(', ');
+st.push({h:g.w2.length>1?'Üst ve alt kanat':'Üst kanat ve dikmeler',f:'w2',tl:['kalem','pritt','mandal','bant'],t:`D panellerinin iki ucundaki payları cetvel ve boş tükenmezle çizip 90° katlayın; ikişer panelin ikincisini ters yöne katlayın.${up.length?` ${cd(up)} panellerini Ü’nün üst yüzündeki aynı kodlu çizgilere dik yapıştırın, 5 dakika bekleyin. Üst paylara yapıştırıcı sürüp ${up.map(k=>'W'+(k+1)).join(', ')} üst kanadını panellerin ve Y’nin sırtındaki direğin üstüne oturtun; W’deki Y çizgisi direğe gelmeli.`:''}${dn.length?` ${cd(dn)} panellerini Ü’nün alt yüzüne, aynı çizgilerin altına yapıştırıp ${dn.map(k=>'W'+(k+1)).join(', ')} alt kanadını bunlara ve Y’nin alt kenarına tutturun.`:''} Kanatlar önden bakınca birbirine paralel durmalı; direği iki yandan küçük bantla sağlamlaştırın.`})}
 if(tkOn)st.push({h:'Yakıt tankları',f:'tank',tl:['kalem','pritt','kurdan'],t:'T parçalarının pilon üstündeki kesikli çizgiyi çizip payı 90° katlayın; çiftlerin ikincisini ters yöne katlayın. Ü’deki T çizgilerinin uçlarını kürdanla delip alt yüzde işaretleyin. Paya stick yapıştırıcı sürüp tankı bu işaretlerin arasına, burnu öne bakacak şekilde yapıştırın. Önden bakınca tank dik asılı durmalı.'});
 if(pr.length){if(a.mr)st.push({h:'Motorlar ve pervaneler',f:'propz',tl:['pritt'],t:'Ü’deki her motor dairesinin üstüne üç R diskini üst üste yapıştırın; bu, motor gövdesi olur. En üste pervaneyi ortasından hizalayarak yapıştırın.'});
 else if(a.rt2)st.push({h:'İki ana rotor',f:'rotor',tl:['kurdan','bant'],t:a.rt2==='coax'?'P1 ve P2 ana rotorlardır; ikisini de ortasından kürdanın sivri ucuyla delin. Kürdanı Y’nin üstündeki dikmeye bantlayın. Önce P1’i, üstüne yaklaşık 1 cm arayla P2’yi aynı kürdana geçirin.':'P1 ön, P2 arka ana rotordur; ikisini de ortasından kürdanın sivri ucuyla delin. Y’nin üstündeki iki dikmeye birer kürdan bantlayın, rotorları kürdanların tepesine yatay geçirin. Arka rotor öndekinden yüksekte durmalı.'});
@@ -1706,7 +1893,7 @@ else if(a.hel)st.push({h:'Ana rotor',f:'rotor',tl:['kurdan','bant'],t:'P1 ana ro
 else{const wh=pr.map((p,j)=>`P${j+1} ${Math.abs(p[1])>.01?'motor gövdelerinin (nasellerin) ön ucuna':p[0]>(D.xa+D.xb)/2?'gövdenin arka ucuna, Ü ile Y’nin kesiştiği noktaya':'burnun ucuna'}`);
 st.push({h:'Pervaneler',f:'propx',tl:['kurdan','makas','pritt'],t:`Pervanelerin ortasını kürdanın sivri ucuyla delin. Kürdandan yaklaşık 1 cm’lik bir parçayı makasla kesip mil yapın; pervaneyi mile geçirip bir damla yapıştırıcı ya da minik bir bant parçasıyla sabitleyin. Mili yerine yapıştırın: ${wh.join('; ')}. Pervane gövdeye dik durmalı.`})}}
 if(hasK)st.push({h:'Gövde kesitleri',f:'form',tl:['makas','bant'],t:'İsteğe bağlıdır. Her K parçasını kesikli çizgilerden makasla 2 ya da 4 parçaya ayırın. Parçaları Ü’deki aynı numaralı K çizgisine, Ü ile Y’nin oluşturduğu köşelere bantla ya da sıvı yapıştırıcıyla tutturun. Köşeye tam oturmazsa kenarını makasla biraz kırpın.'});
-if(grOn)st.push({h:'İniş takımı',f:'gear',tl:['kurdan','pritt','makas'],t:'N burun, A ana takımdır. Her dikmenin arka yüzüne, dikme boyunda kesilmiş bir kürdan yapıştırın; dikme bükülmez. N’nin üst payını katlamadan Y’nin yan yüzüne, alttaki N işaretine yapıştırın. A’ların payını 90° katlayıp Ü’nün alt yüzüne, A çizgilerinin altına yapıştırın (çizgi uçlarını kürdanla delin). Model masada üç takımıyla birden durmalı; sallanırsa uzun dikmenin ucunu makasla azıcık kırpın.'});
+if(grOn)st.push({h:'İniş takımı',f:'gear',tl:['kurdan','pritt','makas'],t:ex.gear.tw?'A ana takım, N kuyruk tekeridir. Her dikmenin arka yüzüne, dikme boyunda kesilmiş bir kürdan yapıştırın. A’ların payını 90° katlayıp Ü’nün alt yüzüne, A çizgilerinin altına yapıştırın (çizgi uçlarını kürdanla delin). N’nin üst payını katlamadan Y’nin yan yüzüne, kuyruktaki N işaretine yapıştırın. Model masada iki ana tekerin ve kuyruk tekerinin üstünde, burnu hafif yukarıda durur.':'N burun, A ana takımdır. Her dikmenin arka yüzüne, dikme boyunda kesilmiş bir kürdan yapıştırın; dikme bükülmez. N’nin üst payını katlamadan Y’nin yan yüzüne, alttaki N işaretine yapıştırın. A’ların payını 90° katlayıp Ü’nün alt yüzüne, A çizgilerinin altına yapıştırın (çizgi uçlarını kürdanla delin). Model masada üç takımıyla birden durmalı; sallanırsa uzun dikmenin ucunu makasla azıcık kırpın.'});
 st.push({h:'Kurutma ve son kontrol',f:'dry',tl:['kitap'],t:'Yapıştırıcının iyice kuruması yaklaşık bir saat sürer; bu sürede modeli düz bir yüzeyde bırakın. Önden ve üstten bakarak kanatların ve kuyruk yüzeylerinin simetrik durduğunu kontrol edin. İsterseniz kurşun kalemle panel çizgileri çizebilirsiniz.'});
 return st}
 const gPer=()=>S.orient==='land'?8:6;
@@ -2147,11 +2334,11 @@ function guideNo(a,sc,k){const gs=guideSteps(a,sc),want=MAPK[k]||(k==='fins'&&a.
 function codeStep(a,code){const c=code.replace(/[0-9].*$/,'');
 if(a.ty==='gemi')return{Ta:'base',K:'base',A:'base',B:'sides','Ü':'deck',S:'box',F:'masts',R:'masts'}[c];
 if(a.ty==='roket')return{G:'core',D:'core','İ':'boost','İD':'boost',F:'fins',M:'bells',K:'tower'}[c];
-return{'Ü':'join',Y:'join',F:'fins',T:'tank',N:'gear',A:'gear',P:'prop'}[c]}
+return{'Ü':'join',Y:'join',W:'w2',D:'w2',F:'fins',T:'tank',N:'gear',A:'gear',P:'prop'}[c]}
 function codeMat(a,code){const c=code.replace(/[0-9].*$/,'');
 if(a.ty==='gemi')return['Ta','Ü','K','A','F'].includes(c)?'Karton':'İnce kâğıt';
 if(a.ty==='roket')return c==='K'?'Kürdan':['D','İD','F'].includes(c)?'Karton':'İnce kâğıt';
-return['Ü','Y','F'].includes(c)?(PP().lam==='kagit'?'2. kâğıt':'Karton'):['N','A','T','P'].includes(c)?'2. kâğıt':'Karton'}
+return['Ü','Y','F','W','D'].includes(c)?(PP().lam==='kagit'?'2. kâğıt':'Karton'):['N','A','T','P'].includes(c)?'2. kâğıt':'Karton'}
 function mapShots(a,sc){const key=[a.id,S.gear,S.tanks,S.uw,S.orient,sc,JSON.stringify(S.parts),ppKey()].join('|');if(key in MAPC)return MAPC[key];
 if(typeof THREE==='undefined'||!anInit())return MAPC[key]=null;
 const ak=[a.id,S.gear,S.tanks,S.uw,S.orient,curScale(),JSON.stringify(S.parts),ppKey()].join('|');
@@ -2315,8 +2502,10 @@ if(mv&&kp&&h.rec){const s=OCH(cur,l);if(s){let m=h.dir>0?'V':'M';if(ODT(p.T)<0)m
 pcs=out}pt.p3=pcs}
 
 /* Uçak verisinden parça geometrisi (metre). Gizli LERX/eldiven bölgeleri ve testere dişli kenarlar dışbükey yaklaşımla sadeleşir. */
+/* yuvarlak uçlu kanadı düz kenarlı dörtgene indirger */
+function oSimp(s){if(s.length<4)return s;const r=s[0],e=s[s.length-1],q=secAt(s,r[1]+.62*(e[1]-r[1])),u=1/.62,c=Math.max(.38*r[3],r[3]+(q[3]-r[3])*u);return[r,[r[0]+(q[0]-r[0])*u,e[1],e[2],c,e[4]]]}
 function oGeo(a){const g=a.g,zw=g.wing[0][0][2],gap=.25;
-const surf=(secs,rect)=>{const n=secs.length,r=secs[0],tp=secs[n-1],pv=n>1?secs[n-2]:r,yT=tp[1],leT=tp[0],teT=tp[0]+tp[3],teR=r[0]+r[3],ls=(tp[0]-pv[0])/((tp[1]-pv[1])||1),y0=rect?r[1]:0,ts=(teT-teR)/((yT-r[1])||1);
+const surf=(secs,rect)=>{if(a.era)secs=oSimp(secs);const n=secs.length,r=secs[0],tp=secs[n-1],pv=n>1?secs[n-2]:r,yT=tp[1],leT=tp[0],teT=tp[0]+tp[3],teR=r[0]+r[3],ls=(tp[0]-pv[0])/((tp[1]-pv[1])||1),y0=rect?r[1]:0,ts=(teT-teR)/((yT-r[1])||1);
 return{la:[y0,leT-ls*(yT-y0)],ta:rect&&teT<=teR+1e-6?[r[1],teR]:[0,teR-ts*r[1]],yT,leT,teT,dih:Math.atan2(tp[2]-r[2],(tp[1]-r[1])||1)/DEG}};
 const lin=(A,yT,xT,y)=>y<=A[0]?A[1]:A[1]+(xT-A[1])*(y-A[0])/((yT-A[0])||1),LE=(S,y)=>lin(S.la,S.yT,S.leT,y),TE=(S,y)=>lin(S.ta,S.yT,S.teT,y);
 const sh=(S,d)=>{S.la=[S.la[0],S.la[1]+d];S.ta=[S.ta[0],S.ta[1]+d];S.leT+=d;S.teT+=d};
@@ -2478,7 +2667,7 @@ let ORI={plan:null,i:0,ghost:false,ex:false,cache:{}};window.__ori=()=>ORI;
 const OPN={A:'Gövde',B:'Kanat',C:'Yatay kuyruk',D:'Kanard',E:'Dikey kuyruk',E2:'Dikey kuyruk 2'};
 function oriSummary(P){const a=P.a,cm=v=>nf(v*P.k/10,1);
 const rows=P.parts.map(pt=>`<tr><td><b>${pt.key}</b> · ${esc(OPN[pt.key])}</td><td>${pt.key==='E2'?'E ile aynı adımlar':pt.steps.length+' adım'}</td></tr>`).join('');
-const notes=[];if(P.G.fus)notes.push('Gövde, kanat düzleminin üstündeki bölümü temsil eden çift katlı bir levhadır.');if(P.G.F&&P.G.F.twin)notes.push(P.G.F.y0>.3?'İkiz dikey kuyruklar gövde sırtında V biçiminde durur; gerçek uçakta aralarında gövde genişliği kadar mesafe vardır.':'V kuyruk, gövde sırtında dışa açılan iki yüzeyle yapılır.');if(a.oriNoFin)notes.push(a.oriNt||'Kuyruk kirişleri ve kuyruk yüzeyleri origamide yer almaz; model gövde ve kanattan oluşur.');if(a.g.pr)notes.push('Pervaneler origamide gösterilmez.');
+const notes=[];if(P.G.fus)notes.push('Gövde, kanat düzleminin üstündeki bölümü temsil eden çift katlı bir levhadır.');if(P.G.F&&P.G.F.twin)notes.push(P.G.F.y0>.3?'İkiz dikey kuyruklar gövde sırtında V biçiminde durur; gerçek uçakta aralarında gövde genişliği kadar mesafe vardır.':'V kuyruk, gövde sırtında dışa açılan iki yüzeyle yapılır.');if(a.oriNoFin)notes.push(a.oriNt||'Kuyruk kirişleri ve kuyruk yüzeyleri origamide yer almaz; model gövde ve kanattan oluşur.');if(a.g.pr)notes.push('Pervaneler origamide gösterilmez.');if(a.g.w2)notes.push('Origami tek kanatla yapılır; '+(a.g.w2.length>1?'üst ve alt kanat':'üst kanat')+' yalnızca kâğıt makettedir.');else if(a.era)notes.push('Yuvarlak kanat uçları düz kenarla sadeleştirildi.');
 if((a.k==='avci'||a.k==='bomb')&&a.g.wing[0].length>2)notes.push('Kanat kökündeki LERX/eldiven bölgesi dış panelin hücum kenarı uzatılarak sadeleştirildi.');if(a.fw)notes.push('Testere dişli firar kenarı düz kenarla sadeleştirildi.');if(a.sw)notes.push('Değişken kanat tam açık konumda.');
 return`<table class="otab"><tbody>${rows}<tr><td>Ölçek</td><td>1:${P.N}</td></tr><tr><td>Bitmiş model</td><td>${cm(a.L)} × ${cm(a.S)} cm</td></tr><tr><td>Malzeme</td><td>1 adet A4 (80–120 g/m²)${P.easy?' ve makas':''}</td></tr></tbody></table>
 <p class="tip" style="margin:0">${P.easy?'Parçalar önce dış dikdörtgenlerinden kesilir; ortadan katlandıktan sonra kalın çizgilerden iki kat birlikte kesilir. Yapıştırıcı gerekmez; parçalar sekme ve ceplerle birbirine geçer.':'Yalnızca parçaları ayırmak için şablondaki düz çizgilerden kesilir; yapıştırıcı gerekmez. Parçalar sekme ve ceplerle birbirine geçer.'}</p>${notes.length?`<p class="tip" style="margin:0"><b>Sadeleştirmeler:</b> ${notes.join(' ')}</p>`:''}`}
@@ -2642,7 +2831,7 @@ if(xm!=null)uD.push([[xm,0],[D.xb,0]]);
 BD.forEach(b=>[1,-1].forEach(s=>uD.push([[b.x-.04*b.c,s*b.y],[b.x+1.04*b.c,s*b.y]])));
 D.fins.forEach((sf,j)=>{const r=sf[0];if(fTg[j]==='Y')yD.push([[r[0],r[2]],[r[0]+r[3],r[2]]]);else mir(r[1]).forEach(y=>uD.push([[r[0],y],[r[0]+r[3],y]]))});
 if(ex&&S.tanks)ex.tanks.forEach(t=>mir(t.y).forEach(y=>uD.push([[t.px0,y],[t.px1,y]])));
-if(ex&&S.gear){const G=ex.gear,hl=1.3*G.rm,eN=envelope(g,G.xn),u4=4*sc0/1000,u3=3*sc0/1000;mir(G.ym).forEach(y=>uD.push([[G.xm-hl,y],[G.xm+hl,y]]));if(eN)yD.push([[G.xn-u3,eN[2]+u4],[G.xn+u3,eN[2]+u4]])}
+if(ex&&S.gear){const G=ex.gear,hl=1.3*G.rm,eN=envelope(g,G.xn),u4=4*sc0/1000,u3=3*sc0/1000;mir(G.ym).forEach(y=>uD.push([[G.xm-hl,y],[G.xm+hl,y]]));dkList(g,D.zp).forEach(d=>mir(d.y).forEach(y=>uD.push([[d.p[0][0],y],[d.p[1][0],y]])));if(eN)yD.push([[G.xn-u3,eN[2]+u4],[G.xn+u3,eN[2]+u4]])}
 let uLab=null,uFs=0;if(wg){const yl=lerp(wg[0][1],wg[wg.length-1][1],.42),w=wAt2(yl);if(w){uLab=[w[0]+.5*w[1],yl];uFs=.55*w[1]}}
 if(!uLab){const xl=xm!=null?lerp(xm,D.xb,.3):(D.xa+D.xb)/2,e=envelope(g,xl);uLab=[xl,0];uFs=e?1.2*e[0]:.05*sz}
 const tU=anTex(D.U,{lab:'Ü',labAt:uLab,fs:uFs,dash:uD,slot:xm!=null?[[D.u0-.2*sz,0],[xm,0]]:null,sw});
@@ -2669,6 +2858,9 @@ const yl=lerp(D.xa,xm!=null?xm:D.xb,.45),eY=envelope(g,yl),tY=anTex(D.Y,{lab:'Y'
 D.fins.forEach((sf,j)=>{const r=sf[0],e=sf[sf.length-1],dy=e[1]-r[1],dz=e[2]-r[2],L2=Math.hypot(dy,dz)||1,ss=sf.map(q=>Math.hypot(q[1]-r[1],q[2]-r[2])),sm=Math.max(...ss,1e-6),onY=fTg[j]==='Y',
 tx=anTex([[...sf.map((q,i)=>[q[0],ss[i]]),...sf.map((q,i)=>[q[0]+q[3],ss[i]]).reverse()]],{lab:'F'+(j+1),labAt:[lerp(r[0]+.5*r[3],e[0]+.5*e[3],.3),.3*sm],fs:Math.min(.45*lerp(r[3],e[3],.3),.3*sm)});
 mir(r[1]).forEach(y=>{const sg=Math.abs(r[1])>.01&&y<0?-1:1,B={q:qB(V(1,0,0),V(0,sg*dy/L2,dz/L2)),p:V(0,y,onY?r[2]:D.zp)};add('F',tx,onY?B:att2(B,r[0]+.5*r[3],y))})});
+/* D: dikme panelleri, W: ek kanatlar */
+dkList(g,D.zp).forEach(d=>{const tx=anTex([d.p],{lab:d.code,labAt:[(d.p[0][0]+d.p[1][0]+d.p[2][0]+d.p[3][0])/4,(d.p[0][1]+d.p[2][1])/2],fs:.3*Math.min(d.p[1][0]-d.p[0][0],Math.abs(d.p[2][1]-d.p[0][1]))});mir(d.y).forEach(y=>add('D',tx,{q:QY,p:V(0,y,0)}))});
+(g.w2||[]).forEach((w,k)=>{const c=secAt(w,0),tx=anTex([[...w.map(q=>[q[0],q[1]]),...w.slice().reverse().map(q=>[q[0]+q[3],q[1]]),...w.map(q=>[q[0]+q[3],-q[1]]),...w.slice().reverse().map(q=>[q[0],-q[1]])]],{lab:'W'+(k+1),labAt:[c[0]+.5*c[3],.4*w[w.length-1][1]],fs:.5*c[3]});add('W',tx,{q:QI,p:V(0,0,c[2]+(c[2]>D.zp?1:-1)*.002*sz)})});
 /* T: yakıt tankları, pilon üstü Ü’nün alt yüzünde */
 if(ex&&S.tanks)ex.tanks.forEach((t,j)=>{const body=[...TKP.map(([u,f])=>[t.x0+u*t.Lt,t.zc+f*t.D/2]),...TKP.slice().reverse().map(([u,f])=>[t.x0+u*t.Lt,t.zc-f*t.D/2])],pc=t.px1-t.px0,py=[[t.px0,t.zlo],[t.px1,t.zlo],[t.px1-.03*pc,t.zc+.3*t.D],[t.px0+.04*pc,t.zc+.3*t.D]],
 tx=anTex([body,py],{lab:'T'+(j+1),labAt:[t.x0+.5*t.Lt,t.zc],fs:.5*t.D}),dz=D.zp-t.zlo;mir(t.y).forEach(y=>add('T',tx,att2({q:QY,p:V(0,y,dz)},.5*(t.px0+t.px1),y)))});
@@ -2678,8 +2870,8 @@ for(let i=0;i<nb;i++){const th=(p[6]||0)+2*Math.PI*i/nb,ca=Math.cos(th),sa=Math.
 const tx=anTex(pl,{}),ax=p[5],q=ax==='z'?QI:ax==='y'?qB(V(1,0,0),V(0,0,1)):qB(V(0,1,0),V(0,0,1));
 mir(p[1]).forEach(y=>{const B={q,p:V(p[0],y,ax==='x'?D.zp:p[2])};add('P',tx,ax==='x'?att2(B,p[0],y):B,{ax})})});
 /* N ve A: iniş takımı */
-if(ex&&S.gear){const G=ex.gear,gp=(x,zt,r,t)=>{const xs=whX(t,r),za=G.zg+r,rs=Math.max(.24*r,.5*sc0/1000),Q=[R4(x-rs,za,x+rs,zt),...xs.map(d=>CIRC(x+d,za,r,24))];if(xs.length>1)Q.push(R4(x+xs[0],za-.16*r,x+xs[xs.length-1],za+.16*r));return Q},eN=envelope(g,G.xn);
-add('N',anTex(gp(G.xn,eN?eN[2]:G.zan,G.rn,G.nw),{}),{q:QY,p:V(0,.006*sz,0)});const tA=anTex(gp(G.xm,D.zp,G.rm,G.mt),{});mir(G.ym).forEach(y=>add('A',tA,att2({q:QY,p:V(0,y,0)},G.xm,y)))}
+if(ex&&S.gear){const G=ex.gear,gp=(x,zt,r,t,zq)=>{const xs=whX(t,r),za=(zq??G.zg)+r,rs=Math.max(.24*r,.5*sc0/1000),Q=[R4(x-rs,za,x+rs,zt),...xs.map(d=>CIRC(x+d,za,r,24))];if(xs.length>1)Q.push(R4(x+xs[0],za-.16*r,x+xs[xs.length-1],za+.16*r));return Q},eN=envelope(g,G.xn);
+add('N',anTex(gp(G.xn,eN?eN[2]:G.zan,G.rn,G.nw,G.zgn),{}),{q:QY,p:V(0,.006*sz,0)});const tA=anTex(gp(G.xm,D.zp,G.rm,G.mt),{});mir(G.ym).forEach(y=>add('A',tA,att2({q:QY,p:V(0,y,0)},G.xm,y)))}
 /* bitmiş modelin sınırları (bükülmüş hâliyle) */
 const BSall=[...BS['1'],...BS['-1']];BSall.forEach(q=>q.pv.rotation.x=q.ang);P.forEach(p=>{p.m.position.copy(p.B.p);p.m.quaternion.copy(p.B.q)});M.updateMatrixWorld(true);
 const bb=new THREE.Box3();P.forEach(p=>bb.expandByObject(p.m));BSall.forEach(q=>q.pv.rotation.x=0);
@@ -2691,7 +2883,7 @@ const LW=Math.max(...lay.map((c,i)=>c[0]+P[i].tx.W/2)),LH=rh-cy,ox=xc-LW/2,oy=LH
 const sheet=new THREE.Mesh(new THREE.PlaneGeometry(LW+2*gap,LH+2*gap),anMat(0xffffff,1));sheet.position.set(ox+LW/2,oy-LH/2,zT+.0003*sz);sheet.renderOrder=0;M.add(sheet);
 let li=0;P.forEach((p,i)=>{p.A={q:QI.clone(),p:V(ox+lay[i][0]-(p.tx.x0+p.tx.W/2),oy+lay[i][1]-(p.tx.y0+p.tx.H/2),zT+.0012*sz)};p.m.position.copy(p.A.p);p.m.quaternion.copy(p.A.q);p.cl0=V(p.tx.x0+p.tx.W/2,p.tx.y0+p.tx.H/2,0);
 p.bd=anRect(p.tx,anMat(0xffffff,1),1);p.bd.position.copy(p.A.p).setZ(zT+.0009*sz);p.bd.renderOrder=2;M.add(p.bd);
-if(p.kind==='U'||p.kind==='Y'||p.kind==='F'){p.cd=anRect(p.tx,anMat(0xb7ab96,1),1.04);p.li=li++;p.cd.position.copy(p.A.p).setZ(zT+.0006*sz);p.cd.renderOrder=1;M.add(p.cd)}});
+if(p.kind==='U'||p.kind==='Y'||p.kind==='F'||p.kind==='W'||p.kind==='D'){p.cd=anRect(p.tx,anMat(0xb7ab96,1),1.04);p.li=li++;p.cd.position.copy(p.A.p).setZ(zT+.0006*sz);p.cd.renderOrder=1;M.add(p.cd)}});
 /* makas */
 const sc2=document.createElement('canvas');sc2.width=sc2.height=128;const x2=sc2.getContext('2d');x2.scale(12.8,12.8);x2.lineCap='round';x2.lineJoin='round';x2.strokeStyle='#1d1f1a';x2.lineWidth=.8;
 x2.beginPath();x2.moveTo(3.7,6.2);x2.lineTo(8.6,1);x2.moveTo(6.3,6.2);x2.lineTo(1.4,1);x2.stroke();x2.fillStyle='#e0532c';[[2.6,7.4],[7.4,7.4]].forEach(([u,v])=>{x2.beginPath();x2.arc(u,v,1.6,0,7);x2.fill();x2.stroke()});
@@ -2705,6 +2897,7 @@ if(xm!=null)push('slot','Yuvaları açın','Gri şeritler yuvadır: Ü’de buru
 if(BD.length){const ls=BD.map(b=>`${b.i?'kırılma çizgisinden':'kök çizgisinden'} yaklaşık ${Math.abs(b.ang).toFixed(0)}° ${b.ang>0?'yukarı':'aşağı'}`).join(', ');push('bend','Kanatları bükün',`Kesikli bükme çizgilerini cetvel ve boş tükenmezle bastırarak çizin. Kanatları ${ls} bükün.`,3.6)}
 push('join','Ü ile Y’yi birleştirin',xm!=null?'Y’yi dik tutup kuyruğu Ü’nün burnuna bakacak biçimde getirin. Yuvaları birbirine geçirip Y’yi geriye kaydırın; birleşim köşelerini bantlayın.':'Y’yi Ü’nün orta çizgisi boyunca dik yerleştirip iki yandan bantlayın.',5.6);
 if(nF)push('fins','Kuyruk ve yüzgeçler','F parçalarının dibindeki payı 90° katlayın. Paya yapıştırıcı sürüp parçayı Ü ya da Y üzerindeki F çizgisine bastırın; 1 dakika tutun.',1.4+nF);
+if(cnt('W'))push('w2',g.w2.length>1?'Üst ve alt kanat':'Üst kanat ve dikmeler','D panellerinin paylarını katlayıp Ü’deki D çizgilerine dik yapıştırın. W kanadını panellerin ve Y’nin direğinin üstüne oturtun; kanatlar paralel durmalı.',1.4+cnt('W','D'));
 if(nT)push('tank','Yakıt tankları','T parçalarının pilon payını katlayın. Tankı Ü’nün alt yüzüne, T çizgisinin altına, burnu öne bakacak biçimde yapıştırın.',1.4+nT);
 if(nP)push('prop',a.hel?'Rotorlar':'Pervaneler',a.rt2?'İki ana rotoru ortasından kürdana geçirip Y’nin üstündeki dikmelere bantlayın; rotorlar yatay durmalı.':a.hel?'Ana rotoru ortasından kürdana geçirip kürdanı Y’nin üstündeki dikmeye bantlayın. Kuyruk rotorunu Y’nin kuyruk ucuna, yan yüze yapıştırın.':'Pervaneleri ortasından 1 cm’lik kürdan mile geçirin ve mili yerine yapıştırın; pervane gövdeye dik durmalı.',1.4+nP);
 if(nG)push('gear','İniş takımı','Dikmelerin arkasına kürdan yapıştırın. N’yi Y’nin yan yüzündeki N işaretine, A’ları payını katlayarak Ü’nün alt yüzündeki A çizgilerine yapıştırın.',1.4+nG);
@@ -2716,7 +2909,7 @@ if(sS&&p.t2){if(p.kind==='U'){p.sp=[[D.u0-.04*sz,0],[xm,0]];p.s0=sS.s+.3;p.s1=sS
 const cen=(Q,p)=>p.cl0.clone().applyQuaternion(Q.q).add(Q.p),Ry=mS.y/2+.07*sz;
 P.forEach(p=>{if(p.kind==='U'||p.kind==='Y')return;p.cA=cen(p.A,p);p.cB=cen(p.B,p);if(p.ax==='x'){const dx=(p.cB.x<mC.x?-1:1)*.25*sz;p.W1=V(p.cB.x+dx,p.cB.y,p.cA.z);p.W2=V(p.cB.x+dx,p.cB.y,p.cB.z)}
 else{const s=Math.abs(p.cB.y)>.002*sz?Math.sign(p.cB.y):-1;p.W1=V(p.cA.x,mC.y+s*Ry,p.cA.z);p.W2=V(p.cB.x,mC.y+s*Ry,p.cB.z)}});
-[['fins',['F']],['tank',['T']],['prop',['P']],['gear',['N','A']]].forEach(([k,ks])=>{const e=S2(k);if(!e)return;P.filter(p=>ks.includes(p.kind)).sort((p,q)=>Math.abs(p.cB.y)-Math.abs(q.cB.y)).forEach((p,i)=>{p.f0=e.s+.3+i;p.fd=1.6})});
+[['fins',['F']],['w2',['D','W']],['tank',['T']],['prop',['P']],['gear',['N','A']]].forEach(([k,ks])=>{const e=S2(k);if(!e)return;P.filter(p=>ks.includes(p.kind)).sort((p,q)=>(p.kind==='W')-(q.kind==='W')||Math.abs(p.cB.y)-Math.abs(q.cB.y)).forEach((p,i)=>{p.f0=e.s+.3+i;p.fd=1.6})});
 const offC=xm!=null?Math.min(0,tU.x0-(tY.x0+tY.W)-.04*sz):0;if(xm!=null)yP.C={q:QY,p:V(offC,0,0)};
 AN.sc.add(M);Object.assign(AN,{net:false,M,P,BS:BSall,st,T,sz,zT,sheet,spr,xc,LW,LH,mC,mS,offC,uC:uP.cl0.clone().add(uP.A.p),uW:tU.W,cur:-1});
 $('#anSt').innerHTML=st.map((e,i)=>`<button type="button" data-i="${i}">${i+1}. ${esc(e.h)}</button>`).join('')}
@@ -3069,7 +3262,7 @@ const gOpenM=i=>{const m=GMIS[i];if(!m)return false;if(m.k==='free'||m.hg)return
 const gFmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-60*m;return(m?m+' dk ':'')+nf(s,m?0:1)+' sn'};
 /* ================= v11: Savaş görevleri ================= */
 /* Eğitim görevleri boya topuyla oynanır. Savaş görevlerinde arcade silahlar vardır: top, IR güdümlü kısa menzilli füze,
-   radar güdümlü orta menzilli füze, serbest düşüşlü bomba ve fişek. Değerler oyun içindir; gerçek sistemlerin performansını göstermez.
+   radar güdümlü orta menzilli füze, serbest düşüşlü bomba ve fişek. Dönem uçaklarında bunların yerini makineli tüfek, top ve güdümsüz roket alır. Değerler oyun içindir; gerçek sistemlerin performansını göstermez.
    Düşmanlar ve hedefler kurgusaldır; vurulan uçak ve araçlar çizgi film tarzı bir patlamayla düşer. */
 const GWN=[{k:'top',n:'Top'},{k:'ir',n:'IR füze'},{k:'rd',n:'Radar füze'},{k:'bmb',n:'Bomba'}];
 const GCD={kolay:{tr:.34,sp:.78,acc:1.6,ems:1,ecd:16,efl:0,dmg:.5,lock:.6,fl:.9,sam:15,ma:160,nt:.1},
@@ -3084,8 +3277,8 @@ let cV1,cV2,cV3,cV4,cV5,cQ,cM,cZ;
 const GCT={top:9,ir:100,rd:100};
 function gLoadOf(a,m){m=m||G.m;const L=gLoadOf0(a);if(m&&m.id==='c2')L.rd=0;return L}
 function gLoadOf0(a){const L=gLoadOf00(a);if(gVM(a)==='ucak'){try{Object.assign(L,gLoadPy(a))}catch(e){eLog('silah yükü',e)}}return L}
-function gLoadOf00(a){const k=a.k;return k==='bomb'?{top:300,ir:2,rd:0,bmb:12,fl:30}:k==='iha'||k==='dron'?{top:200,ir:2,rd:0,bmb:6,fl:20}:k==='mius'?{top:250,ir:4,rd:2,bmb:6,fl:30}:{top:500,ir:4,rd:2,bmb:4,fl:30}}
-function gLoadTxt(m){const L=gLoadOf(G.a,m),p=[`Top ${L.top} mermi`];if(L.ir)p.push(`${L.ir} IR füze`);if(L.rd)p.push(`${L.rd} radar füze`);if(L.bmb)p.push(`${L.bmb} bomba`);p.push(`${L.fl} fişek`);return'Silahlar: '+p.join(' · ')+'. Silahlar oyun içindir; gerçek sistemleri göstermez.'}
+function gLoadOf00(a){const k=a.k;if(a.era)return{top:0,ir:0,rd:0,mg:a.am.mg,ca:a.am.ca,rk:0,bmb:0,fl:0};return k==='bomb'?{top:300,ir:2,rd:0,bmb:12,fl:30}:k==='iha'||k==='dron'?{top:200,ir:2,rd:0,bmb:6,fl:20}:k==='mius'?{top:250,ir:4,rd:2,bmb:6,fl:30}:{top:500,ir:4,rd:2,bmb:4,fl:30}}
+function gLoadTxt(m){const L=gLoadOf(G.a,m);if(G.a.era)return'Silahlar: '+[`Makineli tüfek ${L.mg} mermi`,L.ca?`top ${L.ca} mermi`:'',L.rk?`${L.rk} roket`:'',L.bmb?`${L.bmb} bomba`:''].filter(Boolean).join(' · ')+'. Mermi sayıları ve etkileri oyun içindir.';const p=[`Top ${L.top} mermi`];if(L.ir)p.push(`${L.ir} IR füze`);if(L.rd)p.push(`${L.rd} radar füze`);if(L.bmb)p.push(`${L.bmb} bomba`);p.push(`${L.fl} fişek`);return'Silahlar: '+p.join(' · ')+'. Silahlar oyun içindir; gerçek sistemleri göstermez.'}
 /* ---------- görev yerleşimi ---------- */
 function gCbLayout(m){const air=[],gnd=[],H=(x,z,a)=>gGround(x,z)+a,R2=GWD.roads[2]||GWD.roads[0];
 const fg=(x,z,a,tx,tz,w,ho)=>air.push({t:'fg',x,y:H(x,z,a),z,tx,tz,w:w||0,ho:ho!==false});
@@ -3110,7 +3303,9 @@ GM.cbMG={pl:msl(W,DK,0x3b6fb5),en:msl(DK,RD,RD),bm:gBmGeo()};
 GM.cbVM=new THREE.MeshLambertMaterial({vertexColors:true});
 /* kara hedefleri */
 const box=(w,h,d,x,y,z,c,ry)=>({g:new THREE.BoxGeometry(w,h,d),m:gM4(x,y,z,1,1,1,ry||0),c});
-GM.cbGG={trk:gMerge([box(2.4,1.1,7.2,0,.9,0,0x2f3229),box(2.4,2,2.2,0,2.2,2.4,0x6a7442),box(2.5,2.6,4.6,0,2.5,-1.1,0x5d6a3a),box(2.6,.25,4.8,0,3.9,-1.1,0x4c5631)]),
+GM.cbGG={aa:gMerge([box(5,.5,5,0,.25,0,0x7a7258),box(1.6,1.4,1.6,0,1.2,0,0x59603c),...[-.35,.35].map(x=>({g:new THREE.CylinderGeometry(.13,.16,5,8),m:gM4(x,3.2,1.3,1,1,1,0,.85),c:0x30343a})),...[0,1,2,3].map(i=>box(i%2?6.4:1,.9,i%2?1:6.4,i%2?0:(i-1)*3.2,.45,i%2?(i-2)*3.2:0,0x9a8d68))]),
+dpo:gMerge([box(6,2.2,8,0,1.1,0,0x8a835f),box(4.4,2.4,8,0,2.2,0,0x757050),box(1.4,1.2,1.4,4.6,.6,1.6,0x6d5234),box(1.4,1.2,1.4,4.6,.6,-.4,0x7a5c3a),box(1.4,1.2,1.4,4.7,1.8,.7,0x6d5234)]),
+trk:gMerge([box(2.4,1.1,7.2,0,.9,0,0x2f3229),box(2.4,2,2.2,0,2.2,2.4,0x6a7442),box(2.5,2.6,4.6,0,2.5,-1.1,0x5d6a3a),box(2.6,.25,4.8,0,3.9,-1.1,0x4c5631)]),
 rad:gMerge([box(4,1.6,6,0,.8,0,0x6d6f63),box(.5,4,.5,0,3.6,0,0x55574e),{g:new THREE.CylinderGeometry(2.6,2.6,.35,18),m:gM4(0,6,.2,1,1,1,0,1.1),c:0xd9dbd2},box(3.2,2.4,3.6,0,2.8,-1.2,0x7b7f70)]),
 sam:gMerge([box(2.6,1.2,7,0,.9,0,0x2f3229),box(2.5,2,2,0,2.1,2.6,0x5d6a3a),...[-.6,.6].flatMap(x=>[-.55,.55].map(y=>({g:new THREE.CylinderGeometry(.42,.42,5,10),m:gM4(x,3.1+y,-1.3,1,1,1,0,Math.PI/2-.55),c:0xb9bcae})))])};
 GM.cbGeo={};GM.cbBoom=[]}
@@ -3126,12 +3321,12 @@ const cb=G.cb={hp:100,w:0,am:Object.assign({},L),en:[],blt:[],ms:[],bm:[],fls:[]
 for(let i=0;i<320;i++)cb.blt.push({on:0,p:new THREE.Vector3(),p0:new THREE.Vector3(),v:new THREE.Vector3(),t:0,pl:1});
 for(let i=0;i<700;i++)cb.puf.push({on:0,p:new THREE.Vector3(),v:new THREE.Vector3(),t:0,L:1,s0:1,s1:3,r:1,g:1,b:1,r1:1,g1:1,b1:1});
 for(let i=0;i<80;i++)cb.fls.push({on:0,p:new THREE.Vector3(),v:new THREE.Vector3(),t:0});
-const pls=A.filter(gFly),fgs=pls.filter(a=>a.k==='avci'&&a!==G.a),drs=pls.filter(a=>a.k==='iha'||a.k==='mius');
+const pls=A.filter(gFly),era=gEra(),fgs=era?pls.filter(a=>a.k===G.a.k&&GERF.includes(a.id)&&a!==G.a):pls.filter(a=>a.k==='avci'&&a!==G.a),drs=era?fgs:pls.filter(a=>a.k==='iha'||a.k==='mius');
 let fgi=0;C.air.forEach((s,i)=>{const dr=s.t==='dr',vr=dr?'':GEVR[(fgi++)%3],VX=GEV[vr]||GEV[''],a=dr?(drs[0]||pls[0]):(fgs[(G.mi*3+i*5)%Math.max(1,fgs.length)]||pls[0]),md=gCbModel(a,dr?0xe0782c:VX.col),mesh=new THREE.Mesh(md.geo,GM.cbVM);mesh.castShadow=!!GW.sh;GM.cbg.add(mesh);
-const e={ty:s.t,air:true,a,p:new THREE.Vector3(s.x,s.y,s.z),f:new THREE.Vector3(),vr,vs:dr?1:VX.vs,tm:dr?1:VX.tm,v:(dr?.42:D.sp*VX.vs)*G.P.vmax,hp:dr?27:VX.hp,R:Math.max(4,.42*md.big)*dh,m:mesh,alive:!s.w,wave:s.w||0,dead:0,bank:0,ho:!dr&&s.ho,orb:dr?{c:s.oc,r:s.or,d:s.ow,y:s.y}:null,ms:dr?0:D.ems,fl:dr?0:6,tg:0,tb:i*.9,brk:0,side:i%2?1:-1,mT:G.t+6+4*i,sp:s,vel:new THREE.Vector3()};
+const e={ty:s.t,air:true,a,p:new THREE.Vector3(s.x,s.y,s.z),f:new THREE.Vector3(),vr,vs:dr?1:VX.vs,tm:dr?1:VX.tm,v:(dr?.42:D.sp*VX.vs)*G.P.vmax,hp:dr?27:VX.hp,R:Math.max(4,.42*md.big)*dh,m:mesh,alive:!s.w,wave:s.w||0,dead:0,bank:0,ho:!dr&&s.ho,orb:dr?{c:s.oc,r:s.or,d:s.ow,y:s.y}:null,ms:dr||era?0:D.ems,fl:dr||era?0:6,tg:0,tb:i*.9,brk:0,side:i%2?1:-1,mT:G.t+6+4*i,sp:s,vel:new THREE.Vector3()};
 if(dr){const an=Math.atan2(s.z-s.oc[1],s.x-s.oc[0]);e.f.set(-Math.sin(an)*s.ow,0,Math.cos(an)*s.ow).normalize()}else e.f.set(s.tx-s.x,0,s.tz-s.z).normalize();
 mesh.visible=e.alive;cb.en.push(e);cb.tot.a++});
-C.gnd.forEach((s,i)=>{const mesh=new THREE.Mesh(GM.cbGG[s.t],GM.cbVM);mesh.castShadow=!!GW.sh;GM.cbg.add(mesh);const e={ty:s.t,air:false,p:new THREE.Vector3(),f:new THREE.Vector3(0,0,1),v:s.t==='trk'?8:0,hp:s.t==='trk'?40:60,R:(s.t==='trk'?4.5:5.5)*dh,m:mesh,alive:true,dead:0,vel:new THREE.Vector3(),sp:s,dish:0,mT:G.t+8+3*i};
+C.gnd.forEach((s,i)=>{const mesh=new THREE.Mesh(GM.cbGG[era&&s.t==='sam'?'aa':era&&s.t==='rad'?'dpo':s.t],GM.cbVM);mesh.castShadow=!!GW.sh;GM.cbg.add(mesh);const e={ty:s.t,air:false,p:new THREE.Vector3(),f:new THREE.Vector3(0,0,1),v:s.t==='trk'?8:0,hp:s.t==='trk'?40:60,R:(s.t==='trk'?4.5:5.5)*dh,m:mesh,alive:true,dead:0,vel:new THREE.Vector3(),sp:s,dish:0,mT:G.t+(era?3:8+3*i)};
 if(s.road){const r=s.road,S=[0];for(let j=1;j<r.X.length;j++)S.push(S[j-1]+Math.hypot(r.X[j]-r.X[j-1],r.Z[j]-r.Z[j-1]));e.path={X:r.X,Z:r.Z,S,j:0};e.s=Math.min(S[S.length-1]-1,s.s0);e.dir=1}else e.p.set(s.x,gGround(s.x,s.z),s.z);
 gCbGndPose(e,0);cb.en.push(e);cb.tot.g++});
 const en=$('#gEn');en.innerHTML=cb.en.map(()=>'<i class="gen" hidden></i>').join('');cb.ed=[...en.children];
@@ -3151,13 +3346,14 @@ let j=P.j;while(j<n-2&&S[j+1]<e.s)j++;while(j>0&&S[j]>e.s)j--;P.j=j;const t=(e.s
 e.f.set((P.X[j+1]-P.X[j])*e.dir,0,(P.Z[j+1]-P.Z[j])*e.dir).normalize();const ox=-e.f.z*2.2,oz=e.f.x*2.2;e.vel.copy(e.f).multiplyScalar(e.v);e.p.set(x+ox,gGround(x+ox,z+oz),z+oz);e.m.position.copy(e.p);e.m.rotation.set(0,Math.atan2(e.f.x,e.f.z),0)}
 else{e.m.position.copy(e.p);e.m.rotation.y=e.sp.x*.01}}
 /* ---------- silah seçimi ve ateş ---------- */
-function gCbW(i){const cb=G.cb;if(!cb)return;let w=i;if(i<0){w=cb.w;for(let k=0;k<4;k++){w=(w+1)%4;if(cb.am[GWN[w].k]>0)break}}if(w<0||w>3)return;if(!(cb.am[GWN[w].k]>0)){gMsg(`${GWN[w].n}: kalmadı`,1.2);return}cb.w=w;cb.lk.tg=null;cb.lk.t=0;cb.lk.on=false;gCbHudW();gSfx('sel')}
-function gCbFlare(){const cb=G.cb;if(!cb||G.phase!=='play')return;if(G.t-cb.fT<.5)return;if(cb.am.fl<=0){gMsg('Fişek kalmadı',1.2);return}cb.fT=G.t;cb.am.fl-=2;const sal=cb.sal=(cb.sal||0)+1;if(cb.am.fl<0)cb.am.fl=0;
+function gCbW(i){const cb=G.cb;if(!cb)return;let w=i;if(i<0){w=cb.w;for(let k=0;k<4;k++){w=(w+1)%4;if(cb.am[gWn()[w].k]>0)break}}if(w<0||w>3)return;if(!(cb.am[gWn()[w].k]>0)){gMsg(`${gWn()[w].n}: ${gLoadOf(G.a)[gWn()[w].k]>0?'kalmadı':'bu uçakta yok'}`,1.2);return}cb.w=w;cb.lk.tg=null;cb.lk.t=0;cb.lk.on=false;gCbHudW();gSfx('sel')}
+function gCbFlare(){const cb=G.cb;if(!cb||G.phase!=='play')return;if(G.t-cb.fT<.5)return;if(gEra()){gMsg('Bu uçakta fişek yok: sert dönerek kurtulun',1.3);return}if(cb.am.fl<=0){gMsg('Fişek kalmadı',1.2);return}cb.fT=G.t;cb.am.fl-=2;const sal=cb.sal=(cb.sal||0)+1;if(cb.am.fl<0)cb.am.fl=0;
 const f=cV1.set(0,0,-1).applyQuaternion(G.q),r=cV2.set(1,0,0).applyQuaternion(G.q);for(let s=-1;s<=1;s+=2){const q=cb.fls.find(x=>!x.on);if(!q)break;q.on=1;q.t=0;q.p.copy(G.pos).addScaledVector(f,-G.nose);q.v.copy(f).multiplyScalar(G.v*.35).addScaledVector(r,s*14).add(cV3.set(0,-8,0));gCbDecoy('pl',q,sal)}
 gSfx('flare');gCbHudW()}
 /* fişek: o hedefe giden ısı güdümlü füzeleri şaşırtabilir */
 function gCbDecoy(own,fl,sal){const D=GCD[GS.d];for(const m of G.cb.ms){if(!m.on||m.tg===fl||m.dec===sal)continue;if(own==='pl'?m.tg!=='pl':m.tg!==own)continue;if(m.k==='rd')continue;if(m.p.distanceTo(fl.p)>3200)continue;m.dec=sal;const ch=own==='pl'?D.fl:.6;if(gHs(m.id,Math.floor(G.t*10))<ch){m.tg=fl}}}
-function gCbFire(){const cb=G.cb,w=GWN[cb.w].k,fw=cV1.set(0,0,-1).applyQuaternion(G.q),up=cV2.set(0,1,0).applyQuaternion(G.q);
+function gCbFire(){const cb=G.cb,w=gWn()[cb.w].k,fw=cV1.set(0,0,-1).applyQuaternion(G.q),up=cV2.set(0,1,0).applyQuaternion(G.q);
+if(w==='rk'){gRkFire();return}
 if(w==='ir'||w==='rd'){if(cb.am[w]<=0){gMsg(`${GWN[cb.w].n} kalmadı`,1.2);return}if(!cb.lk.on){if(G.t-cb.nt>1){cb.nt=G.t;gMsg('Kilit yok: hedefi burnun önünde tutun',1.4)}return}
 cb.am[w]--;G.shots++;const p=G.pos.clone().addScaledVector(fw,G.nose*.2).addScaledVector(up,-1.6);gCbMsl(p,fw,G.v+25,cb.lk.tg,w,true);gSfx('msl');cb.lk.t=0;cb.lk.on=false;gCbHudW();return}
 if(w==='bmb'){if(cb.am.bmb<=0){gMsg('Bomba kalmadı',1.2);return}cb.am.bmb--;G.shots++;const m=new THREE.Mesh(GM.cbMG.bm,GM.cbVM);GM.cbg.add(m);const b={p:G.pos.clone().addScaledVector(up,-1.8),v:fw.clone().multiplyScalar(G.v),m};cb.bm.push(b);gSfx('bomb');gCbHudW()}}
@@ -3166,8 +3362,8 @@ cb.ms.push({on:1,id:(cb.mid=(cb.mid||0)+1),p:p.clone(),p0:p.clone(),d:dir.clone(
 /* ---------- adım ---------- */
 function gCbStep(dt){gCbPdTick(dt);const cb=G.cb,D=GCD[GS.d],fw=cV1.set(0,0,-1).applyQuaternion(G.q);G.vel=(G.vel||new THREE.Vector3()).copy(fw).multiplyScalar(G.v);
 /* top */
-const w=GWN[cb.w].k;if(w==='top'&&G.in.f&&G.t-cb.gT>=1/14){if(cb.am.top>0){cb.gT=G.t;cb.am.top--;G.shots++;const b=cb.blt.find(x=>!x.on);if(b){const dir=gCbGunAim(fw);b.on=1;b.pl=1;b.t=0;b.p.copy(G.pos).addScaledVector(fw,G.nose+1);b.p0.copy(b.p);b.v.copy(dir).multiplyScalar(G.v+950)}gSfx('gun');if(cb.am.top%25===0)gCbHudW()}else if(G.t-cb.nt>1.5){cb.nt=G.t;gMsg('Top mermisi bitti: G ile silah değiştirin',1.6)}}
-const f=G.in.f;if(f&&!cb.pf&&w!=='top')gCbFire();cb.pf=f;
+const w=gWn()[cb.w].k;if(gIsGn(w)&&G.in.f&&G.t-cb.gT>=gGdt(w)){if(cb.am[w]>0){cb.gT=G.t;cb.am[w]--;G.shots++;const b=cb.blt.find(x=>!x.on);if(b){const dir=gCbGunAim(fw);b.on=1;b.pl=1;b.t=0;b.p.copy(G.pos).addScaledVector(fw,G.nose+1);b.p0.copy(b.p);b.v.copy(dir).multiplyScalar(G.v+gGv(w));b.d=gGdm(w);if(gEra())gEraMz(b,cV4.copy(dir),w)}gSfx('gun');if(cb.am[w]%25===0||w==='ca')gCbHudW()}else if(G.t-cb.nt>1.5){cb.nt=G.t;gMsg(gEra()?'Mermi bitti: silah değiştirin':'Top mermisi bitti: G ile silah değiştirin',1.6)}}
+const f=G.in.f;if(f&&!cb.pf&&!gIsGn(w))gCbFire();cb.pf=f;
 gCbLock(dt);
 /* düşman dalgası */
 if(!cb.wv&&cb.en.some(e=>e.wave)){const w0=cb.en.filter(e=>e.air&&!e.wave&&e.alive).length;if(w0<=1||G.t>80){cb.wv=1;cb.en.forEach(e=>{if(e.wave){e.alive=true;e.m.visible=true}});gMsg('İkinci dalga geliyor: batıdan iki avcı',2.6)}}
@@ -3175,7 +3371,7 @@ for(const e of cb.en){if(e.dead>0){gCbWreck(e,dt);continue}if(!e.alive)continue;
 /* mermiler */
 const Rp=Math.max(3,.32*cb.big);for(const b of cb.blt){if(!b.on)continue;b.p0.copy(b.p);b.v.y-=9.81*.3*dt;b.p.addScaledVector(b.v,dt);b.t+=dt;
 if(b.t>2.2){b.on=0;continue}const gy=gGround(b.p.x,b.p.z);if(b.p.y<gy){b.on=0;if(b.pl&&b.p.distanceTo(G.pos)<1500)gPuff(cV3.set(b.p.x,gy+.5,b.p.z),cV4.set(0,3,0),.8,.6,2.2,0x9b8f74,0xc8bfa8);continue}
-if(b.pl){for(const e of cb.en){if(!e.alive||e.dead>0)continue;if(gSeg(b.p0,b.p,e.p,e.R)){b.on=0;G.hits++;gCbDmg(e,GCT.top*gUpM('mg','ucak')*gLoBelt().m({C:{air:!!e.air}}));gPuff(cV3.copy(b.p),cV4.set(0,2,0),.5,.5,1.4,0xffe08a,0x6b6b6b);break}}}
+if(b.pl){for(const e of cb.en){if(!e.alive||e.dead>0)continue;if(gSeg(b.p0,b.p,e.p,e.R)){b.on=0;G.hits++;gCbDmg(e,(b.d||GCT.top)*gUpM('mg','ucak')*gLoBelt().m({C:{air:!!e.air}}));gPuff(cV3.copy(b.p),cV4.set(0,2,0),.5,.5,1.4,0xffe08a,0x6b6b6b);break}}}
 else if(G.inv<=0&&gSeg(b.p0,b.p,G.pos,Rp)){b.on=0;gCbHit(3.5*D.dmg,false,b.v)}}
 /* füzeler */
 for(const m of cb.ms){if(!m.on)continue;m.t+=dt;m.p0.copy(m.p);const burn=m.k==='rd'?4:m.k==='ir'?2.2:3;if(m.t<burn)m.v+=(m.vt-m.v)*Math.min(1,dt*(m.t<.35?.5:1.6));else m.v-=m.v*.09*dt;
@@ -3188,6 +3384,7 @@ let hit=false;if(T==='pl'&&G.phase==='play'){if(gSeg(m.p0,m.p,G.pos,m.fz*GDF[GS.
 else if(T&&T.p&&tp&&gSeg(m.p0,m.p,tp,m.fz+(T.R||0)*.5)){hit=true;if(T.air!==undefined){G.hits++;gCbDmg(T,(GCT[m.k]||100)*gUpM('agm','ucak'))}else T.on=0}
 const gy=gGround(m.p.x,m.p.z);if(hit||m.t>m.L||m.p.y<gy||(m.t>burn&&m.v<170)){m.on=0;GM.cbg.remove(m.m);gBoom(m.p,hit?6:4,true)}}
 cb.ms=cb.ms.filter(m=>m.on);
+gRkStep(dt);
 /* bombalar */
 for(const b of cb.bm){if(!b.on&&b.on!==undefined)continue;b.v.y-=9.81*dt;b.v.multiplyScalar(1-.004*dt);b.p.addScaledVector(b.v,dt);b.m.position.copy(b.p);b.m.quaternion.setFromUnitVectors(cZ,cV3.copy(b.v).normalize());
 const gy=gGround(b.p.x,b.p.z);if(b.p.y<=gy){b.on=false;GM.cbg.remove(b.m);b.p.y=gy;const BT=GBMT[gBmtOf()],Rb=(GS.d==='kolay'?34:26)*BT.R;let any=false;for(const e of cb.en){if(e.air||!e.alive||e.dead>0)continue;const d=Math.hypot(e.p.x-b.p.x,e.p.z-b.p.z);if(d<Rb){any=true;gCbDmg(e,Math.min(100*BT.dm,(150*(1-d/Rb)+30)*BT.dm*gUpM('bomb','ucak')))}}if(any)G.hits++;gBoom(b.p,13,false)}}
@@ -3199,8 +3396,8 @@ cb.mw=cb.ms.some(m=>m.tg==='pl'&&m.p.distanceTo(G.pos)<4000);if(cb.mw&&G.t-cb.bT
 gCbSnd()}
 function gCbBooms(dt){for(let i=GM.cbBoom.length-1;i>=0;i--){const B=GM.cbBoom[i];B.t+=dt;const k=B.t/.55;B.m.scale.setScalar(B.sz*(.35+1.1*Math.min(1,k)));B.mt.opacity=Math.max(0,.95*(1-k));B.mt.color.setHSL(.09-.05*Math.min(1,k),1,.6-.2*Math.min(1,k));if(k>=1){GM.cbg.remove(B.m);B.mt.dispose();GM.cbBoom.splice(i,1)}}}
 /* top için nişan yardımı: hedefin gideceği yere */
-function gCbGunAim(fw){const as=GDF[GS.d].as;if(!as)return fw;let best=null,ba=as*1.2;for(const e of G.cb.en){if(!e.alive||e.dead>0)continue;const d=cV3.copy(e.p).sub(G.pos),dist=d.length();if(dist>1100||dist<30)continue;const t=dist/(G.v+950);d.addScaledVector(e.vel,t);d.y+=.5*9.81*.3*t*t;d.normalize();const a=Math.acos(Math.min(1,d.dot(fw)));if(a<ba){ba=a;best=(best||new THREE.Vector3()).copy(d)}}return best||fw}
-function gCbLock(dt){const cb=G.cb,lk=cb.lk,w=GWN[cb.w].k;if(w!=='ir'&&w!=='rd'){lk.tg=null;lk.t=0;lk.on=false;return}
+function gCbGunAim(fw){const gv=gGv(gWn()[G.cb.w].k),as=GDF[GS.d].as;if(!as)return fw;let best=null,ba=as*1.2;for(const e of G.cb.en){if(!e.alive||e.dead>0)continue;const d=cV3.copy(e.p).sub(G.pos),dist=d.length();if(dist>1100||dist<30)continue;const t=dist/(G.v+gv);d.addScaledVector(e.vel,t);d.y+=.5*9.81*.3*t*t;d.normalize();const a=Math.acos(Math.min(1,d.dot(fw)));if(a<ba){ba=a;best=(best||new THREE.Vector3()).copy(d)}}return best||fw}
+function gCbLock(dt){const cb=G.cb,lk=cb.lk,w=gWn()[cb.w].k;if(w!=='ir'&&w!=='rd'){lk.tg=null;lk.t=0;lk.on=false;return}
 const fw=cV1.set(0,0,-1).applyQuaternion(G.q),cone=w==='ir'?.42:.6,r0=w==='ir'?250:600,r1=w==='ir'?2200:4200;let best=null,ba=cone;
 for(const e of cb.en){if(!e.air||!e.alive||e.dead>0)continue;const d=cV3.copy(e.p).sub(G.pos),l=d.length();if(l<r0||l>r1)continue;const a=Math.acos(Math.min(1,d.dot(fw)/l));if(a<ba){ba=a;best=e}}
 if(best!==lk.tg){lk.tg=best;lk.t=0;lk.on=false}else if(best){lk.t+=dt;if(!lk.on&&lk.t>=(w==='ir'?1:1.7)*GCD[GS.d].lock){lk.on=true;gSfx('lock')}}}
@@ -3230,7 +3427,7 @@ const rr=Math.hypot(e.p.x,e.p.z);if(rr>3300){des.x-=e.p.x/rr*.8;des.z-=e.p.z/rr*
 const vb=(e.orb?.42:D.sp*(e.vs||1))*G.P.vmax*(1-.3*e.f.y);e.v+=(vb-e.v)*Math.min(1,dt*.6);e.p.addScaledVector(e.f,e.v*dt);e.vel.copy(e.f).multiplyScalar(e.v);if(e.p.y<gGround(e.p.x,e.p.z)+3){gCbDmg(e,999)}
 e.m.position.copy(e.p);gOrient(e.m,e.f,e.bank);if(e.smk&&(e.pT=(e.pT||0)+dt)>.07){e.pT=0;gPuff(e.p,cV3.set(0,1.5,0),2,1,3.5,0x4a4a48,0x9a9c9e)}}
 /* ---------- kara hedefi ---------- */
-function gCbGnd(e,dt,D){gCbGndPose(e,dt);if(e.ty==='rad'){e.dish+=dt*1.3;e.m.rotation.y=e.dish}
+function gCbGnd(e,dt,D){gCbGndPose(e,dt);if(gEra()){if(e.ty==='sam')gAaStep(e,D);return}if(e.ty==='rad'){e.dish+=dt*1.3;e.m.rotation.y=e.dish}
 if(e.ty==='sam'&&G.phase==='play'&&G.inv<=0){const d=e.p.distanceTo(G.pos);if(d<2600&&G.agl>90&&G.t>e.mT){e.mT=G.t+D.sam;const dir=cV3.set(0,1,0).add(cV4.subVectors(G.pos,e.p).normalize()).normalize();gCbMsl(e.p.clone().add(cV4.set(0,4,0)),dir,40,'pl','sam',false);gSfx('msl',{p:e.p,v:1});gMsg('Rampa füze attı! Alçalın ya da fişek atın',1.8)}}}
 /* ---------- görünüm (kare başına) ---------- */
 function gCbDraw(dt){const cb=G.cb;if(!cb)return;let k=0;const T=GM.cbT;for(const b of cb.blt){if(!b.on)continue;const l=b.v.length();cQ.setFromUnitVectors(cZ,cV1.copy(b.v).divideScalar(l));cM.compose(b.p,cQ,cV2.set(1,1,Math.min(14,l*.012)));T.setMatrixAt(k++,cM);if(k>=T.count)break}for(let i=k;i<(cb.tk||T.count);i++)T.setMatrixAt(i,GM.zm);cb.tk=k;T.instanceMatrix.needsUpdate=true;
@@ -3239,17 +3436,17 @@ for(let i=k;i<(cb.pk||P.count);i++)P.setMatrixAt(i,GM.zm);cb.pk=k;P.instanceMatr
 const F=GM.cbF;k=0;for(const q of cb.fls){if(!q.on)continue;const s=1+.35*Math.sin(q.t*40);cM.makeScale(s,s,s).setPosition(q.p);F.setMatrixAt(k++,cM)}for(let i=k;i<(cb.fk||F.count);i++)F.setMatrixAt(i,GM.zm);cb.fk=k;F.instanceMatrix.needsUpdate=true;
 for(const e of cb.en){if(!e.air&&!e.alive&&e.burn>0){e.burn-=dt;if((e.pT=(e.pT||0)+dt)>.12){e.pT=0;gPuff(cV1.copy(e.p).add(cV2.set(0,3,0)),cV2.set(0,6,0),3,1.5,6,0x3a3836,0x9fa1a3)}}}}
 /* ---------- hedef seçimi, gösterge, harita ---------- */
-function gCbNext(){const cb=G.cb;if(cb.lk.tg&&cb.lk.tg.alive)return cb.lk.tg.p;const w=GWN[cb.w].k;let best=null,bd=1e18;for(const e of cb.en){if(!e.alive||e.dead>0)continue;if(w==='bmb'&&e.air)continue;if((w==='ir'||w==='rd')&&!e.air)continue;const d=e.p.distanceToSquared(G.pos);if(d<bd){bd=d;best=e}}
+function gCbNext(){const cb=G.cb;if(cb.lk.tg&&cb.lk.tg.alive)return cb.lk.tg.p;const w=gWn()[cb.w].k;let best=null,bd=1e18;for(const e of cb.en){if(!e.alive||e.dead>0)continue;if(w==='bmb'&&e.air)continue;if((w==='ir'||w==='rd')&&!e.air)continue;const d=e.p.distanceToSquared(G.pos);if(d<bd){bd=d;best=e}}
 if(!best)for(const e of cb.en){if(!e.alive||e.dead>0)continue;const d=e.p.distanceToSquared(G.pos);if(d<bd){bd=d;best=e}}cb.sel=best;return best?best.p:null}
 function gCbLeft(){const cb=G.cb;return cb?cb.en.filter(e=>e.alive||e.dead>0||(e.wave&&!cb.wv)).length:0}
-function gCbHudW(){const cb=G.cb;if(!cb)return;gCbRackVis();const L=GWN.map((w,i)=>{const n=cb.am[w.k];if(!(gLoadOf(G.a)[w.k]>0))return'';return`<span class="${i===cb.w?'on':''}${n>0?'':' no'}">${i+1} ${w.n} <b>${n}</b></span>`}).join('');
-$('#gWl').innerHTML=L+`<span>X Fişek <b>${cb.am.fl}</b></span>`;$('#gHp').style.width=Math.round(cb.hp)+'%';$('#gHp').className=cb.hp<35?'lo':cb.hp<65?'md':''}
-function gCbHud(dt){const cb=G.cb,cam=GM.cam,W=GM.W,Hh=GM.H,w=GWN[cb.w].k,fw=cV1.set(0,0,-1).applyQuaternion(G.q),ret=$('#gRet'),ld=$('#gLd');
+function gCbHudW(){const cb=G.cb;if(!cb)return;gCbRackVis();const L=gWn().map((w,i)=>{const n=cb.am[w.k];if(!(gLoadOf(G.a)[w.k]>0))return'';return`<span class="${i===cb.w?'on':''}${n>0?'':' no'}">${i+1} ${w.n} <b>${n}</b></span>`}).join('');
+$('#gWl').innerHTML=L+(gEra()?'':`<span>X Fişek <b>${cb.am.fl}</b></span>`);$('#gHp').style.width=Math.round(cb.hp)+'%';$('#gHp').className=cb.hp<35?'lo':cb.hp<65?'md':''}
+function gCbHud(dt){const cb=G.cb,cam=GM.cam,W=GM.W,Hh=GM.H,w=gWn()[cb.w].k,gw=gIsGn(w)||w==='rk',gv=gGv(w),fw=cV1.set(0,0,-1).applyQuaternion(G.q),ret=$('#gRet'),ld=$('#gLd');
 const scr=(p,el)=>{cV2.copy(p).project(cam);cV3.copy(p).sub(cam.position);const fr=cV3.dot(cV4.set(0,0,-1).applyQuaternion(cam.quaternion))>0;if(!fr||Math.abs(cV2.x)>1.05||Math.abs(cV2.y)>1.05){el.hidden=true;return false}el.hidden=false;el.style.transform=`translate(${(cV2.x*.5+.5)*W}px,${(-cV2.y*.5+.5)*Hh}px)`;return true};
 const sel=cb.sel;let lead=false;
 if(w==='bmb'){let p=cV5.copy(G.pos),v=cV4.copy(fw).multiplyScalar(G.v),hit=false;for(let i=0;i<700;i++){v.y-=9.81*.06;v.multiplyScalar(1-.004*.06);p.addScaledVector(v,.06);if(p.y<=gGround(p.x,p.z)){hit=true;break}}if(hit){cb.ccip=cb.ccip||new THREE.Vector3();cb.ccip.copy(p);scr(cb.ccip,ret)}else ret.hidden=true}
-else{const d=sel&&sel.p.distanceTo(G.pos)<1500?sel.p.distanceTo(G.pos):600;cV5.copy(G.pos).addScaledVector(fw,G.nose+d);if(w==='top'){const t=d/(G.v+950);cV5.y-=.5*9.81*.3*t*t}scr(cV5,ret);
-if(w==='top'&&sel&&sel.alive&&sel.dead<=0){const dd=sel.p.distanceTo(G.pos);if(dd<1400){const t=dd/(G.v+950);cV5.copy(sel.p).addScaledVector(sel.vel,t);lead=scr(cV5,ld)}}}if(!lead)ld.hidden=true;
+else{const d=sel&&sel.p.distanceTo(G.pos)<1500?sel.p.distanceTo(G.pos):600;cV5.copy(G.pos).addScaledVector(fw,G.nose+d);if(gw){const t=d/(G.v+gv);cV5.y-=.5*9.81*.3*t*t}scr(cV5,ret);
+if(gw&&sel&&sel.alive&&sel.dead<=0){const dd=sel.p.distanceTo(G.pos);if(dd<1400){const t=dd/(G.v+gv);cV5.copy(sel.p).addScaledVector(sel.vel,t);lead=scr(cV5,ld)}}}if(!lead)ld.hidden=true;
 cb.en.forEach((e,i)=>{const el=cb.ed[i];if(!e.alive||e.dead>0){el.hidden=true;return}if(!scr(e.p,el))return;const lk=cb.lk.tg===e;el.className='gen'+(e.air?'':' gnd')+(lk?(cb.lk.on?' lk':' sk'):'')+(e===sel?' sel':'');if(e===sel||lk){const d=Math.round(e.p.distanceTo(G.pos));el.dataset.d=d>=1000?nf(d/1000,1)+' km':d+' m'}else el.dataset.d=''});
 if((cb.hud+=dt)>=.1){cb.hud=0;const acc=G.shots?Math.round(100*G.hits/G.shots):0,p=[];if(cb.tot.a)p.push(`Hava ${cb.k.a}/${cb.tot.a}`);if(cb.tot.g)p.push(`Kara ${cb.k.g}/${cb.tot.g}`);p.push(`Puan ${G.score}`);if(G.shots)p.push(`İsabet %${acc}`);$('#gSc').textContent=p.join(' · ');
 $('#gLk').textContent=w==='ir'||w==='rd'?(cb.lk.on?'KİLİTLENDİ: ateş edin':cb.lk.tg?'Kilitleniyor…':'Hedef yok: burnu düşmana çevirin'):w==='bmb'?'Bomba noktasını hedefin üstüne getirin':'';
@@ -3547,7 +3744,7 @@ function gSetPlane(a){gCbRackClr();if(G.bmR){G.bmR.forEach(o=>{if(o.parent)o.par
 const PS=paintOf(a),C={body:PS.b||'#9aa1a7',glass:PS.glass||'#2f3b47',noz:PS.noz||'#5f6368',dark:'#151515'},M={};for(const k in C)M[k]=new THREE.MeshLambertMaterial({color:new THREE.Color(C[k])});
 GM.rkCut=GM.rkCut||new THREE.Plane(new THREE.Vector3(0,1,0),1e7);if(G.vm==='roket')for(const k in M)M[k].clippingPlanes=[GM.rkCut];
 const inn=new THREE.Group();for(const[Gm,k]of build(a,1)){let mt=M[k]||M.body;if(G.vm==='roket'||G.vm==='gemi'){const pm=paintMat(a,PS,Gm.userData.tag||'',k);if(pm){if(G.vm==='roket')mt=gRkMat(pm);else{pm.userData.pmc=1;mt=pm}}}const ms=new THREE.Mesh(Gm,mt);ms.userData.tag=Gm.userData.tag||'';ms.userData.k=k;inn.add(ms)}gHeRotor(a,inn);const bb=new THREE.Box3().setFromObject(inn),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
-const wr=new THREE.Group();wr.add(inn);if(G.vm==='roket'){inn.position.set(-bb.max.x,-c.y,-c.z);wr.rotation.set(0,0,-Math.PI/2)}else if(G.vm==='gemi'){inn.position.set(-c.x,0,-c.z);wr.rotation.y=-Math.PI/2}else{inn.position.set(-c.x,-c.y,-c.z);wr.rotation.y=-Math.PI/2}GM.pl=new THREE.Group();GM.pl.add(wr);GM.sc.add(GM.pl);GM.pl.traverse(o=>{if(o.isMesh)o.castShadow=!!GW.sh});
+G.cx=c.x;G.cy=c.y;const wr=new THREE.Group();wr.add(inn);if(G.vm==='roket'){inn.position.set(-bb.max.x,-c.y,-c.z);wr.rotation.set(0,0,-Math.PI/2)}else if(G.vm==='gemi'){inn.position.set(-c.x,0,-c.z);wr.rotation.y=-Math.PI/2}else{inn.position.set(-c.x,-c.y,-c.z);wr.rotation.y=-Math.PI/2}GM.pl=new THREE.Group();GM.pl.add(wr);GM.sc.add(GM.pl);GM.pl.traverse(o=>{if(o.isMesh)o.castShadow=!!GW.sh});
 const st=G.st=gMdStats(a),P=G.P={vmax:50+1.15*st.hz,pr:(35+.5*st.tr)*DEG,rr:(80+1.4*st.rl)*DEG,yr:22*DEG,kt:1.5+1.0*st.tr/100,tau:.1+.22*st.dn/100};P.vmin=.33*P.vmax;
 G.nose=sz.x/2;G.ph=sz.y;G.span=sz.z;G.clr=sz.y*.5+1;const big=Math.max(sz.x,sz.z);G.cd=1.7*big+9;G.ch=.35*big+3.5;if(G.vm!=='ucak')gMdSet(a,sz,bb)}
 
@@ -3588,7 +3785,7 @@ function gPrep(i){if(GMIS[i]&&GMIS[i].hg)gHgSet();G.tut=null;GM.hint=null;const 
 G.par=m.k==='acro'?75:m.k==='land'?gPath(L.R)/(.7*vm)+45:m.k==='ring'?gPath(L.R)/((m.id==='h2'?.68:.78)*vm):m.k==='balloon'?gGreedy(L.B)/(.62*vm)+2.5*L.B.length:m.k==='mix'?(gPath(L.R)+gGreedy(L.B)+gGreedy(L.T.map(t=>[t[0],t[1],t[2]])))/(.62*vm)+2.5*(L.B.length+L.T.length):0;
 G.lim=m.k==='bm'?Math.round((GBM[m.id]&&GBM[m.id].lim||0)*GDF[GS.d].lim):m.k==='board'?Math.round(170*GDF[GS.d].lim):m.k==='cmb'?600:0;if(m.k==='cmb')G.par=m.par*Math.min(1.4,Math.max(.8,120/vm));if(m.md)gMdPrep(m);return m}
 function gStart(){const m=G.m;gQualAuto();gBuildTargets(G.L);gCbStart();gRingCol();G.pos.set(0,G.L.R.length?Math.max(G.L.R[0][1],gGround(0,2800)+60):gGround(0,2800)+220,2800);G.prev.copy(G.pos);G.q.identity();G.v=.72*G.P.vmax;G.thr=.7;G.wp=G.wr=G.wy=0;G.t=0;G.pen=0;G.shots=0;G.hits=0;G.score=0;G.ri=0;G.inv=0;G.lf=-9;G.stall=false;
-G.cp.p.copy(G.pos);G.cp.h=0;G.agl=G.pos.y-gGround(G.pos.x,G.pos.z);$('#gMis').textContent=m.n;G.balls.forEach(b=>b.on=0);G.fx.forEach(f=>GM.sc.remove(f.o));G.fx=[];Object.keys(G.in).forEach(k=>G.in[k]=0);G.key={};G.ax={};G.padF=0;G.mf=0;gTiltCal();G.phase='play';G.done=false;GM.acc=0;GM.hud=0;gCamSnap();gPanel(null);gTouchUI();$('#gHud').hidden=false;gSnd(true);gMsg(m.k==='free'?`Serbest uçuş: ${gKN('pz')} ile duraklatın, menüden çıkın.`:m.n,2.5);gMdStart(m);gRecInit();gRpInit();gGhInit();gPsStart(m);gAkStart(m);gLgStart();G.pwr=1;G.wdr=0;gBmStart();gTutShow();if(m.k==='cmb')gHint('cmb');const cv=$('#gCv');try{cv.focus({preventScroll:true})}catch(e){}}
+G.cp.p.copy(G.pos);G.cp.h=0;G.agl=G.pos.y-gGround(G.pos.x,G.pos.z);$('#gMis').textContent=gMT(m).n;G.balls.forEach(b=>b.on=0);G.fx.forEach(f=>GM.sc.remove(f.o));G.fx=[];Object.keys(G.in).forEach(k=>G.in[k]=0);G.key={};G.ax={};G.padF=0;G.mf=0;gTiltCal();G.phase='play';G.done=false;GM.acc=0;GM.hud=0;gCamSnap();gPanel(null);gTouchUI();$('#gHud').hidden=false;gSnd(true);gMsg(m.k==='free'?`Serbest uçuş: ${gKN('pz')} ile duraklatın, menüden çıkın.`:m.n,2.5);gMdStart(m);gRecInit();gRpInit();gGhInit();gPsStart(m);gAkStart(m);gLgStart();G.pwr=1;G.wdr=0;gBmStart();gTutShow();if(m.k==='cmb')gHint('cmb');const cv=$('#gCv');try{cv.focus({preventScroll:true})}catch(e){}}
 function gStars(){if(G.m.md&&G.md)return gMdStars();if(G.m.k==='bm')return gBmStars();if(G.m.k==='land')return gLandStars();if(G.m.k==='acro'){const T=G.t+G.pen,p=G.par*GDF[GS.d].par;return T<=p?3:T<=p*1.6?2:1}const m=G.m,D=GDF[GS.d],T=G.t+G.pen,acc=G.shots?G.hits/G.shots:0,par=G.par*D.par;
 if(m.k==='ring')return T<=par*1.08?3:T<=par*1.3?2:1;if(m.k==='cmb'){const hp=G.cb?G.cb.hp:0;return T<=par&&hp>=70?3:T<=par*1.4&&hp>=35?2:1}if(m.k==='board'){const s=G.score,f=D.sc;return s>=140*f?3:s>=100*f?2:s>=60*f?1:0}
 return T<=par*1.1&&acc>=.4?3:T<=par*1.35&&acc>=.25?2:1}
@@ -3655,7 +3852,7 @@ function gCam(dt){if(G.vm&&G.vm!=='ucak'&&G.pos)return gMdCam(dt);const cam=GM.c
 if(GS.cam===0){CP.copy(G.pos).addScaledVector(f,-G.cd).addScaledVector(UPW,G.ch).addScaledVector(u,G.ch*.3);const gy=gGround(CP.x,CP.z)+3;if(CP.y<gy)CP.y=gy;const k=GM.snap?1:1-Math.exp(-dt*6);cam.position.lerp(CP,k);CU.copy(UPW).lerp(u,.35).normalize();cam.up.lerp(CU,k).normalize();LT.copy(G.pos).addScaledVector(f,30);cam.lookAt(LT);GM.pl.visible=!(G.phase==='end'&&G.res&&G.res.why==='down')}
 else{cam.position.copy(G.pos).addScaledVector(f,G.nose*.55).addScaledVector(u,G.ph*.32);cam.up.copy(u);LT.copy(cam.position).add(f);cam.lookAt(LT);GM.pl.visible=false}GM.snap=0;
 GM.pl.position.copy(G.pos);GM.pl.quaternion.copy(G.q);GM.sky.position.copy(cam.position)}
-function gFx(dt){if(G.cb)gCbDraw(dt);else if(G.md)gMdFx(dt);else if(G.bm)gXfDraw(dt);for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.t+=dt;f.ps.forEach(p=>{p.v.y-=9.81*dt;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(Math.max(.01,1-f.t))});if(f.t>1){GM.sc.remove(f.o);f.gg.dispose();f.mt.dispose();G.fx.splice(i,1)}}
+function gFx(dt){gPrTick(dt);if(G.cb)gCbDraw(dt);else if(G.md)gMdFx(dt);else if(G.bm)gXfDraw(dt);for(let i=G.fx.length-1;i>=0;i--){const f=G.fx[i];f.t+=dt;f.ps.forEach(p=>{p.v.y-=9.81*dt;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(Math.max(.01,1-f.t))});if(f.t>1){GM.sc.remove(f.o);f.gg.dispose();f.mt.dispose();G.fx.splice(i,1)}}
 const m=GM.tm||(GM.tm=new THREE.Matrix4());let k=0;for(const b of G.balls){if(b.on){m.makeTranslation(b.p.x,b.p.y,b.p.z);GM.bm.setMatrixAt(k,m)}else GM.bm.setMatrixAt(k,GM.zm);k++}GM.bm.instanceMatrix.needsUpdate=true;
 const now=G.t;G.rings.forEach(r=>{if(r.ok&&now-r.t>1.2&&r.m.visible)r.m.visible=false})}
 function gMsg(t,s){const e=$('#gMsg');e.textContent=t;e.classList.add('on');clearTimeout(gMsg.t);gMsg.t=setTimeout(()=>e.classList.remove('on'),(s||2)*1000)}
@@ -3896,7 +4093,7 @@ function gHeStars(){const T=G.t+G.pen,p=G.par*GDF[GS.d].par;return T<=p?3:T<=p*1
 function gHeCrit(){const p=G.par*GDF[GS.d].par;return`Süre 15 dk · ★ bitirmek · ★★ ${gFmt(p*1.45)} altında · ★★★ ${gFmt(p)} altında`}
 function gHeRes(){const M=G.md,n=M.T.filter(t=>t.ok).length;return`Tamamlanan: ${n}/${M.T.length}`+(M.m.md==='yangin'&&G.shots?` · Su isabeti: ${G.hits}/${G.shots}`:'')}
 /* rotorlar: gövdeden ayrılıp kendi göbeği çevresinde döner */
-function gHeRotor(a,inn){GM.rot=[];if(!a.heli)return;const pr=a.g.pr;inn.children.filter(o=>o.userData.tag==='pr').forEach((o,i)=>{const p=pr[i];if(!p)return;const mn=p[5]==='z';o.geometry.translate(-p[0],-p[2],0);o.position.set(p[0],p[2],0);GM.rot.push({o,ax:mn?'y':'z',w:(mn?(i%2&&a.rt2?-1:1)*Math.min(30,210/p[3]):55)});
+function gHeRotor(a,inn){GM.rot=[];if(!a.heli){if(!a.hel&&!a.mr&&a.ty==='ucak')gPrSpin(a,inn);return}const pr=a.g.pr;inn.children.filter(o=>o.userData.tag==='pr').forEach((o,i)=>{const p=pr[i];if(!p)return;const mn=p[5]==='z';o.geometry.translate(-p[0],-p[2],0);o.position.set(p[0],p[2],0);GM.rot.push({o,ax:mn?'y':'z',w:(mn?(i%2&&a.rt2?-1:1)*Math.min(30,210/p[3]):55)});
 if(mn){const d=new THREE.Mesh(new THREE.CircleGeometry(p[3],40),new THREE.MeshBasicMaterial({color:0x20242a,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(p[0],p[2],0);d.userData.tag='disk';inn.add(d);GM.rot.push({o:d,d:1})}})}
 function gHeSpin(dt){if(!GM.rot||!GM.rot.length||!G.hv)return;const on=G.phase==='play'?(G.hv.land?.55:1):.2;G.hv.rs=(G.hv.rs==null?on:G.hv.rs)+(on-(G.hv.rs==null?on:G.hv.rs))*Math.min(1,dt*1.5);for(const r of GM.rot){if(r.d)r.o.material.opacity=.15*G.hv.rs;else r.o.rotation[r.ax]=(r.o.rotation[r.ax]+r.w*G.hv.rs*dt)%6.28318}}
 let mV1,mV2,mV3,mV4,mV5,mQ1,mQ2,mM1;
@@ -4357,7 +4554,7 @@ $('#gSndB').addEventListener('click',()=>{GS.snd=!GS.snd;gSave();$('#gSndB').set
 $('#gFs').addEventListener('click',()=>{const el=$('#game');try{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>gMsg('Tam ekran bu görüntüleyicide kullanılamıyor',2))}catch(e){gMsg('Tam ekran bu görüntüleyicide kullanılamıyor',2)}});
 $('#gX').addEventListener('click',gClose);$('#gWpn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.md){gMdBtn(1);return}gCbW(-1)});$('#gFlr').addEventListener('pointerdown',e=>{e.preventDefault();if(G.md){gMdBtn(2);return}gCbFlare()});
 $('#gPan').addEventListener('click',gPanClick);gUiApply();$('#gPan').addEventListener('change',e=>{if(e.target&&e.target.id==='gImp')gBkRead(e.target)});gFotoBind();$('#gRp').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)gRpAct(b.dataset.rp)});$('#gRpS').addEventListener('input',e=>{const r=G.rp;if(r){gRpSeek(r.t0+(+e.target.value/1000)*(r.T-r.t0));r.play=0;gRpUI(1);$('#gRpP').textContent='Oynat'}});$('#gPan').addEventListener('change',e=>{if(e.target.id==='gPl'){const a=A[+e.target.value];if(gVM(a)){gSetPlane(a);G.pos.set(0,232,2800);G.q.identity();G.m=GMIS[0];gMdIdle();gCamSnap();gPanel('hangar')}}else if(e.target.id==='gInv'){GS.inv=e.target.checked;gSave()}else gSetIn(e,true)});$('#gPan').addEventListener('input',e=>gSetIn(e,false))}
-function gTouchUI(){const t=$('#gTouch');t.hidden=!(G.phase==='play'&&(GM.mob||GM.touched));$('#game').classList.toggle('touch',!t.hidden);$('#game').classList.toggle('cbm',!!G.cb&&G.phase==='play');$('#gFire').textContent=G.cb?'Ateş':G.md?G.md.fl:G.bm?'Bomba':'At';$('#gFire').style.display=G.md&&G.md.nf?'none':'';$('#gFire').style.fontSize=$('#gFire').textContent.length>6?'16px':'';{const M=G.md,w=$('#gWpn'),f=$('#gFlr');if(M&&G.phase==='play'){w.style.display=M.wb?'block':'';w.textContent=M.wb||'Silah';f.style.display=M.fb?'block':'';f.textContent=M.fb||'Fişek'}else{w.style.display='';f.style.display='';w.textContent='Silah';f.textContent='Fişek'}}if(!t.hidden){$('#gThrIn').value=Math.round(G.thr*100);gTpApply()}gWake()}
+function gTouchUI(){const t=$('#gTouch');t.hidden=!(G.phase==='play'&&(GM.mob||GM.touched));$('#game').classList.toggle('touch',!t.hidden);$('#game').classList.toggle('cbm',!!G.cb&&G.phase==='play');$('#gFire').textContent=G.cb?'Ateş':G.md?G.md.fl:G.bm?'Bomba':'At';$('#gFire').style.display=G.md&&G.md.nf?'none':'';$('#gFire').style.fontSize=$('#gFire').textContent.length>6?'16px':'';{const M=G.md,w=$('#gWpn'),f=$('#gFlr');if(M&&G.phase==='play'){w.style.display=M.wb?'block':'';w.textContent=M.wb||'Silah';f.style.display=M.fb?'block':'';f.textContent=M.fb||'Fişek'}else{w.style.display='';f.style.display=G.cb&&gEra()?'none':'';w.textContent='Silah';f.textContent='Fişek'}}if(!t.hidden){$('#gThrIn').value=Math.round(G.thr*100);gTpApply()}gWake()}
 addEventListener('touchstart',()=>{GM.touched=true},{passive:true,once:true});{const c=$('#gCv');if(c)c.classList.toggle('gms',!!GS.o.ms)}
 
 /* ---------- sağlamlık (v13): grafik bağlantısı kopması, oyun döngüsü hataları, hata raporu ---------- */
@@ -4415,7 +4612,7 @@ function gHintTxt(id){const I=gIn(),D=GDF[GS.d],kp=a=>I==='pad'?gPB(a):gKN(a);
 if(id==='stall')return`Hız düşünce kanatlar uçağı taşıyamaz ve burun düşer. Toparlamak için burnu biraz indirip gazı açın (${I==='touch'?'sağdaki kaydırıcı':kp('tu')}).`;
 if(id==='out')return'Görev alanının sınırındasınız. Uçak burnunu kendiliğinden içeri çevirir; sağ üstteki harita konumunuzu gösterir.';
 if(id==='crash')return`Çarptınız. Uçak son geçtiğiniz noktadan yeniden başlar${G.m.k==='free'?'':`; bu zorlukta her çarpma süreye ${D.pen} sn ekler`}. Yere yaklaşınca ekranda YERE YAKIN uyarısı çıkar.`;
-if(id==='cmb')return I==='touch'?'Savaş görevi: sağdaki Ateş düğmesi seçili silahı ateşler, Silah düğmesi silah değiştirir, Fişek düğmesi fişek atar.':`Savaş görevi: ${kp('f')} seçili silahı ateşler, ${kp('w')} silah değiştirir, ${kp('fl')} fişek atar.`;return''}
+if(id==='cmb')return I==='touch'?'Savaş görevi: sağdaki Ateş düğmesi seçili silahı ateşler, Silah düğmesi silah değiştirir'+(gEra()?'.':', Fişek düğmesi fişek atar.'):`Savaş görevi: ${kp('f')} seçili silahı ateşler, ${kp('w')} silah değiştirir${gEra()?'':`, ${kp('fl')} fişek atar`}.`;return''}
 function gHint(id){if(G.tut||G.phase!=='play'||GS.o.hs.includes(id))return;const t=gHintTxt(id);if(!t)return;GS.o.hs.push(id);gSave();GM.hint={t,t2:10};gTutShow()}
 {const b=$('#gTut');if(b)b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const t=x.dataset.t;
 if(t==='hint')GM.hint=null;else if(t==='skip'||t==='ok'){if(t==='skip')gMsg('Öğretici kapatıldı: serbest uçuş',2);G.tut=null;gTutClear()}
@@ -4473,10 +4670,10 @@ const go=()=>{GM.tlOn=true;GM.tl0=null;addEventListener('deviceorientation',gTil
 const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function'){D.requestPermission().then(r=>{if(r==='granted')go();else{GM.tlOn=false;gPanel('ayar');gMsg('Hareket sensörü izni verilmedi',2)}}).catch(()=>{GM.tlOn=false;gPanel('ayar');gMsg('Hareket sensörü bu görüntüleyicide kullanılamıyor',2.2)})}else go()}
 
 /* ---------- paneller ---------- */
-function gKeysHTML(){if(G.vm&&G.vm!=='ucak')return gMdKeysHTML()+(gKDef()?'':'<p class="gnote">Tuşları Ayarlar’da değiştirdiniz: hareket ve ateş için yeni tuşlarınız geçerlidir.</p>');return`<details class="gkeys"><summary>Kumandalar</summary><dl><dt>${gKP('pu','pd')}</dt><dd>Burun yukarı / aşağı</dd><dt>${gKP('rl','rr')}</dt><dd>Sola / sağa yatış; yatan uçak döner</dd><dt>${gKP('yl','yr')}</dt><dd>İstikamet dümeni</dd><dt>${gKP('tu','td')} ya da fare tekerleği</dt><dd>Gaz artır / azalt</dd><dt>${gKN('f')} ya da sol tık</dt><dd>Boya topu at; savaş görevlerinde ateş et (füze için önce kilit)</dd><dt>${gKN('b')}</dt><dd>Bomba bırak: bombalama ve savaş görevlerinde</dd><dt>1 / 2 / 3 / 4 ya da ${gKN('w')}</dt><dd>Savaşta silah seç: top, IR füze, radar füze, bomba</dd><dt>${gKN('fl')}</dt><dd>Fişek at: ısı güdümlü füzeyi şaşırtabilir</dd><dt>${gKN('cam')}</dt><dd>Kamera: arkadan / kokpit</dd><dt>${gKN('pz')} ya da Esc</dt><dd>Duraklat</dd><dt>Dokunmatik</dt><dd>Sol altta kumanda kolu; sağda gaz ve At düğmesi; savaşta Silah ve Fişek düğmeleri</dd><dt>Oyun kolu</dt><dd>Sol çubuk, RT / LT gaz, A at; savaşta B fişek, Y silah, RB kamera, Start duraklat (Ayarlar’dan değiştirilebilir)</dd><dt>Ayarlar</dt><dd>Hassasiyet, ölü bölge, fare ya da eğerek uçuş, tuş atama</dd></dl></details>`}
-function gHangarHTML(){gHgSet();const vm=G.vm||'ucak',AV=A.filter(a=>gVM(a)),pg=[['tasarim','Tasarımlarım'],['avci','Avcı'],['bomb','Bombardıman'],['iha','İHA / SİHA'],['mius','İnsansız savaş uçağı'],['dron','Dron']],gr=pg.map(([k,n])=>[n,a=>gVM(a)==='ucak'&&a.k===k]).concat([['Diğer uçaklar',a=>gVM(a)==='ucak'&&!pg.some(p=>p[0]===a.k)],['Helikopterler',a=>!!a.heli],['Dron (dikey kalkış)',a=>gVM(a)==='hover'&&!a.heli],['Uzay roketleri',a=>gVM(a)==='roket'],['Gemiler',a=>gVM(a)==='gemi'&&a.k!=='denizalti'],['Denizaltılar',a=>gVM(a)==='gemi'&&a.k==='denizalti']]);
+function gKeysHTML(){if(G.vm&&G.vm!=='ucak')return gMdKeysHTML()+(gKDef()?'':'<p class="gnote">Tuşları Ayarlar’da değiştirdiniz: hareket ve ateş için yeni tuşlarınız geçerlidir.</p>');return`<details class="gkeys"><summary>Kumandalar</summary><dl><dt>${gKP('pu','pd')}</dt><dd>Burun yukarı / aşağı</dd><dt>${gKP('rl','rr')}</dt><dd>Sola / sağa yatış; yatan uçak döner</dd><dt>${gKP('yl','yr')}</dt><dd>İstikamet dümeni</dd><dt>${gKP('tu','td')} ya da fare tekerleği</dt><dd>Gaz artır / azalt</dd><dt>${gKN('f')} ya da sol tık</dt><dd>Boya topu at; savaş görevlerinde ateş et (füze için önce kilit)</dd><dt>${gKN('b')}</dt><dd>Bomba bırak: bombalama ve savaş görevlerinde</dd><dt>1 / 2 / 3 / 4 ya da ${gKN('w')}</dt><dd>Savaşta silah seç: ${gEra()?'makineli tüfek, top, roket, bomba (uçakta olanlar)':'top, IR füze, radar füze, bomba'}</dd>${gEra()?'':`<dt>${gKN('fl')}</dt><dd>Fişek at: ısı güdümlü füzeyi şaşırtabilir</dd>`}<dt>${gKN('cam')}</dt><dd>Kamera: arkadan / kokpit</dd><dt>${gKN('pz')} ya da Esc</dt><dd>Duraklat</dd><dt>Dokunmatik</dt><dd>Sol altta kumanda kolu; sağda gaz ve At düğmesi; savaşta Silah ve Fişek düğmeleri</dd><dt>Oyun kolu</dt><dd>Sol çubuk, RT / LT gaz, A at; savaşta B fişek, Y silah, RB kamera, Start duraklat (Ayarlar’dan değiştirilebilir)</dd><dt>Ayarlar</dt><dd>Hassasiyet, ölü bölge, fare ya da eğerek uçuş, tuş atama</dd></dl></details>`}
+function gHangarHTML(){gHgSet();const vm=G.vm||'ucak',AV=A.filter(a=>gVM(a)),pg=[['tasarim','Tasarımlarım'],['avci','Avcı'],['bomb','Bombardıman'],['ww1','Birinci Dünya Savaşı'],['ww2','İkinci Dünya Savaşı'],['iha','İHA / SİHA'],['mius','İnsansız savaş uçağı'],['dron','Dron']],gr=pg.map(([k,n])=>[n,a=>gVM(a)==='ucak'&&a.k===k]).concat([['Diğer uçaklar',a=>gVM(a)==='ucak'&&!pg.some(p=>p[0]===a.k)],['Helikopterler',a=>!!a.heli],['Dron (dikey kalkış)',a=>gVM(a)==='hover'&&!a.heli],['Uzay roketleri',a=>gVM(a)==='roket'],['Gemiler',a=>gVM(a)==='gemi'&&a.k!=='denizalti'],['Denizaltılar',a=>gVM(a)==='gemi'&&a.k==='denizalti']]);
 const sel=gr.map(([n,f])=>{const L=AV.filter(f);return L.length?`<optgroup label="${n}">${L.map(a=>`<option value="${A.indexOf(a)}"${a===G.a?' selected':''}>${esc(a.n)}</option>`).join('')}</optgroup>`:''}).join(''),st=G.st;
-const mis=f=>GMIS.map((m,i)=>{if(!f(m)||!gMOk(G.a,m))return'';const b=GS.best[gBK(m)],ok=gOpenM(i),s=b?b.s:0;return`<button type="button" class="gmc" data-m="${i}"${ok?'':' disabled'}><b>${esc(m.n)}</b>${m.k==='free'?'':`<span class="gs" aria-label="${s} yıldız">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}<small>${ok?esc(m.d):'Önceki görevden en az bir yıldız alınca açılır.'}</small></button>`}).join('');
+const mis=f=>GMIS.map((m,i)=>{if(!f(m)||!gMOk(G.a,m))return'';const b=GS.best[gBK(m)],ok=gOpenM(i),s=b?b.s:0;return`<button type="button" class="gmc" data-m="${i}"${ok?'':' disabled'}><b>${esc(gMT(m).n)}</b>${m.k==='free'?'':`<span class="gs" aria-label="${s} yıldız">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}<small>${ok?esc(gMT(m).d):'Önceki görevden en az bir yıldız alınca açılır.'}</small></button>`}).join('');
 const sec=(t,f,nt,pre)=>{const h=(pre||'')+mis(f);return h?`<h3>${t}</h3>${nt?`<p class="gnote">${nt}</p>`:''}<div class="gmis">${h}</div>`:''};
 const TT={ucak:'Uçuş · Eğitim alanı',hover:G.a.heli?'Helikopter · Eğitim alanı':'Dron · Eğitim alanı',roket:'Uzay üssü · Fırlatma rampası',gemi:'Deniz · Açık deniz'}[vm],LB={ucak:'Uçak',hover:G.a.heli?'Helikopter':'Araç',roket:'Roket',gemi:'Gemi'}[vm];
 const DR='Fotoğraf çekerek oynanır: Boşluk ya da Foto düğmesi deklanşöre basar. Hedefler kurgusaldır.';
@@ -4493,7 +4690,7 @@ ${vm==='ucak'?`<div class="dstat gstat">${statHTML(st)}</div><p class="gnote">Oy
 <p class="gnote">Görüntü kalitesi: ${{dusuk:'telefonlar için; daha az ağaç ve ayrıntı, gölge yok.',orta:'çoğu bilgisayar için; gölgeler ve orta yoğunlukta orman.',yuksek:'güçlü cihazlar için; sık orman, uzak ayrıntı, ağaç gölgeleri.'}[GS.q]}</p>
 <div class="gbtns"><button type="button" class="go2" data-act="ayar">Ayarlar: kumanda, tuşlar, uçuş hissi</button><button type="button" class="go2" data-act="defter">Pilot defteri, başarımlar ve kayıt yedeği</button></div></div>
 ${MS}${gKeysHTML()}</div>`}
-function gBriefHTML(){const m=G.m;return`<div class="gbox"><h2>${esc(m.n)}</h2><p>${esc(m.d)}</p><p class="gcrit">${gCrit()}</p>${m.cb?`<p class="gnote">${esc(gLoadTxt(m))}</p>`:''}<p class="gnote">${G.vm==='ucak'?'Uçak':'Araç'}: ${esc(G.a.n)} · Zorluk: ${GDN[GS.d]}</p>
+function gBriefHTML(){const m=G.m;return`<div class="gbox"><h2>${esc(gMT(m).n)}</h2><p>${esc(gMT(m).d)}</p><p class="gcrit">${gCrit()}</p>${m.cb?`<p class="gnote">${esc(gLoadTxt(m))}</p>`:''}<p class="gnote">${G.vm==='ucak'?'Uçak':'Araç'}: ${esc(G.a.n)} · Zorluk: ${GDN[GS.d]}</p>
 <div class="gbtns"><button type="button" class="go" data-act="go">Başla</button><button type="button" class="go2" data-act="menu">Görevlere dön</button></div>${gKeysHTML()}</div>`}
 function gPauseHTML(){return`<div class="gbox gsm"><h2>Duraklatıldı</h2><div class="gbtns"><button type="button" class="go" data-act="resume">Devam et</button>${G.m.k==='free'?'':'<button type="button" class="go2" data-act="restart">Yeniden başla</button>'}<button type="button" class="go2" data-act="foto">Fotoğraf modu</button><button type="button" class="go2" data-act="ayar">Ayarlar</button><button type="button" class="go2" data-act="menu">Görevler</button><button type="button" class="go2" data-act="close">Oyunu kapat</button></div></div>`}
 function gResultHTML(){const r=G.res,m=G.m,b=GS.best[gBK(m)],nx=gNxM()>=0;
@@ -5131,7 +5328,7 @@ A.push({id:'mercan',n:'Mercan (kurgusal saldırı denizaltısı)',c:'Kurgusal',k
 const GUPGN={gemi:'Savaş gemisi',sub:'Denizaltı',ucak:'Uçak'};
 const GBMT={hafif:{n:'Hafif bomba',d:'Askı başına 2 bomba',xp:0,per:2,dm:1,R:1},agir:{n:'Ağır bomba',d:'Askı başına 1 bomba, daha büyük patlama',xp:400,per:1,dm:1.7,R:1.3}};
 const GCVB={bm:{n:'Bomba',d:'Bombardıman uçağı 2 bomba taşır',xp:0},tp:{n:'Hava torpidosu',d:'Alçak ve yavaş bırakılır, su altından gider',xp:600}};
-const GPYN={bos:'Boş',ir:'Kısa menzil hava-hava füzesi',rd:'Orta menzil hava-hava füzesi',bmb:'Bomba'},GPYS={bos:'—',ir:'KM',rd:'OM',bmb:'B'};
+const GPYN={bos:'Boş',ir:'Kısa menzil hava-hava füzesi',rd:'Orta menzil hava-hava füzesi',bmb:'Bomba',rk:'Roket'},GPYS={bos:'—',ir:'KM',rd:'OM',bmb:'B',rk:'R'};
 const GPT=[{id:'gece',n:'Gece mavisi',c:'#1f2d48',c2:'#3c4d6a'},{id:'col',n:'Çöl',c:'#c2a36b',c2:'#8f7a4f'},{id:'kar',n:'Arktik',c:'#e6edf1',c2:'#9fb3c0'},{id:'orman',n:'Orman',c:'#4b5b3b',c2:'#2f3a27'},{id:'altin',n:'Altın M',c:'#c9a23a',c2:'#3b3014'},{id:'kizil',n:'Kızıl',c:'#8a2c24',c2:'#3e2b27'},{id:'hayalet',n:'Gri hayalet',c:'#7d858c',c2:'#5b6268'},{id:'siyah',n:'Mat siyah',c:'#27292c',c2:'#1a1c1e'}];
 const GPTC={p:30,f:40};
 function gPgNext(){const l=gLvl();return gLvlXP(l+1)}
@@ -5164,20 +5361,20 @@ function gPtBuy(id,t,c,c2){const a=G.a,P=GS.pg,cost=GPTC[t];if(!a||!cost)return 
 P.mc-=cost;const L=P.own[a.id]=P.own[a.id]||[];L.push({n:p.n,c:p.c,c2:p.c2,t});P.skin[a.id]=L.length-1;gSave();gSfx('sel');try{gSetPlane(a)}catch(e){eLog('boya',e)}return true}
 function gPtOn(i){const a=G.a,P=GS.pg,L=P.own[a.id]||[];if(i>=L.length)return false;P.skin[a.id]=i<0?-1:i;gSave();try{gSetPlane(a)}catch(e){eLog('boya',e)}return true}
 /* --- uçuş öncesi silah yükleme --- */
-function gPyN(a){const k=a.k;return k==='bomb'?8:k==='mius'?9:k==='iha'||k==='dron'?5:8}
-function gPyDef(a){const k=a.k,r=(n,v)=>Array(n).fill(v);return k==='bomb'?[...r(2,'ir'),...r(6,'bmb')]:k==='iha'||k==='dron'?[...r(2,'ir'),...r(3,'bmb')]:k==='mius'?[...r(4,'ir'),...r(2,'rd'),...r(3,'bmb')]:[...r(4,'ir'),...r(2,'rd'),...r(2,'bmb')]}
-function gPyOf(a){const n=gPyN(a),s=GS.pg.lo[a.id];if(Array.isArray(s)&&s.length===n&&s.every(v=>GPYN[v]))return s.slice();return gPyDef(a)}
+function gPyN(a){const k=a.k;if(a.era)return(GPYE[a.id]||[0])[0];return k==='bomb'?8:k==='mius'?9:k==='iha'||k==='dron'?5:8}
+function gPyDef(a){const k=a.k,r=(n,v)=>Array(n).fill(v);if(a.era){const E=GPYE[a.id]||[0],h=E[1]?Math.ceil(E[0]/2):0;return[...r(h,'rk'),...r(E[0]-h,'bmb')]}return k==='bomb'?[...r(2,'ir'),...r(6,'bmb')]:k==='iha'||k==='dron'?[...r(2,'ir'),...r(3,'bmb')]:k==='mius'?[...r(4,'ir'),...r(2,'rd'),...r(3,'bmb')]:[...r(4,'ir'),...r(2,'rd'),...r(2,'bmb')]}
+function gPyOf(a){const n=gPyN(a),s=GS.pg.lo[a.id];if(Array.isArray(s)&&s.length===n&&s.every(v=>GPYN[v]&&(a.era?v!=='ir'&&v!=='rd'&&(v!=='rk'||GPYE[a.id][1]):v!=='rk')))return s.slice();return gPyDef(a)}
 function gBmtOf(){const k=GS.pg.lo.bt;return GBMT[k]&&GS.pg.tx>=GBMT[k].xp?k:'hafif'}
-function gLoadPy(a){const p=gPyOf(a),bt=GBMT[gBmtOf()],c=v=>p.filter(x=>x===v).length;return{ir:c('ir'),rd:c('rd'),bmb:c('bmb')*bt.per}}
+function gLoadPy(a){const p=gPyOf(a),bt=GBMT[gBmtOf()],c=v=>p.filter(x=>x===v).length;if(a.era){const E=GPYE[a.id]||[0,0,0];return{ir:0,rd:0,rk:c('rk')*E[1],bmb:c('bmb')*bt.per*E[2]}}return{ir:c('ir'),rd:c('rd'),bmb:c('bmb')*bt.per}}
 function gLoHTML(){const a=G.a,P=GS.pg,pl=gVM(a)==='ucak';const belts=Object.keys(GBELT).map(k=>{const B=GBELT[k],u=P.belts[k]||P.tx>=B.xp;return`<button type="button" class="go2" data-act="belt:${k}" aria-pressed="${(P.lo.belt||'izli')===k}"${u?'':' disabled'}><b>${B.n}</b><small>${u?esc(B.d):'Kilitli: toplam '+B.xp+' XP'}</small></button>`}).join('');
 const bts=Object.keys(GBMT).map(k=>{const B=GBMT[k],u=P.tx>=B.xp;return`<button type="button" class="go2" data-act="bt:${k}" aria-pressed="${gBmtOf()===k}"${u?'':' disabled'}><b>${B.n}</b><small>${u?esc(B.d):'Kilitli: toplam '+B.xp+' XP'}</small></button>`}).join('');
 const cvb=Object.keys(GCVB).map(k=>{const B=GCVB[k],u=P.tx>=B.xp;return`<button type="button" class="go2" data-act="cvb:${k}" aria-pressed="${(P.lo.cvb==='tp'&&u?'tp':'bm')===k}"${u?'':' disabled'}><b>${B.n}</b><small>${u?esc(B.d):'Kilitli: toplam '+B.xp+' XP'}</small></button>`}).join('');
-let py='';if(pl){const p=gPyOf(a),L=gLoadPy(a);py=`<h3>Kanat altı askılar</h3><p class="gnote">Bir askıya dokunun: boş, kısa menzil füze, orta menzil füze ya da bomba arasında değişir. Savaş görevlerinde uçağın altında görünürler.</p><div class="gpy" role="group" aria-label="Askılar">${p.map((v,i)=>`<button type="button" class="gpyb ${v}" data-act="py:${i}" aria-label="Askı ${i+1}: ${GPYN[v]}">${i+1}<b>${GPYS[v]}</b></button>`).join('')}</div>
+let py='';if(pl&&a.era)py=gLoEra(a)+(GPYE[a.id]?`<h3>Bomba türü</h3><div class="gseg gseg2">${bts}</div>`:'');else if(pl){const p=gPyOf(a),L=gLoadPy(a);py=`<h3>Kanat altı askılar</h3><p class="gnote">Bir askıya dokunun: boş, kısa menzil füze, orta menzil füze ya da bomba arasında değişir. Savaş görevlerinde uçağın altında görünürler.</p><div class="gpy" role="group" aria-label="Askılar">${p.map((v,i)=>`<button type="button" class="gpyb ${v}" data-act="py:${i}" aria-label="Askı ${i+1}: ${GPYN[v]}">${i+1}<b>${GPYS[v]}</b></button>`).join('')}</div>
 <p class="gnote">Toplam: ${L.ir} kısa menzil, ${L.rd} orta menzil füze, ${L.bmb} bomba.</p><div class="gbtns"><button type="button" class="go2" data-act="pyp:hava">Hava savaşı</button><button type="button" class="go2" data-act="pyp:yer">Yer saldırısı</button><button type="button" class="go2" data-act="pyp:den">Dengeli</button></div>
 <h3>Bomba türü</h3><div class="gseg gseg2">${bts}</div>`}
 return`<div class="gbox"><h2>Silah yükleme</h2>${gPgBar0()}${py}<h3>Makineli tüfek mermi şeridi</h3><div class="gseg gseg2">${belts}</div><h3>Uçak gemisi bombardıman uçakları</h3><p class="gnote">Uçak gemisinden kalkan bombardıman uçağı bu yükle uçar.</p><div class="gseg gseg2">${cvb}</div><p class="gnote">Silahlar ve değerler kurgusaldır, oyun içindir.</p><div class="gbtns"><button type="button" class="go" data-act="hangar">Hangara dön</button></div></div>`}
-function gPyCycle(i){const a=G.a,p=gPyOf(a),o=['bos','ir','rd','bmb'];if(i<0||i>=p.length)return false;p[i]=o[(o.indexOf(p[i])+1)%o.length];GS.pg.lo[a.id]=p;gSave();return true}
-function gPyPreset(k){const a=G.a,n=gPyN(a);let p;if(k==='hava'){const h=Math.ceil(n/2);p=[...Array(h).fill('ir'),...Array(n-h).fill('rd')]}else if(k==='yer'){p=[...Array(2).fill('ir'),...Array(n-2).fill('bmb')]}else p=gPyDef(a);GS.pg.lo[a.id]=p;gSave();return true}
+function gPyCycle(i){const a=G.a,p=gPyOf(a),o=a.era?GPYE[a.id]&&GPYE[a.id][1]?['bos','rk','bmb']:['bos','bmb']:['bos','ir','rd','bmb'];if(i<0||i>=p.length)return false;p[i]=o[(o.indexOf(p[i])+1)%o.length];GS.pg.lo[a.id]=p;gSave();return true}
+function gPyPreset(k){const a=G.a,n=gPyN(a);let p;if(a.era)p=k==='den'?gPyDef(a):Array(n).fill(k==='hava'&&(GPYE[a.id]||[])[1]?'rk':'bmb');else if(k==='hava'){const h=Math.ceil(n/2);p=[...Array(h).fill('ir'),...Array(n-h).fill('rd')]}else if(k==='yer'){p=[...Array(2).fill('ir'),...Array(n-2).fill('bmb')]}else p=gPyDef(a);GS.pg.lo[a.id]=p;gSave();return true}
 function gPgAct(b,a){if(!a)return false;const P=GS.pg,sp=a.split(':');
 if(a==='upg'||a==='shop'||a==='lo'){gPanel(a);return true}
 if(a==='lmus'){P.mus=P.mus?0:1;gSave();gPanel('hangar');try{$('[data-act="lmus"]').focus()}catch(e){}return true}
@@ -5191,9 +5388,9 @@ if(sp[0]==='bt'&&GBMT[sp[1]]){if(P.tx>=GBMT[sp[1]].xp){P.lo.bt=sp[1];gSave()}gPa
 if(sp[0]==='cvb'&&GCVB[sp[1]]){if(P.tx>=GCVB[sp[1]].xp){P.lo.cvb=sp[1];gSave()}gPanel('lo');return true}
 return false}
 /* --- savaşta görünen kanat altı yükler --- */
-function gCbRack(){gCbRackClr();const cb=G.cb;if(!cb||!GM.pl)return;const p=gPyOf(G.a),sc=Math.max(.25,Math.min(1,G.nose*2/16)),y=-G.ph*.42-.27*sc,n=p.length,bt=GBMT[gBmtOf()];G.cbR=[];
+function gCbRack(){gCbRackClr();const cb=G.cb;if(!cb||!GM.pl)return;const p=gPyOf(G.a),sc=Math.max(.25,Math.min(1,G.nose*2/16)),y=-G.ph*.42-.27*sc,n=p.length,bt=GBMT[gBmtOf()];G.cbR=[];if(G.a.era){gEraRack();return}
 p.forEach((v,i)=>{if(v==='bos')return;const k=i>>1,sd=i%2?1:-1,x=sd*Math.min(Math.max(1.4,G.span*.44),(.5+.62*k)*sc+G.span*.05*k),geo=v==='bmb'?GM.bmG||GM.cbMG.bm:GM.cbMG.pl,o=new THREE.Mesh(geo,GM.cbVM);o.scale.setScalar(sc*(v==='rd'?1.25:v==='bmb'&&bt.per===1?1.3:1));o.rotation.y=v==='bmb'?Math.PI:0;o.position.set(x,y,(k%2?-.3:.3)*sc);o.userData.cbr=v;GM.pl.add(o);G.cbR.push(o)});gCbRackVis()}
-function gCbRackVis(){const cb=G.cb;if(!G.cbR)return;const L=gLoadOf(G.a),bt=GBMT[gBmtOf()],c={ir:0,rd:0,bmb:0};for(const o of G.cbR){const v=o.userData.cbr,have=cb?cb.am[v]:0,used=(L[v]||0)-have,idx=c[v]++;o.visible=!!cb&&(v==='bmb'?(idx+1)*bt.per>used:idx>=used)}}
+function gCbRackVis(){const cb=G.cb;if(!G.cbR)return;const L=gLoadOf(G.a),bt=GBMT[gBmtOf()],c={ir:0,rd:0,bmb:0,rk:0},rm=G.a.era&&GPYE[G.a.id]?GPYE[G.a.id][1]:1;for(const o of G.cbR){const v=o.userData.cbr,have=cb?cb.am[v]:0,used=(L[v]||0)-have,idx=c[v]++;o.visible=!!cb&&(v==='bmb'?(idx+1)*bt.per>used:v==='rk'?(idx+1)*rm>used:idx>=used)}}
 function gCbRackClr(){if(G.cbR){G.cbR.forEach(o=>{if(o.parent)o.parent.remove(o)});G.cbR=null}}
 /* --- özgün lobi marşı: yalnızca Web Audio ile burada üretilir, hiçbir kayıt kullanılmaz --- */
 const GLM={bpm:104,ch:[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],mel:[0,2,3,5,7,5,3,2,3,5,7,10,9,7,5,2]};
@@ -5670,7 +5867,55 @@ function hdStat(){const p=DSA.custom.p,f=hdPerf(p),b=(n,v,t)=>`<span>${n}</span>
 $('#dsStat').innerHTML=b('Hız',(f.v-25)/40,Math.round(f.v*3.6))+b('Tırmanma',(f.vz-3)/8,nf(f.vz,1))+b('Dönüş',f.tr/1.35,nf(f.tr,2));const e=$('#dsCmpT');if(e){e.hidden=true;e.innerHTML=''}
 const rows=[['En yüksek hız (oyunda)',Math.round(f.v*3.6)+' km/sa'],['Tırmanma (oyunda)',nf(f.vz,1)+' m/sn'],['Rotor alanı',nf(Math.PI*p.rS*p.rS/4*(p.rT==='tek'?1:2),0)+' m²'],['Pala uzunluğu',nf(p.rS/2,1)+' m'],['Gövde hacmi (yaklaşık)',nf(f.V,0)+' m³'],['Gövde inceliği (boy / en)',nf(1/p.fW,1)]];
 $('#dsEng').innerHTML=`<dl class="dl dse">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><p class="tip"><b>${f.vz>9?'Güçlü kaldırır, çabuk tırmanır.':f.vz>7?'Dengeli tırmanır.':'Rotor gövdeye göre küçük: ağır tırmanır.'}</b> Rotor büyüdükçe tırmanma, gövde inceldikçe hız artar. ${p.rT==='tek'?'Kuyruk rotoru, ana rotorun gövdeyi döndürme etkisini dengeler.':'İki rotor ters yönde döndüğü için kuyruk rotoru gerekmez.'}</p>`}
-window.__mhGame={mkUI,mkPhoto,mkRows,mkTx,HDP,HDR,HDO,hdFix,hdPerf,gHgStreak,gHgSet,gTpEdit,gTpApply,gVib,gWake,gHvTut,gHvTutStart,qrMake,shEnc,shDec,shUrl,shIn,dsUndo,gOvOpen,gOvClose,gOvTick,gOvKey,gBigFx,gMsD,gMsCfg,gMsSim,gMsPhys,gMsRange,gMsOrbit,gMsAct,gMsSep,GMSP,GMSO,gAtlOpen,gAtlAct,gAtlHTML,gRkLd,gRkLZ,gMoonView,gRkMoonStars,gPgFin,gPgAct,gUpBuy,gPtBuy,gPtOn,gSkinOf,gPyOf,gLoadPy,gPyCycle,gPyPreset,gCbRack,gCbRackVis,gLobTick,gLobWant,GPT,GPTC,GUPC,GBMT,gLvl,gLvlXP,gNbStart,gNbPred,gNbFire,gNbSel,gNbLaunch,gNbStore,gNbRecover,gNbRepair,gNbClear,gNbHit,gNbPick,gNbAI,gUpM,gLvl,gPgGain,GNE,GNBT,GNBM,GBELT,GUPN,gBmStart,gBmDrop,gBmStep,gBmPred,gBmStars,gBmClear,GBM,gCbBomb,GEV,gCbPart,gCbPdTick,gPdTxt,gMusTick,GA,gPal,gUiApply,gSpdU,gAltU,gLg,gLgHTML,GACH,gAchCheck,gStarSum,gBkData,gBkParse,gBkRead,gBkApply,gBkExport,gFotoOpen,gFotoClose,gFotoAct,gFotoShot,gAtmos,gWind,GTOD,gGpDay,gGpNorm,gGpLayout,gBK,gGpPick,gHash,gRng,gAkTick,gAkStart,gTouch,gGndStep,gPsStart,gOnRw,gRwY,gLandStars,gGhAll,gGhKey,gGhInit,gGhDrop,gGhFin,gRpInit,gRpRec,gRpStart,gRpEnd,gRpSeek,gRpAct,gRpOk,gTTFin,gTTRes,gTTCmp,gTTOpen,gPerf,gResScale,gQualAuto,gRecInit,gRec,gRepHTML,gRepDraw,GKD,GPD,gKmBuild,gSetHTML,gTiltEv,gTiltCal,gPad,gBindKey,gSetPad,gPause,gResume,gShake,gFeel,eLog,gLoopErr,gErrRep,gErrCopy,gLost,gRestored,gTutStart,gTutTick,gHint,gTutShow,gDmgDir,gCbHit,gTrails,gVM,gMOk,gNxM,gOpenM,gMdStart,gMdStep,gMdIdle,gMdLogic,gMdCam,gMdHud,GXF,GRK,gRkStep,gShStep,gHvStep,gSfx,gSnd,gEng,GA,gTouchUI,gHangarHTML,gResultHTML,gPanClick,gKeys,gPanel,gCbFlare,gCbLeft,GWN,GCD,gHud,gFx,gMap,gCam,A,S,gSetPlane,gNext,gGround,GMIS,gFly,G,GM,GS,GW,GWD,gWorldBuild,gWorldTick,gStep,gPrep,gStart,gLayout,gTH,gStats,gOpen,gClose,gFinish};
+/* ================= v21: dönem uçaklarının oyundaki silahları =================
+   Birinci ve İkinci Dünya Savaşı uçaklarında güdümlü füze ve fişek yoktur: makineli tüfek, top, güdümsüz roket ve bomba vardır.
+   Rakipler de aynı dönemin avcılarıdır; füze rampasının yerini namlulu uçaksavar alır. Değerler oyun içindir. */
+const GWE=[{k:'mg',n:'Makineli tüfek'},{k:'ca',n:'Top'},{k:'rk',n:'Roket'},{k:'bmb',n:'Bomba'}];
+const GERF=['e3','camel','dr1','d7','spad13','spitfire','bf109','p51','zero','fw190','p38','corsair'];
+/* askılar: [askı sayısı, askı başına roket, bomba çarpanı] */
+const GPYE={camel:[2,0,1],spad13:[2,0,1],gotha:[7,0,1],spitfire:[1,0,1],bf109:[4,1,1],p51:[8,1,1],zero:[2,0,1],fw190:[4,1,1],il2:[8,1,1],ju87:[5,0,1],p38:[4,3,1],corsair:[8,1,1],b17:[8,0,1]};
+const GCBE={c1:{n:'Savaş 1: Hedef uçakları',d:'Beş turuncu hedef uçağı daire çiziyor ve karşılık vermiyor. Makineli tüfekle ya da topla düşürün: önleme noktasına nişan alın, yaklaşınca kısa atışlar yapın.'},
+c2:{n:'Savaş 2: İt dalaşı',d:'Aynı dönemden iki düşman avcı size saldırıyor. Güdümlü silah yok: kuyruklarına geçin, önlerine nişan alın, size nişan aldıklarında sert dönün.'},
+c3:{n:'Savaş 3: Konvoy ve uçaksavar',d:'Yolda ilerleyen beş araçlık konvoyu, iki ikmal deposunu ve uçaksavar topunu vurun. Bombayı işaretin üstüne bırakın; roket ve top da araçları vurur. Uçaksavar yaklaşınca ateş açar, düz uçmayın.'},
+c4:{n:'Savaş 4: Hava üstünlüğü',d:'Üç düşman avcı ve bir uçaksavar; ilk dalga azalınca iki avcı daha gelir. Merminizi idareli kullanın.'}};
+const gEra=()=>!!(G.a&&G.a.era),gWn=()=>gEra()?GWE:GWN;
+const gMT=m=>m&&gEra()&&GCBE[m.id]?Object.assign({},m,GCBE[m.id]):m;
+const gIsGn=w=>w==='top'||w==='mg'||w==='ca';
+/* namlu çıkış hızı, atış aralığı ve bir merminin hasarı */
+const gGv=w=>w==='mg'?820:w==='ca'?760:w==='rk'?330:950,gGdt=w=>w==='ca'?1/8:1/14;
+function gGdm(w){const n=(G.a.gn||[1,0])[w==='ca'?1:0];return w==='mg'?2.6+1.1*n:w==='ca'?8+4*n:GCT.top}
+/* mermi gerçek namlu yerinden çıkar, 420 m ileride birleşir */
+function gEraMz(b,dir,w){const a=G.a,L=(a.g.gun||[]).filter(q=>q[3]>0),nc=a.gn[1]?(a.id==='fw190'?2:1):0,U=w==='ca'?L.slice(0,nc):L.slice(nc),i=G.gnI=(G.gnI||0)+1,q=U[(i>>1)%Math.max(1,U.length)];if(!q)return;
+const r=cV3.set(1,0,0).applyQuaternion(G.q),y=q[1]*(i%2?1:-1);b.p.copy(G.pos).addScaledVector(cV1.set(0,0,-1).applyQuaternion(G.q),G.nose*.7).addScaledVector(r,y).addScaledVector(cV2.set(0,1,0).applyQuaternion(G.q),q[2]-(G.cy||0));b.p0.copy(b.p);
+const v=b.v.length();b.v.copy(G.pos).addScaledVector(dir,420+G.nose).sub(b.p).normalize().multiplyScalar(v)}
+/* güdümsüz roket: burnun gösterdiği yere düz gider */
+function gRkFire(){const cb=G.cb;if(cb.am.rk<=0){gMsg('Roket kalmadı',1.2);return}cb.am.rk--;G.shots++;const fw=new THREE.Vector3(0,0,-1).applyQuaternion(G.q),dir=gCbGunAim(fw).clone(),sd=cb.am.rk%2?1:-1,m=new THREE.Mesh(GM.cbMG.pl,GM.cbVM);m.scale.setScalar(.55);
+const p=G.pos.clone().addScaledVector(cV3.set(1,0,0).applyQuaternion(G.q),sd*G.span*.27).addScaledVector(cV2.set(0,1,0).applyQuaternion(G.q),-.8),v=G.pos.clone().addScaledVector(dir,600).sub(p).normalize().multiplyScalar(G.v+gGv('rk'));
+GM.cbg.add(m);(cb.rks=cb.rks||[]).push({p,p0:p.clone(),v,m,t:0,pT:0});gSfx('msl',{v:.6});gCbHudW()}
+function gRkStep(dt){const cb=G.cb;if(!cb.rks||!cb.rks.length)return;for(const q of cb.rks){q.t+=dt;q.p0.copy(q.p);q.v.y-=9.81*.25*dt;q.p.addScaledVector(q.v,dt);q.m.position.copy(q.p);q.m.quaternion.setFromUnitVectors(cZ,cV3.copy(q.v).normalize());
+if((q.pT+=dt)>.035&&q.t<1.6){q.pT=0;gPuff(q.p,cV4.set(0,1,0),1.2,.4,1.8,0xffe6b8,0xcfd1d3)}
+let hit=null;for(const e of cb.en){if(!e.alive||e.dead>0||!e.air)continue;if(gSeg(q.p0,q.p,e.p,e.R+3)){hit=e;break}}
+const gy=gGround(q.p.x,q.p.z),gr=q.p.y<=gy;if(hit){G.hits++;gCbDmg(hit,95*gUpM('agm','ucak'))}
+if(gr){q.p.y=gy;let any=false;const Rb=GS.d==='kolay'?26:20;for(const e of cb.en){if(e.air||!e.alive||e.dead>0)continue;const d=Math.hypot(e.p.x-q.p.x,e.p.z-q.p.z);if(d<Rb){any=true;gCbDmg(e,(75*(1-d/Rb)+25)*gUpM('agm','ucak'))}}if(any)G.hits++}
+if(hit||gr||q.t>6){q.off=1;GM.cbg.remove(q.m);if(hit||gr)gBoom(q.p,6,!gr)}}cb.rks=cb.rks.filter(q=>!q.off)}
+/* uçaksavar: menzile girene kısa, izli atışlar yapar */
+function gAaStep(e,D){if(G.phase!=='play'||G.inv>0)return;const d=e.p.distanceTo(G.pos);if(d>1300||G.agl<25)return;if(G.t>e.mT){e.mT=G.t+(GS.d==='zor'?2.4:3.4);e.aN=8;if(!e.aW){e.aW=1;gMsg('Uçaksavar ateşi! Yön ve yükseklik değiştirin',1.8)}}
+if(e.aN>0&&G.t-(e.aT||0)>=.11){e.aT=G.t;e.aN--;const b=G.cb.blt.find(x=>!x.on);if(!b)return;const t=d/700,sp=D.acc*1.9*DEG,h=(i)=>(gHs(G.t*100,i)-.5)*2*sp;b.on=1;b.pl=0;b.t=0;b.p.copy(e.p);b.p.y+=3.2;b.p0.copy(b.p);
+cV4.copy(G.pos).addScaledVector(G.vel,t);cV4.y+=.5*9.81*.3*t*t;cV4.sub(b.p).normalize();cV4.x+=h(1);cV4.y+=h(2);cV4.z+=h(3);b.v.copy(cV4).normalize().multiplyScalar(700);gSfx('gun',{p:e.p,v:.5})}}
+/* pervane dönüşü: göbek ve kanatlar mile göre taşınır, hızlanınca saydam disk görünür */
+function gPrSpin(a,inn){const L=[];(a.g.pr||[]).forEach(p=>{if(p[5]==='x')mir(p[1]).forEach(y=>L.push([p[0],p[2],-y,p[3],y<0?-1:1]))});if(!L.length)return;const b=new THREE.Vector3();
+inn.children.slice().filter(o=>o.userData.tag==='pr').forEach(o=>{o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(b);let q=null,m=1e9;for(const c of L){const d=Math.hypot(b.y-c[1],b.z-c[2]);if(d<m){m=d;q=c}}if(m>q[3])return;o.geometry.translate(-q[0],-q[1],-q[2]);o.position.set(q[0],q[1],q[2]);GM.rot.push({o,ax:'x',w:34*q[4]})});
+L.forEach(q=>{const d=new THREE.Mesh(new THREE.CircleGeometry(q[3],36),new THREE.MeshBasicMaterial({color:0x20242a,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));d.rotation.y=Math.PI/2;d.position.set(q[0],q[1],q[2]);d.userData.tag='disk';inn.add(d)})}
+function gPrTick(dt){if(G.hv||!GM.rot||!GM.rot.length)return;const k=G.phase==='play'?.45+.55*(G.thr||0):.3;for(const r of GM.rot)if(!r.d)r.o.rotation[r.ax]=(r.o.rotation[r.ax]+r.w*k*dt)%6.28318}
+/* silah yükleme ekranı, dönem uçağı */
+function gLoEra(a){const E=GPYE[a.id],w=a.wp,li=(t,L)=>L&&L.length?`<li><b>${t}:</b> ${L.map(esc).join('; ')}</li>`:'',hd=`<h3>${esc(a.n)} silahları</h3><ul class="gnote gwl">${li(a.am.ca?'Makineli tüfek ve top':'Makineli tüfek',w.g)}${li('Roket',w.r)}${li('Bomba',w.b)}</ul>`;
+if(!E)return hd+'<p class="gnote">Bu uçak yalnızca makineli tüfek taşır; askısı yoktur.</p>';const p=gPyOf(a),L=gLoadPy(a);
+return hd+`<h3>Askılar</h3><p class="gnote">Bir askıya dokunun: boş${E[1]?', roket':''} ya da bomba arasında değişir.</p><div class="gpy" role="group" aria-label="Askılar">${p.map((v,i)=>`<button type="button" class="gpyb ${v}" data-act="py:${i}" aria-label="Askı ${i+1}: ${GPYN[v]}">${i+1}<b>${GPYS[v]}</b></button>`).join('')}</div>
+<p class="gnote">Toplam: ${E[1]?L.rk+' roket, ':''}${L.bmb} bomba.</p><div class="gbtns">${E[1]?'<button type="button" class="go2" data-act="pyp:hava">Hepsi roket</button>':''}<button type="button" class="go2" data-act="pyp:yer">Hepsi bomba</button><button type="button" class="go2" data-act="pyp:den">${E[1]?'Dengeli':'Varsayılan'}</button></div>`}
+/* savaşta görünen askılar */
+function gEraRack(){const a=G.a,p=gPyOf(a),bt=GBMT[gBmtOf()],w=a.g.wing[0],yT=w[w.length-1][1];p.forEach((v,i)=>{if(v==='bos'||a.id==='b17')return;const n=p.length,odd=n%2,c=odd&&i===0,k=c?0:(odd?i-1:i)>>1,sd=c?0:(odd?i-1:i)%2?1:-1,np=Math.max(1,Math.floor(n/2)),y=c?0:yT*(np===1?.32:.34+.34*k/(np-1)),s=secAt(w,y),e=envelope(a.g,s[0]+.4*s[3]),z=c&&e?e[2]:s[2]-.5*s[4]*s[3];
+const o=new THREE.Mesh(v==='bmb'?GM.bmG||GM.cbMG.bm:GM.cbMG.pl,GM.cbVM),sc=Math.max(.3,Math.min(1,a.L/13));o.scale.setScalar(v==='rk'?.5*sc:sc*(bt.per===1?.95:.72));o.rotation.y=v==='bmb'?Math.PI:0;o.position.set(sd*y,z-.3*sc-(G.cy||0),s[0]+.45*s[3]-(G.cx||0));o.userData.cbr=v;GM.pl.add(o);G.cbR.push(o)});gCbRackVis()}
+window.__mhGame={gWn,gMT,gRkFire,gPyOf,gLoadPy,gLoadTxt,gCbStep,mkUI,mkPhoto,mkRows,mkTx,HDP,HDR,HDO,hdFix,hdPerf,gHgStreak,gHgSet,gTpEdit,gTpApply,gVib,gWake,gHvTut,gHvTutStart,qrMake,shEnc,shDec,shUrl,shIn,dsUndo,gOvOpen,gOvClose,gOvTick,gOvKey,gBigFx,gMsD,gMsCfg,gMsSim,gMsPhys,gMsRange,gMsOrbit,gMsAct,gMsSep,GMSP,GMSO,gAtlOpen,gAtlAct,gAtlHTML,gRkLd,gRkLZ,gMoonView,gRkMoonStars,gPgFin,gPgAct,gUpBuy,gPtBuy,gPtOn,gSkinOf,gPyOf,gLoadPy,gPyCycle,gPyPreset,gCbRack,gCbRackVis,gLobTick,gLobWant,GPT,GPTC,GUPC,GBMT,gLvl,gLvlXP,gNbStart,gNbPred,gNbFire,gNbSel,gNbLaunch,gNbStore,gNbRecover,gNbRepair,gNbClear,gNbHit,gNbPick,gNbAI,gUpM,gLvl,gPgGain,GNE,GNBT,GNBM,GBELT,GUPN,gBmStart,gBmDrop,gBmStep,gBmPred,gBmStars,gBmClear,GBM,gCbBomb,GEV,gCbPart,gCbPdTick,gPdTxt,gMusTick,GA,gPal,gUiApply,gSpdU,gAltU,gLg,gLgHTML,GACH,gAchCheck,gStarSum,gBkData,gBkParse,gBkRead,gBkApply,gBkExport,gFotoOpen,gFotoClose,gFotoAct,gFotoShot,gAtmos,gWind,GTOD,gGpDay,gGpNorm,gGpLayout,gBK,gGpPick,gHash,gRng,gAkTick,gAkStart,gTouch,gGndStep,gPsStart,gOnRw,gRwY,gLandStars,gGhAll,gGhKey,gGhInit,gGhDrop,gGhFin,gRpInit,gRpRec,gRpStart,gRpEnd,gRpSeek,gRpAct,gRpOk,gTTFin,gTTRes,gTTCmp,gTTOpen,gPerf,gResScale,gQualAuto,gRecInit,gRec,gRepHTML,gRepDraw,GKD,GPD,gKmBuild,gSetHTML,gTiltEv,gTiltCal,gPad,gBindKey,gSetPad,gPause,gResume,gShake,gFeel,eLog,gLoopErr,gErrRep,gErrCopy,gLost,gRestored,gTutStart,gTutTick,gHint,gTutShow,gDmgDir,gCbHit,gTrails,gVM,gMOk,gNxM,gOpenM,gMdStart,gMdStep,gMdIdle,gMdLogic,gMdCam,gMdHud,GXF,GRK,gRkStep,gShStep,gHvStep,gSfx,gSnd,gEng,GA,gTouchUI,gHangarHTML,gResultHTML,gPanClick,gKeys,gPanel,gCbFlare,gCbLeft,GWN,GCD,gHud,gFx,gMap,gCam,A,S,gSetPlane,gNext,gGround,GMIS,gFly,G,GM,GS,GW,GWD,gWorldBuild,gWorldTick,gStep,gPrep,gStart,gLayout,gTH,gStats,gOpen,gClose,gFinish};
 
 renderList();info();if(S.cmp.on){if(window.__cmp){window.__cmp.load();cmpUI()}else S.cmp.on=false}
 }
