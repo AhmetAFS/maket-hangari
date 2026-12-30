@@ -74,7 +74,7 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window
 .it b{font-weight:600;font-size:15px;line-height:1.2}
 .it small{color:#aeb9a3;font-size:13px}
 .lnote{padding:10px 12px;font-size:13px;color:#a5b09a;border-top:1px solid #435039}
-.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:#232b1f;border:1px solid #435039;border-radius:10px;padding:3px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:#232b1f;border:1px solid #435039;border-radius:10px;padding:3px}
 .types button{min-height:42px;border:0;border-radius:7px;background:transparent;color:#d9dfd0;font:600 14px/1.15 Barlow,system-ui,sans-serif;cursor:pointer;padding:4px 4px}
 .types button:hover{background:#36412f}
 .types button[aria-pressed=true]{background:#e9ebe4;color:#1b1f18}
@@ -85,7 +85,7 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&window
 </style>
 <aside class="list" aria-label="Model listesi">
 <div class="lhead">
-<div class="types" role="group" aria-label="Ana tür"><button type="button" data-t="ucak" aria-pressed="true">Uçaklar</button><button type="button" data-t="roket" aria-pressed="false">Uzay roketleri</button><button type="button" data-t="gemi" aria-pressed="false">Savaş gemileri</button></div>
+<div class="types" role="group" aria-label="Ana tür"><button type="button" data-t="ucak" aria-pressed="true">Uçaklar</button><button type="button" data-t="heli" aria-pressed="false">Helikopterler</button><button type="button" data-t="roket" aria-pressed="false">Uzay roketleri</button><button type="button" data-t="gemi" aria-pressed="false">Savaş gemileri</button></div>
 <input id="q" type="search" placeholder="Ara (ör. F-16, TB3, Puma)" aria-label="Model ara">
 <div class="chips" id="chips" role="group" aria-label="Alt tür filtresi">
 <button class="chip" data-f="all" aria-pressed="true">Tümü</button>
@@ -1437,7 +1437,70 @@ hull:{L:99.56,B:13.4,Bd:14.4,T:3.9,D:5.5,sh:2,sd:.8,rk:.04,cut:.16,run:.3,wf:.45
 bx:[[26,50,0,5.4,5.8,11.2,1.5,.5,.6,'Ön üst yapı'],[27,36,0,4.6,11.2,13.8,1,.4,.5,'Köprüüstü'],[36,43,0,2.2,11.2,20,1.8,1.8,1.2,'Direk'],[50,58,0,3,5.6,12,1,1.2,.6,'Baca'],[58,74,0,6,5.5,10.8,.5,.3,.4,'Hangar']],
 mt:[[38.5,20,2,4,0,1.2,0,'Anten direği']]})}
 ].map(a=>({...a,ty:'gemi',S:a.BW||a.B}));
+/* ================= v18: Helikopterler =================
+   Ölçüler metre. Ham geometri burundan (x=0) yazılır; HL, ana rotor diskinin ön ucu x=0 olacak biçimde kaydırır,
+   böylece L "rotorlar dönerken toplam uzunluk" olur. hb: ana rotorlar [x, z, palaSayısı, faz]; tr: kuyruk rotoru [x, z, R, palaSayısı, yanKayma];
+   wh: tekerlekler [x, y, z, r]; st: dikmeler; sk: kızak [x0, x1, y, z]. Silahlar modellenmez. */
+function HL(o){const R=o.S/2,d=Math.max(0,R-o.hb[0][0]),X=a=>[a[0]+d,...a.slice(1)],g={fus:o.fus.map(X),pr:[],tb:[]};
+if(o.can)g.can=o.can.map(X);if(o.hs)g.hs=o.hs.map(s=>s.map(X));if(o.vt)g.vt=o.vt.map(s=>s.map(X));
+if(o.pods)g.pods=o.pods.map(([y,s])=>({y,np:1,s:s.map(q=>[q[0]+d,q[1],q[2],q[3],q[4]||2.4])}));
+o.hb.forEach(([x,z,n,ph,z0])=>{g.pr.push([x+d,0,z,R,n,'z',ph||0]);g.tb.push([x+d,0,z0??z-1.1,x+d,0,z,.13,1])});
+if(o.tr){const[x,z,r,n,off]=o.tr;g.pr.push([x+d,.009,z,r,n,'y',.4,off||.2])}
+const T1=(a,r,c)=>g.tb.push([a[0]+d,a[1],a[2],a[3]+d,a[4],a[5],r,1,1,c]);
+(o.wh||[]).forEach(([x,y,z,r])=>{const w=r*.32;T1([x,y?y-w:0,z,x,y?y+w:w,z],r,'glass')});(o.st||[]).forEach(s=>T1(s,s[6]||.07));
+if(o.sk){const[x0,x1,y,z,zt]=o.sk;T1([x0,y,z,x1,y,z],.06);T1([x0-.35,y,z+.22,x0,y,z],.06);[.22,.78].forEach(u=>{const x=x0+(x1-x0)*u;T1([x,.35,zt,x,y,z],.05)})}
+return g}
+const HNT='Biçim fotoğraflardan yaklaşık çıkarıldı; silahsız gösterilir.',HEL=[
+{id:'t129',n:'T129 ATAK',c:'Türkiye',k:'hsal',r:'Taarruz ve keşif helikopteri',L:14.54,S:11.9,H:3.4,cr:2,w:5065,gm:{v:54,vz:9,tr:1.05,hp:110},g:HL({S:11.9,
+fus:[[0,.02,-.1,-.16,2],[.25,.27,.1,-.45,2.4],[1,.42,.35,-.75,2.8],[2.2,.46,.55,-.85,3],[3.6,.5,.8,-.85,3],[4.8,.55,1,-.8,3],[6.2,.5,.95,-.65,2.8],[7.4,.34,.62,-.28,2.5],[9.5,.22,.44,.02,2.3],[11.6,.15,.37,.12,2.2],[12.3,.05,.32,.2,2]],
+can:[[.95,0,.36,.25],[1.5,.33,.8,.3],[2.2,.38,1,.4],[2.55,.4,1.25,.45],[3.2,.4,1.42,.6],[3.9,.3,1.3,.75],[4.5,0,1,.9]],
+hs:[[[4.2,.45,-.1,1,.12],[4.35,1.75,-.22,.8,.12]],[[10.2,.12,.22,.8,.1],[10.35,1.45,.22,.6,.1]]],vt:[FIN(0,.25,11,1.2,1.6,40,.7,0,.09)],
+pods:[[.62,[[4.5,.1,.95,.75],[4.85,.3,1.25,.55],[6.4,.3,1.25,.55],[7.2,.18,1.1,.72]]]],hb:[[4.75,1.75,5]],tr:[12.25,1.55,1.09,2,.2],
+wh:[[3.5,1.05,-1.35,.27],[11.7,0,-.5,.17]],st:[[3.9,.4,-.55,3.5,.95,-1.35,.07],[11.4,0,.15,11.7,0,-.5,.05]]})},
+{id:'gokbey',n:'T625 Gökbey',c:'Türkiye',k:'hgen',r:'Özgün genel maksat helikopteri',L:15.87,S:13.2,H:0,cr:2,w:6050,gm:{v:56,vz:9,tr:.95,hp:100},nt:'Yüksekliği açık kaynakta bulunamadı.',g:HL({S:13.2,
+fus:[[0,.03,-.2,-.28,2],[.3,.5,.05,-.6,2.4],[1.1,.85,.5,-.9,2.8],[2.2,1.05,.95,-1,3.2],[4.8,1.08,1.02,-1,3.2],[6.6,.95,.98,-.8,3],[7.9,.5,.85,-.1,2.6],[9.6,.3,.72,.2,2.3],[11.6,.2,.62,.3,2.2],[12.4,.06,.55,.4,2]],
+can:[[.45,0,.1,.02],[1,.62,.68,.1],[1.8,.88,1.08,.35],[2.5,.8,1.14,.65],[3,0,1.02,.95]],hs:[[[10.9,.15,.5,.8,.1],[11,1.5,.5,.6,.1]]],vt:[FIN(0,.45,11.4,1.3,1.75,42,.75,0,.09)],
+pods:[[0,[[3.3,.2,1.1,.9],[4,.55,1.6,.9],[5.9,.55,1.6,.9],[7.2,.18,1.15,.8]]],[.55,[[4.4,.12,1.35,1.05],[4.8,.28,1.55,.95],[6.5,.28,1.5,.95],[7.1,.16,1.35,1]]]],hb:[[4.9,2.15,5]],tr:[12.85,1.95,1.32,4,.2],
+wh:[[1.6,0,-1.35,.2],[5.7,1.15,-1.35,.28]],st:[[1.6,0,-.8,1.6,0,-1.35,.06],[5.7,.85,-.7,5.7,1.08,-1.35,.07]]})},
+{id:'uh60',n:'UH-60M / T70 Black Hawk',c:'ABD / Türkiye',k:'hgen',r:'Genel maksat ve arama kurtarma',L:19.76,S:16.36,H:5.13,cr:4,w:9979,gm:{v:52,vz:8,tr:.85,hp:130},nt:'Ölçüler UH-60M içindir; Türkiye’de üretilen T70 aynı aileden gelir.',g:HL({S:16.36,
+fus:[[0,.03,-.2,-.28,2],[.3,.5,.08,-.6,2.4],[1.1,.85,.5,-.9,3],[2,1.08,.95,-1,3.4],[3,1.15,1.1,-1.05,3.6],[6,1.15,1.1,-1.05,3.6],[7.8,1.02,1.05,-.88,3.2],[9,.6,.92,-.2,2.8],[11,.42,.76,.1,2.5],[13.3,.28,.63,.2,2.3],[14.2,.08,.56,.32,2]],
+can:[[.7,0,.36,.25],[1.2,.62,.78,.3],[1.9,.92,1.16,.45],[2.6,.95,1.2,.6],[3.1,0,1.12,1]],hs:[[[13,.15,.45,1.05,.1],[13.1,2.19,.45,.8,.1]]],vt:[FIN(0,.4,12.8,1.6,2,40,1,0,.09)],
+pods:[[0,[[3.4,.2,1.2,1],[4.2,.5,1.72,1],[6.2,.5,1.72,1],[7.8,.2,1.28,1]]],[.78,[[3.9,.2,1.4,1.05],[4.3,.4,1.75,1],[6.5,.4,1.7,1],[7.4,.26,1.5,1.1]]]],hb:[[4.9,2.35,4]],tr:[14.82,2.05,1.66,4,.24],
+wh:[[2.7,1.35,-1.6,.33],[11.8,0,-1.05,.2]],st:[[3.4,1,-.7,2.7,1.24,-1.6,.09],[11,0,.15,11.8,0,-1.05,.07]]})},
+{id:'ah64',n:'AH-64E Apache',c:'ABD',k:'hsal',r:'Taarruz helikopteri',L:17.73,S:14.63,H:3.87,cr:2,w:10433,gm:{v:55,vz:9,tr:1,hp:140},nt:'Ölçüler AH-64 ailesi içindir; rotor üstü radar gösterilmez.',g:HL({S:14.63,
+fus:[[0,.03,-.15,-.22,2],[.3,.33,.05,-.4,2.4],[.9,.42,.25,-.65,2.8],[2,.5,.5,-.8,3],[3.4,.6,.8,-.85,3.2],[5,.65,1,-.85,3.2],[6.8,.55,.86,-.65,3],[8.4,.36,.6,-.2,2.6],[11,.26,.43,0,2.4],[13.2,.16,.36,.1,2.2],[13.7,.06,.3,.16,2]],
+can:[[1.2,0,.36,.3],[1.7,.36,.85,.35],[2.5,.42,1,.45],[2.8,.44,1.35,.5],[3.6,.44,1.5,.7],[4.4,.3,1.3,.9],[4.8,0,1.05,1]],
+hs:[[[4.3,.6,-.05,1.2,.12],[4.5,2.55,-.1,.95,.12]],[[12.6,.1,.15,.95,.1],[12.8,1.7,.15,.7,.1]]],vt:[FIN(0,.25,12.3,1.4,1.9,35,.8,0,.1)],
+pods:[[.95,[[4.4,.18,.95,.55],[4.8,.36,1.15,.4],[6.6,.36,1.15,.4],[7.6,.22,1,.52]]],[.58,[[.9,.08,-.2,-.45],[1.6,.2,0,-.62],[4.6,.22,0,-.62],[5.2,.08,-.15,-.45]]]],hb:[[4.92,2.15,4]],tr:[13.9,1.75,1.4,4,.24],
+wh:[[3.2,1.05,-1.55,.33],[13.1,0,-.75,.2]],st:[[3.9,.5,-.6,3.2,.95,-1.55,.09],[12.6,0,.15,13.1,0,-.75,.06]]})},
+{id:'ka52',n:'Ka-52 Alligator',c:'Rusya',k:'hsal',r:'Eş eksenli rotorlu taarruz helikopteri',L:16,S:14.5,H:4.93,cr:2,w:10800,est:1,rt2:'coax',gm:{v:55,vz:10,tr:1.15,hp:135},nt:'Ölçüler Ka-50/52 ailesinden alındı. Üst üste iki rotor ters yönde döner; kuyruk rotoru yoktur.',g:HL({S:14.5,
+fus:[[0,.03,-.1,-.18,2],[.3,.45,.05,-.45,2.4],[1.1,.85,.45,-.75,2.8],[2.6,1,.8,-.9,3.2],[4.5,.95,.95,-.9,3.2],[6.5,.8,.86,-.75,3],[8,.55,.68,-.4,2.6],[10.5,.35,.52,-.05,2.4],[12.6,.2,.42,.1,2.2],[13.2,.06,.32,.2,2]],
+can:[[1,0,.42,.3],[1.6,.65,1,.4],[2.4,.82,1.35,.5],[3.2,.75,1.35,.7],[3.9,0,1,.9]],hs:[[[4.7,.9,.05,1.4,.12],[4.9,3.6,-.1,1,.12]],[[10.9,.3,.4,1.1,.1],[11.1,1.6,.4,.9,.1]]],vt:[FIN(0,.35,11,2,1.5,30,1.15,0,.1),FIN(1.6,-.05,11.1,1.1,.95,15,.8,0,.08)],
+pods:[[1.05,[[3.9,.2,1.05,.55],[4.3,.38,1.25,.4],[6.4,.38,1.25,.4],[7.4,.22,1.05,.55]]]],hb:[[4.9,1.95,3,0],[4.9,3.05,3,1.05,1.95]],
+wh:[[1.7,0,-1.4,.22],[5.6,1.3,-1.4,.34]],st:[[1.7,0,-.75,1.7,0,-1.4,.07],[5.4,.75,-.65,5.6,1.2,-1.4,.08]]})},
+{id:'mi24',n:'Mi-24V Hind',c:'Rusya',k:'hsal',r:'Asker taşıyabilen taarruz helikopteri',L:19.79,S:17.2,H:6.5,cr:3,w:12000,gm:{v:60,vz:8,tr:.75,hp:160},g:HL({S:17.2,
+fus:[[0,.03,-.2,-.28,2],[.3,.4,0,-.6,2.4],[1,.6,.3,-.9,2.8],[2.4,.75,.7,-1,3],[4,.85,1,-1.05,3.2],[7,.85,1,-1,3.2],[8.6,.65,.86,-.6,2.8],[10,.42,.72,-.1,2.5],[13,.28,.57,.12,2.3],[14.6,.08,.5,.28,2]],
+can:[[.7,0,.22,.1],[1.1,.45,.7,.15],[1.7,.48,.85,.3],[2.1,.5,1.1,.4],[2.8,.52,1.45,.6],[3.6,.4,1.45,.8],[4.2,0,1.12,1]],hs:[[[5.4,.8,.1,1.5,.12],[5.7,3.25,-.75,1,.12]],[[12.6,.2,.45,1.1,.1],[12.8,1.9,.45,.7,.1]]],vt:[FIN(0,.4,13.1,1.7,2,42,.9,0,.1)],
+pods:[[.42,[[3.9,.15,1.5,1.1],[4.3,.36,1.8,1],[7.2,.38,1.8,1],[8.4,.18,1.4,.95]]]],hb:[[5.9,2.45,5]],tr:[15.14,2.1,1.95,3,.24],
+wh:[[2.2,0,-1.75,.27],[6.7,1.4,-1.7,.42]],st:[[2.2,0,-.9,2.2,0,-1.75,.08],[6.9,.7,-.7,6.7,1.28,-1.7,.1]]})},
+{id:'ch47',n:'CH-47F Chinook',c:'ABD',k:'hnak',r:'Çift rotorlu ağır nakliye helikopteri',L:30.14,S:18.29,H:5.68,cr:3,w:24494,rt2:'tandem',gm:{v:50,vz:7,tr:.65,hp:180},nt:'Önde ve arkada iki ana rotor ters yönde döner; kuyruk rotoru yoktur.',g:HL({S:18.29,
+fus:[[0,.05,-.3,-.4,2],[.3,.7,.2,-.9,2.6],[1.1,1.1,1.1,-1.15,3.4],[2,1.25,1.5,-1.2,3.8],[3,1.28,1.45,-1.25,4],[11,1.28,1.45,-1.25,4],[13,1.2,1.45,-.7,3.6],[14.6,.9,1.4,.1,3],[15.5,.35,1.2,.65,2.4]],
+can:[[.35,0,.22,.15],[.8,.75,.82,.2],[1.3,1,1.26,.4],[1.9,.7,1.52,.9],[2.2,0,1.5,1.4]],
+pods:[[0,[[1,.18,1.5,1.2],[1.5,.48,2.15,1.2],[2.4,.48,2.05,1.2],[3.6,.16,1.6,1.3]]],[0,[[11.2,.15,1.6,1.3],[12.8,.5,3.3,1.2],[14.2,.5,3.45,1.1],[15.2,.16,2.9,1.1]]],[1.6,[[12.2,.2,2.1,1.6],[12.6,.4,2.3,1.4],[14.2,.4,2.3,1.4],[14.8,.22,2.1,1.62]]],[1.42,[[3,.08,-.65,-1.05],[3.6,.3,-.4,-1.2],[10.6,.3,-.4,-1.2],[11.3,.08,-.65,-1.05]]]],
+hb:[[1.9,2.65,3,0,1.9],[13.75,4,3,1.05,3.2]],wh:[[3.9,1.5,-1.65,.33],[10.9,1.6,-1.65,.33]],st:[[3.9,1.35,-1.05,3.9,1.4,-1.65,.09],[10.9,1.4,-1.05,10.9,1.5,-1.65,.09]]})},
+{id:'h145',n:'H145',c:'Almanya / Fransa',k:'hgen',r:'Hava ambulansı ve polis helikopteri',L:13.54,S:10.8,H:3.45,cr:2,w:3800,est:1,gm:{v:50,vz:9,tr:1.1,hp:80},nt:'Beş palalı son sürümün rotoru; yükseklik önceki sürümden. Kuyruk rotoru yüzgecin içindedir.',g:HL({S:10.8,
+fus:[[0,.03,-.2,-.28,2],[.3,.45,.05,-.5,2.4],[1,.75,.55,-.8,2.8],[2,.85,.95,-.9,3.2],[4,.85,1,-.9,3.2],[5.5,.8,.95,-.75,3],[6.6,.4,.9,.02,2.6],[8,.26,.8,.3,2.3],[10.3,.2,.73,.36,2.2],[11,.06,.66,.42,2]],
+can:[[.35,0,.1,.02],[.9,.6,.66,.05],[1.6,.78,1,.3],[2.3,.7,1.1,.6],[2.8,0,1.02,.95]],hs:[[[9.4,.15,.55,.7,.1],[9.45,1.45,.55,.55,.1]]],vt:[FIN(0,.1,10.4,1.6,1.9,28,.75,0,.1),FIN(1.45,.3,9.4,.65,.7,20,.45,0,.07)],
+pods:[[0,[[2.9,.18,1.1,.9],[3.4,.58,1.48,.9],[5.4,.58,1.44,.9],[6.4,.18,1.1,.82]]]],hb:[[4.1,1.95,5]],tr:[11.35,.85,.5,8,.12],sk:[1.7,5,1.1,-1.45,-.75]})},
+{id:'uh1h',n:'UH-1H Iroquois',c:'ABD',k:'hgen',r:'Klasik genel maksat helikopteri',L:17.62,S:14.63,H:4.41,cr:2,w:4309,gm:{v:44,vz:7,tr:.9,hp:90},g:HL({S:14.63,
+fus:[[0,.03,-.2,-.28,2],[.3,.55,.05,-.55,2.4],[1.1,1,.5,-.8,2.8],[2,1.2,.95,-.85,3.2],[4.6,1.25,1,-.85,3.4],[6,1,.96,-.7,3],[7.2,.5,.86,-.1,2.6],[9.5,.32,.72,.16,2.3],[12.2,.2,.62,.26,2.2],[12.9,.06,.56,.34,2]],
+can:[[.4,0,.12,.02],[1,.75,.62,.05],[1.7,1.05,.98,.3],[2.4,.95,1.1,.6],[2.9,0,1,.95]],hs:[[[10.3,.2,.5,.75,.1],[10.4,1.4,.5,.6,.1]]],vt:[FIN(0,.45,11.9,1.2,1.75,38,.7,0,.09)],
+pods:[[0,[[3.2,.2,1.1,.9],[3.9,.6,1.7,.9],[5.2,.55,1.6,.9],[6.9,.22,1.25,.85]]]],hb:[[4.35,2.45,2,.5]],tr:[13.35,2,1.3,2,.2],sk:[1.9,5.4,1.25,-1.5,-.7]})}
+].map(a=>({...a,hel:1,heli:1,nt:HNT+(a.nt?' '+a.nt:'')}));
+A.push(...HEL);
 A.push(...RKT,...SHP);
+/* liste türü: helikopterler geometri bakımından 'ucak', listede ayrı bölümdür */
+function tOf(a){return a.heli?'heli':a.ty}
 
 function ext(g){let X=0,Y=0;const q=(x,y)=>{X=Math.max(X,x);Y=Math.max(Y,y)};
 g.fus.forEach(s=>q(s[0],s[1]));(g.pods||[]).forEach(p=>p.s.forEach(s=>q(s[0],Math.abs(p.y)+(s[5]||0)+s[1])));(g.tb||[]).forEach(t=>{q(t[0],Math.abs(t[1])+t[6]);q(t[3],Math.abs(t[4])+t[6])});(g.mo||[]).forEach(m=>q(m[0]+m[4],Math.abs(m[1])+m[4]));(g.bl||[]).forEach(b=>q(b[0]+b[3],Math.abs(b[1])+b[3]));
@@ -1453,12 +1516,12 @@ if(g.inl)o.inl=g.inl.map(i=>[i[0]*sx,i[1]*sx,i[2]*sy,i[3]*sz,i[4]*sy,i[5]*sz,i[6
 if(g.nz)o.nz=g.nz.map(n=>[n[0]*sx,n[1]*sy,n[2]*sz,n[3]*sm,n[4]*sx,n[5]]);
 if(g.ms)o.ms=g.ms.map(m=>[m[0]*sx,m[1]*sy,m[2]*sz,m[3]*sx,m[4]*sm]);
 if(g.pods)o.pods=g.pods.map(p=>({y:p.y*sy,np:p.np,s:p.s.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sz,s[4]])}));
-if(g.pr)o.pr=g.pr.map(p=>[p[0]*sx,p[1]*sy,p[2]*sz,p[3]*sm,p[4],p[5],p[6]]);
-if(g.tb)o.tb=g.tb.map(t=>[t[0]*sx,t[1]*sy,t[2]*sz,t[3]*sx,t[4]*sy,t[5]*sz,t[6]*sm,t[7],t[8]]);
+if(g.pr)o.pr=g.pr.map(p=>[p[0]*sx,p[1]*sy,p[2]*sz,p[3]*sm,p[4],p[5],p[6],(p[7]||0)*sy]);
+if(g.tb)o.tb=g.tb.map(t=>[t[0]*sx,t[1]*sy,t[2]*sz,t[3]*sx,t[4]*sy,t[5]*sz,t[6]*sm,t[7],t[8],t[9]]);
 if(g.mo)o.mo=g.mo.map(m=>[m[0]*sx,m[1]*sy,m[2]*sz,m[3]*sz,m[4]*sm]);
 if(g.bl)o.bl=g.bl.map(b=>[b[0]*sx,b[1]*sy,b[2]*sz,b[3]*sm]);return o}
 A.forEach((a,i)=>{a.no=i+1;if(a.ty){if(a.ty==='roket')a.S=+(2*ext(a.g)[1]).toFixed(2);return}a.ty='ucak';const[X,Y]=ext(a.g);const sx=a.L/X,sy=a.S/2/Y;a.g=scaleG(a.g,sx,sy,(sx+sy)/2);if(a.zpm!=null)a.zpm*=(sx+sy)/2});
-{const tn={};A.forEach(a=>{a.tn=tn[a.ty]=(tn[a.ty]||0)+1})}
+{const tn={};A.forEach(a=>{a.tn=tn[tOf(a)]=(tn[tOf(a)]||0)+1})}
 /* ================= v9: Tasarım atölyesi — kendi uçağını tasarla ================= */
 /* Tasarımlar tarayıcıda 'mh-tasarim' anahtarıyla saklanır. Geometri metre cinsinden ve hazır uçaklarla aynı biçimde (g) üretilir;
    böylece 3B görünüm, A4 maket, kılavuz, animasyon, karşılaştırma ve uçuş oyunu tasarımlar için de aynen çalışır. */
@@ -1566,13 +1629,13 @@ const nf=(v,d=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFract
 const S={i:0,f:'all',q:'',style:'shade',edge:true,ortho:false,grid:true,auto:false,th:-2.35,ph:1.05,r:24,orient:'land',gear:true,tanks:true,om:'easy',ty:'ucak',last:{},uw:true,sct:{ucak:'auto',roket:'auto',gemi:'auto'},pt:{ucak:{tri:1,sil:1,form:0,guide:1,map:1,snap:0},roket:{tri:1,sil:1,form:1,guide:1,map:1,snap:0},gemi:{tri:1,sil:1,form:1,guide:1,map:1,snap:0}},pp:{t:.1,lam:'karton',tk:.5,cx:100,cy:100},paint:true,pcol:false,cmp:{on:false,ids:[]}};
 Object.defineProperty(S,'parts',{get(){return S.pt[(A[S.i]&&A[S.i].ty)||'ucak']}});
 Object.defineProperty(S,'scale',{get(){return S.sct[(A[S.i]&&A[S.i].ty)||'ucak']},set(v){S.sct[(A[S.i]&&A[S.i].ty)||'ucak']=v}});
-try{const s=JSON.parse(localStorage.getItem('maket-hangari')||'{}');if(s.i>=0&&s.i<A.length)S.i=s.i;if(s.sct&&typeof s.sct==='object')['ucak','roket','gemi'].forEach(t=>{if(s.sct[t])S.sct[t]=String(s.sct[t])});else if(s.scale)S.sct.ucak=String(s.scale);if(s.last&&typeof s.last==='object')S.last=s.last;if(s.uw===false)S.uw=false;S.ty=A[S.i].ty;if(s.orient)S.orient=s.orient;if(s.gear===false)S.gear=false;if(s.tanks===false)S.tanks=false;if(s.om==='pro')S.om='pro';if(s.pp&&typeof s.pp==='object')S.pp=Object.assign({},S.pp,s.pp);if(s.paint===false)S.paint=false;if(s.pcol)S.pcol=true;if(s.cmp&&Array.isArray(s.cmp.ids))S.cmp={on:!!s.cmp.on,ids:s.cmp.ids.filter(id=>A.some(a=>a.id===id)).slice(0,6)}}catch(e){eLog('tasarım ayarı okunamadı',e)}
+try{const s=JSON.parse(localStorage.getItem('maket-hangari')||'{}');if(s.i>=0&&s.i<A.length)S.i=s.i;if(s.sct&&typeof s.sct==='object')['ucak','roket','gemi'].forEach(t=>{if(s.sct[t])S.sct[t]=String(s.sct[t])});else if(s.scale)S.sct.ucak=String(s.scale);if(s.last&&typeof s.last==='object')S.last=s.last;if(s.uw===false)S.uw=false;S.ty=tOf(A[S.i]);if(s.orient)S.orient=s.orient;if(s.gear===false)S.gear=false;if(s.tanks===false)S.tanks=false;if(s.om==='pro')S.om='pro';if(s.pp&&typeof s.pp==='object')S.pp=Object.assign({},S.pp,s.pp);if(s.paint===false)S.paint=false;if(s.pcol)S.pcol=true;if(s.cmp&&Array.isArray(s.cmp.ids))S.cmp={on:!!s.cmp.on,ids:s.cmp.ids.filter(id=>A.some(a=>a.id===id)).slice(0,6)}}catch(e){eLog('tasarım ayarı okunamadı',e)}
 const save=()=>{try{localStorage.setItem('maket-hangari',JSON.stringify({i:S.i,sct:S.sct,last:S.last,uw:S.uw,orient:S.orient,gear:S.gear,tanks:S.tanks,om:S.om,pp:S.pp,paint:S.paint,pcol:S.pcol,cmp:S.cmp}))}catch(e){eLog('tasarım ayarı kaydı',e)}};
 const lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ================= v7 boya şemaları (≈ genel renkler; logo, amblem ve yazı yok) ================= */
 const PAINTD={
-ucak:{f22:'#8a9096',f35:'#7d848a',su57:'#9aa7b3',j20:'#585f66',f15ex:'#8c9399',su35:'#93a3b1',typhoon:'#9aa0a5',rafale:'#8e9499',f18:'#9aa1a8',f16:'#a3aaaf',gripen:'#8f969c',su30:'#8e979c',j16:'#8b9197',su34:'#8fa3b5',j10c:'#9aa2aa',mig31:'#a7adb2',b2:'#4a4f54',tu160:'#e6e8ea',b1b:'#4b5055',tu22:'#c4c9cc',tb2:'#c9ced3',tb3:'#bfc5ca',akinci:'#b9c0c6',ankas:'#c3c8cc',aksungur:'#c4c9cd',mq9:'#a8afb4',wingloong2:'#c8ccd0',rq4:'#d0d4d7',kizilelma:'#6d757c',anka3:'#5d646b',mq28:'#7c858c',xq58:'#8b9298',s70:'#3e4347',raven:'#8c9196',puma:'#8f969b',scaneagle:'#c9cdd0',shadow:'#9ea6ab',orlan10:'#d3d8d5',blackhornet:'#3f4448'},
+ucak:{f22:'#8a9096',f35:'#7d848a',su57:'#9aa7b3',j20:'#585f66',f15ex:'#8c9399',su35:'#93a3b1',typhoon:'#9aa0a5',rafale:'#8e9499',f18:'#9aa1a8',f16:'#a3aaaf',gripen:'#8f969c',su30:'#8e979c',j16:'#8b9197',su34:'#8fa3b5',j10c:'#9aa2aa',mig31:'#a7adb2',b2:'#4a4f54',tu160:'#e6e8ea',b1b:'#4b5055',tu22:'#c4c9cc',tb2:'#c9ced3',tb3:'#bfc5ca',akinci:'#b9c0c6',ankas:'#c3c8cc',aksungur:'#c4c9cd',mq9:'#a8afb4',wingloong2:'#c8ccd0',rq4:'#d0d4d7',kizilelma:'#6d757c',anka3:'#5d646b',mq28:'#7c858c',xq58:'#8b9298',s70:'#3e4347',raven:'#8c9196',puma:'#8f969b',scaneagle:'#c9cdd0',shadow:'#9ea6ab',orlan10:'#d3d8d5',blackhornet:'#3f4448',t129:'#6b7263',gokbey:'#8a9199',uh60:'#5a6152',ah64:'#596049',ka52:'#5e6a66',mi24:'#76805f',ch47:'#5b624f',h145:'#d9a21b',uh1h:'#5d6647'},
 roket:{
 saturn5:{b:'#f4f4f1',bands:[[41.3,43.8,'#1b1c1e',0,90],[41.3,43.8,'#1b1c1e',180,270],[97,110.6,'#1b1c1e',90,180],[97,110.6,'#1b1c1e',270,360]],nt:'Beyaz gövde; S-IVB arka eteğinde ve S-IC alt bölümünde siyah dönüş (roll) deseni. Desen uçuştan uçuşa değişti; burada sadeleştirildi.'},
 sls:{b:'#f2f2f0',bands:[[33.1,98.1,'#c8742f']],boost:{b:'#f2f2f0'},nt:'Ana kademe boyasız turuncu yalıtım köpüğü; yan iticiler ve üst bölüm beyaz.'},
@@ -1639,11 +1702,15 @@ return EXC[a.id]={tanks,zl,gear:{xn,nw:sp.n[1],rn,zan,xm,ym,mt:sp.m[2],rm,zam,zg
 const whX=(t,r)=>t===6?[-2.1*r,0,2.1*r]:t==='t'||t===4?[-1.05*r,1.05*r]:[0];
 
 
-const KN={denizalti:'Denizaltı',tasarim:'Tasarımlarım',avci:'Avcı',bomb:'Bombardıman',iha:'İHA / SİHA',mius:'İnsansız savaş uçağı',dron:'Dron',superagir:'Süper ağır',agir:'Ağır',orta:'Orta ve küçük',ucg:'Uçak gemisi',amfibi:'Amfibi hücum gemisi',muhrip:'Muhrip',firkateyn:'Fırkateyn ve korvet'};
+const KN={hsal:'Taarruz',hgen:'Genel maksat',hnak:'Ağır nakliye',denizalti:'Denizaltı',tasarim:'Tasarımlarım',avci:'Avcı',bomb:'Bombardıman',iha:'İHA / SİHA',mius:'İnsansız savaş uçağı',dron:'Dron',superagir:'Süper ağır',agir:'Ağır',orta:'Orta ve küçük',ucg:'Uçak gemisi',amfibi:'Amfibi hücum gemisi',muhrip:'Muhrip',firkateyn:'Fırkateyn ve korvet'};
 const TY={ucak:{n:'Uçaklar',ks:['avci','bomb','iha','mius','dron','tasarim'],ph:'Ara (ör. F-16, TB3, Puma)',
 ln:'Savaş uçakları, 2026 itibarıyla aktif hizmetteki ve yaygın yayımlanan sıralamalarda öne çıkan uçaklardan derlendi; liste sıra değil, katalogdur. İHA, SİHA, insansız savaş uçakları ve askerî dronlar yalnızca gövde biçimiyle, silahsız modellenmiştir.',
 sil:'Maket parçaları (üst ve yan silüet, kuyruklar, pervaneler)',form:'Gövde kesitleri (isteğe bağlı hacim)',
 tips:'Maket “çapraz silüet” yöntemiyle yapılır: üst silüet (Ü) ile yan silüet (Y) yuvalarından birbirine geçirilir; kuyruklar, yakıt tankları, iniş takımı ve pervaneler sonra eklenir. Evdeki malzemeler yeter: makas, cetvel, kurşun kalem, stick yapıştırıcı, bant ve kürdan. Parçalar kutu kartonuna (mısır gevreği kutusu) ya da ikinci bir kâğıda yapıştırılarak sertleştirilir; bıçak gerekmez, her şey makasla kesilir. İniş takımı ve tanklar, görüntüleyicideki düğmeler açıksa baskıya eklenir. Sıralı adımlar baskıdaki kılavuz sayfalarındadır.'},
+heli:{n:'Helikopterler',ks:['hsal','hgen','hnak'],ph:'Ara (ör. ATAK, Gökbey, Chinook)',
+ln:'Uzunluk, rotorlar dönerken toplam uzunluktur. Ölçüler yayımlanmış kaynaklardan, gövde biçimleri fotoğraflardan yaklaşık alınmıştır. Modeller silahsızdır.',
+sil:'Maket parçaları (üst ve yan silüet, rotorlar)',form:'Gövde kesitleri (isteğe bağlı hacim)',
+tips:'Maket “çapraz silüet” yöntemiyle yapılır: üst silüet (Ü) ile yan silüet (Y) yuvalarından birbirine geçirilir. Rotor ayrı kesilir, ortasından kürdana geçirilir ve kürdan Y’nin üstündeki dikmeye bantlanır; yapıştırmazsanız rotor döner. Palaları karton yerine iki kat kâğıttan keserseniz hafif sarkar, gerçeğine daha çok benzer.'},
 roket:{n:'Uzay roketleri',ks:['superagir','agir','orta'],ph:'Ara (ör. Saturn, Falcon, H3)',
 ln:'Yalnızca uydu ve insan taşıyan sivil uzay fırlatma araçları yer alır; balistik füze yoktur. Ölçüler üretici ve uzay ajansı verilerinden, ayrıntılar fotoğraflardan yaklaşık alınmıştır.',
 sil:'Maket parçaları (gövde boruları, koniler, kanatçıklar, taban diskleri)',form:'Motor çanları (isteğe bağlı küçük parçalar)',
@@ -1656,8 +1723,8 @@ const SC={ucak:SCALES0(),roket:[24,32,48,72,96,100,144,200,250,288,300,350,400,5
 function SCALES0(){return[1,2,3,4,5,6,8,10,12,16,20,24,32,48,72,100,144,200,288,400,500,600,720,1000,1500]}
 const AUTOMAX=450;
 function renderList(){const q=S.q.toLocaleLowerCase('tr-TR').trim(),m=a=>!q||(a.n+' '+a.c+' '+(KN[a.k]||'')+' '+(a.r||'')).toLocaleLowerCase('tr-TR').includes(q),
-row=(a,o)=>`<button class="it" data-i="${a.no-1}" aria-current="${a.no-1===S.i}"><span class="no">${a.tn}</span><b>${esc(a.n)}</b><small>${o?esc(TY[a.ty].n)+' · ':''}${esc(a.c)} · ${KN[a.k]}</small></button>`;
-const own=A.filter(a=>a.ty===S.ty&&(S.f==='all'||a.k===S.f)&&m(a)).sort((x,y)=>(y.custom?1:0)-(x.custom?1:0)),oth=q?A.filter(a=>a.ty!==S.ty&&m(a)):[];
+row=(a,o)=>`<button class="it" data-i="${a.no-1}" aria-current="${a.no-1===S.i}"><span class="no">${a.tn}</span><b>${esc(a.n)}</b><small>${o?esc(TY[tOf(a)].n)+' · ':''}${esc(a.c)} · ${KN[a.k]}</small></button>`;
+const own=A.filter(a=>tOf(a)===S.ty&&(S.f==='all'||a.k===S.f)&&m(a)).sort((x,y)=>(y.custom?1:0)-(x.custom?1:0)),oth=q?A.filter(a=>tOf(a)!==S.ty&&m(a)):[];
 $('#items').innerHTML=(own.map(a=>row(a)).join('')||'<p class="nomatch">Bu türde eşleşen model yok.</p>')+(oth.length?'<p class="oth">Diğer türlerde</p>'+oth.map(a=>row(a,1)).join(''):'');if(typeof cmpMark==='function')cmpMark()}
 $('#items').addEventListener('click',e=>{const b=e.target.closest('.it');if(b)select(+b.dataset.i)});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
@@ -1667,11 +1734,11 @@ $('#chips').innerHTML=['all',...T.ks.filter(k=>k!=='tasarim'||A.some(a=>a.custom
 $('#q').placeholder=T.ph;$('#lnote').textContent=T.ln;$('#lbSil').textContent=T.sil;$('#lbForm').textContent=T.form;$('#tips').textContent=T.tips;
 document.querySelectorAll('[data-p]').forEach(c=>c.checked=!!S.parts[c.dataset.p]);
 const oa=t==='ucak';['#oriBtn','#oriBtn2'].forEach(q=>{const b=$(q);if(b){b.disabled=!oa;b.title=oa?'':'Origami yalnızca kanatlı modeller içindir'}});
-$('#oriTxt').textContent=oa?'Birbirine geçen 2–6 parçalı modüler model: tek A4, 1:1 baskı şablonu, numaralı çizgiler, adım adım diyagramlar ve bitmiş modelin 3B önizlemesi. İki yol var: Kolay yolda her parça ortadan katlanır, kenarları makasla kesilir; Uzman yolda kenarlar yalnızca içe katlamalarla şekillenir. Kanatlı modellerde kullanılır.':t==='roket'?'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; roketler katlanmış tek kâğıtla değil, sarılmış borularla yapılır. Bu türde kâğıt maket bölümünü kullanın.':'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; gemilerin gövdesi ve üst yapısı bu yöntemle doğru biçimde katlanamaz. Bu türde kâğıt maket bölümünü kullanın.';
-$('#tGear').hidden=$('#tTank').hidden=!oa;$('#tUw').hidden=t!=='gemi'}
-function setType(t){if(!TY[t]||t===S.ty)return;S.ty=t;S.f='all';S.q='';$('#q').value='';typeUI();if(S.cmp&&S.cmp.on){renderList();return}const j=S.last[t]!=null&&A[S.last[t]]&&A[S.last[t]].ty===t?S.last[t]:A.findIndex(a=>a.ty===t);select(j)}
+$('#oriTxt').textContent=oa?'Birbirine geçen 2–6 parçalı modüler model: tek A4, 1:1 baskı şablonu, numaralı çizgiler, adım adım diyagramlar ve bitmiş modelin 3B önizlemesi. İki yol var: Kolay yolda her parça ortadan katlanır, kenarları makasla kesilir; Uzman yolda kenarlar yalnızca içe katlamalarla şekillenir. Kanatlı modellerde kullanılır.':t==='heli'?'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; helikopterlerin taşıyıcı kanadı yoktur. Bu türde kâğıt maket bölümünü kullanın: rotoru dönen bir model çıkar.':t==='roket'?'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; roketler katlanmış tek kâğıtla değil, sarılmış borularla yapılır. Bu türde kâğıt maket bölümünü kullanın.':'Origami yöntemi gövdeyle kanadın birbirine geçmesine dayanır; gemilerin gövdesi ve üst yapısı bu yöntemle doğru biçimde katlanamaz. Bu türde kâğıt maket bölümünü kullanın.';
+$('#tGear').hidden=!oa&&t!=='heli';$('#tTank').hidden=!oa;$('#tUw').hidden=t!=='gemi'}
+function setType(t){if(!TY[t]||t===S.ty)return;S.ty=t;S.f='all';S.q='';$('#q').value='';typeUI();if(S.cmp&&S.cmp.on){renderList();return}const j=S.last[t]!=null&&A[S.last[t]]&&tOf(A[S.last[t]])===t?S.last[t]:A.findIndex(a=>tOf(a)===t);select(j)}
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.t)));
-function hsub(){const c=(t,k)=>A.filter(a=>a.ty===t&&(!k||a.k===k)).length;$('#hsub').textContent=`${c('ucak','avci')+c('ucak','bomb')} savaş uçağı · ${c('ucak','iha')} İHA/SİHA · ${c('ucak','mius')} insansız savaş uçağı · ${c('ucak','dron')} askerî dron · ${c('roket')} uzay roketi · ${c('gemi')} savaş gemisi · 3B inceleme ve karşılaştırma · ölçekli A4 kâğıt maket · uçaklarda origami · kendi uçağını tasarla · uçuş oyunu`}
+function hsub(){const c=(t,k)=>A.filter(a=>a.ty===t&&(!k||a.k===k)).length;$('#hsub').textContent=`${c('ucak','avci')+c('ucak','bomb')} savaş uçağı · ${c('ucak','iha')} İHA/SİHA · ${c('ucak','mius')} insansız savaş uçağı · ${c('ucak','dron')} askerî dron · ${A.filter(a=>a.heli).length} helikopter · ${c('roket')} uzay roketi · ${c('gemi')} savaş gemisi · 3B inceleme ve karşılaştırma · ölçekli A4 kâğıt maket · uçaklarda origami · kendi uçağını tasarla · uçuş oyunu`}
 
 /* ================= v7: kaynak ve güncellik etiketleri ================= */
 /* Durum satırları 9 Aralık 2026’da web aramasıyla yeniden doğrulandı; bağlantılar o aramalarda bulunan sayfalardır. */
@@ -1689,7 +1756,7 @@ soyuz2:[['RussianSpaceWeb · 2026 Soyuz fırlatmaları','https://russianspaceweb
 h3:[['Space.com · H3 uçuşa dönüş','https://space.com/space-exploration/launches-spacecraft/japans-h3-rocket-bounces-back-from-failure-with-successful-return-to-flight-launch-carrying-6-satellites']],
 electron:[['SatNews · 26 Kasım 2026 fırlatışı','https://satnews.com/2026/11/29/rocket-lab-sets-annual-electron-launch-record-with-nov-26-synspective-flight/']]};
 const RETIRED={saturn5:1,ariane5:1};
-const WQ={cz5:'Long March 5',fujian:'Chinese aircraft carrier Fujian',starship:'SpaceX Starship',sls:'Space Launch System',h3:'H3 (rocket)',electron:'Electron (rocket)',soyuz2:'Soyuz-2',ariane64:'Ariane 6',falcon9:'Falcon 9',ariane5:'Ariane 5',blackhornet:'Black Hornet Nano',burke:'Arleigh Burke-class destroyer',type45:'Type 45 destroyer',type055:'Type 055 destroyer',fremm:'FREMM multipurpose frigate',cdg:'French aircraft carrier Charles de Gaulle',qe:'HMS Queen Elizabeth (R08)',america:'USS America (LHA-6)',ankas:'TAI Anka',f16:'General Dynamics F-16 Fighting Falcon',f18:'Boeing F/A-18E/F Super Hornet',su35:'Sukhoi Su-35',tu22:'Tupolev Tu-22M',mig31:'Mikoyan MiG-31',gripen:'Saab JAS 39 Gripen',j10c:'Chengdu J-10'};
+const WQ={t129:'TAI/AgustaWestland T129 ATAK',gokbey:'TAI T625 Gökbey',uh60:'Sikorsky UH-60 Black Hawk',ah64:'Boeing AH-64 Apache',ka52:'Kamov Ka-50',mi24:'Mil Mi-24',ch47:'Boeing CH-47 Chinook',h145:'Airbus Helicopters H145',uh1h:'Bell UH-1 Iroquois',cz5:'Long March 5',fujian:'Chinese aircraft carrier Fujian',starship:'SpaceX Starship',sls:'Space Launch System',h3:'H3 (rocket)',electron:'Electron (rocket)',soyuz2:'Soyuz-2',ariane64:'Ariane 6',falcon9:'Falcon 9',ariane5:'Ariane 5',blackhornet:'Black Hornet Nano',burke:'Arleigh Burke-class destroyer',type45:'Type 45 destroyer',type055:'Type 055 destroyer',fremm:'FREMM multipurpose frigate',cdg:'French aircraft carrier Charles de Gaulle',qe:'HMS Queen Elizabeth (R08)',america:'USS America (LHA-6)',ankas:'TAI Anka',f16:'General Dynamics F-16 Fighting Falcon',f18:'Boeing F/A-18E/F Super Hornet',su35:'Sukhoi Su-35',tu22:'Tupolev Tu-22M',mig31:'Mikoyan MiG-31',gripen:'Saab JAS 39 Gripen',j10c:'Chengdu J-10'};
 function wikiQ(a){const n=WQ[a.id]||a.n.replace(/\s*\([^)]*\)\s*$/,'');return'https://en.wikipedia.org/w/index.php?go=Go&search='+encodeURIComponent(n)}
 function srcHTML(a){const L=(SRCX[a.id]||[]).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`);
 return`<div class="srcs"><span class="lg"><span class="mk ok">✓</span> yayımlanmış değer · <span class="mk tm">~</span> açık kaynak tahmini · ≈ şekil ayrıntıları fotoğraflardan yaklaşık</span>${L.length?`<span class="sl">Durum kaynakları: ${L.join(' · ')}</span>`:''}<span class="sl">Karşılaştırmak için: <a href="${esc(wikiQ(a))}" target="_blank" rel="noopener">Wikipedia’da ara</a></span></div>`}
@@ -1786,10 +1853,10 @@ BTAG='inl';(g.inl||[]).forEach(i=>mir(i[2]).forEach(y=>{const[x0,x1,,z,hw,hh,n]=
 BTAG='nz';(g.nz||[]).forEach(q=>mir(q[1]).forEach(y=>{const[x,,z,r,len,n,re]=q;if(re){add([0,.08,.22,.42,.68,1].map(t=>{const rr=r+(re-r)*Math.pow(t,.62);return ring(x+len*t,y,rr,z+rr,z-rr,z,2,24)}),'noz');add([x+len*.97,x+len*1.002].map(xx=>ring(xx,y,re*.92,z+re*.92,z-re*.92,z,2,24)),'dark');return}add([[x,1],[x+len*.6,1.03],[x+len,.94]].map(([xx,f])=>ring(xx,y,r*f,z+r*f,z-r*f,z,n||2,28)),'noz');add([x+len-.02,x+len+.012].map(xx=>ring(xx,y,r*.78,z+r*.78,z-r*.78,z,n||2,28)),'dark')}));
 BTAG='ms';(g.ms||[]).forEach(m=>mir(m[1]).forEach(y=>{const[x,,z,len,r]=m;add([[x,.05],[x+len*.12,1],[x+len*.96,1],[x+len,.75]].map(([xx,f])=>ring(xx,y,r*f,z+r*f,z-r*f,z,2,14)),'noz')}));
 (g.pods||[]).forEach(p=>{BTAG=p.bo?'boost':p.les?'les':'pod';if(p.ub&&!S.uw)return;mir(p.y).forEach(y=>add(p.s.map(s=>ring(s[0],y+Math.sign(y)*(s[5]||0),s[1],s[2],s[3],(s[2]+s[3])/2,s[4],28)),'body'))});
-BTAG='tb';(g.tb||[]).filter(t=>!t[8]||S.gear).forEach(t=>(t[1]>.01||t[4]>.01?[1,-1]:[1]).forEach(sg=>add(tubeG([t[0],sg*t[1],t[2]],[t[3],sg*t[4],t[5]],t[6],t[6],16),a.ty==='roket'?'noz':'body')));
+BTAG='tb';(g.tb||[]).filter(t=>!t[8]||S.gear).forEach(t=>(t[1]>.01||t[4]>.01?[1,-1]:[1]).forEach(sg=>add(tubeG([t[0],sg*t[1],t[2]],[t[3],sg*t[4],t[5]],t[6],t[6],16),a.ty==='roket'?'noz':t[9]||'body')));
 BTAG='mo';(g.mo||[]).forEach(m=>mir(m[1]).forEach(y=>add(tubeG([m[0],y,m[2]],[m[0],y,m[3]],m[4],m[4],20),'noz')));
 BTAG='bl';(g.bl||[]).forEach(b=>mir(b[1]).forEach(y=>{const rs=[];for(let i=0;i<=10;i++){const th=Math.PI*i/10,rr=Math.max(1e-4,b[3]*Math.sin(th));rs.push(ring(b[0]-b[3]*Math.cos(th),y,rr,b[2]+rr,b[2]-rr,b[2],2,20))}add(rs,'glass')}));
-BTAG='pr';(g.pr||[]).forEach(p=>mir(p[1]).forEach(y=>propG([p[0],y,p[2],p[3],p[4],p[5],y<0?-(p[6]||0):(p[6]||0)],add)));
+BTAG='pr';(g.pr||[]).forEach(p=>mir(p[1]).forEach(y=>propG([p[0],y+(p[7]||0),p[2],p[3],p[4],p[5],y<0?-(p[6]||0):(p[6]||0)],add)));
 const ex=bare?null:exData(a);BTAG='tank';
 if(ex&&S.tanks)ex.tanks.forEach(t=>mir(t.y).forEach(y=>{add(TKP.map(([u,f])=>{const x=t.x0+u*t.Lt,r=Math.max(1e-4,f*t.D/2);return ring(x,y,r,t.zc+r,t.zc-r,t.zc,2,24)}),'body');const pc=Math.max(.05,t.px1-t.px0);add(airfoil([[t.px0,y,t.zlo+.03,pc,.12],[t.px0+.04*pc,y,t.zc+.42*t.D,pc*.94,.12]],false),'body')}));
 if(ex&&S.gear){BTAG='gear';const G=ex.gear,wl=(x,y,z,r)=>{const w=r*.55;add(tubeG([x,y-w/2,z],[x,y+w/2,z],r,r,22),'glass');add(tubeG([x,y-w*.56,z],[x,y+w*.56,z],r*.42,r*.42,14),'noz')},
@@ -2068,6 +2135,7 @@ return`${f.code}: ${wh}${Math.abs(cs)<3?', dik':f.n>1&&cs<0?'; üst uçları ort
 st.push({h:'Kuyruk ve yüzgeçler',f:'fins',tl:['kalem','pritt','mandal'],t:`F parçalarının dibindeki kesikli çizgiyi cetvel ve boş tükenmezle çizip payı 90° katlayın; çift parçalarda ikincisinin payını ters yöne katlayın. Paya stick yapıştırıcı sürüp yerine bastırın; mandalla ya da parmağınızla 1 dakika tutun. ${ln.join('. ')}.${fs.some(f=>f.tg==='Ub')?' Alt yüzdeki yeri bulmak için çizgi uçlarını kürdanla delin.':''}`})}
 if(tkOn)st.push({h:'Yakıt tankları',f:'tank',tl:['kalem','pritt','kurdan'],t:'T parçalarının pilon üstündeki kesikli çizgiyi çizip payı 90° katlayın; çiftlerin ikincisini ters yöne katlayın. Ü’deki T çizgilerinin uçlarını kürdanla delip alt yüzde işaretleyin. Paya stick yapıştırıcı sürüp tankı bu işaretlerin arasına, burnu öne bakacak şekilde yapıştırın. Önden bakınca tank dik asılı durmalı.'});
 if(pr.length){if(a.mr)st.push({h:'Motorlar ve pervaneler',f:'propz',tl:['pritt'],t:'Ü’deki her motor dairesinin üstüne üç R diskini üst üste yapıştırın; bu, motor gövdesi olur. En üste pervaneyi ortasından hizalayarak yapıştırın.'});
+else if(a.rt2)st.push({h:'İki ana rotor',f:'rotor',tl:['kurdan','bant'],t:a.rt2==='coax'?'P1 ve P2 ana rotorlardır; ikisini de ortasından kürdanın sivri ucuyla delin. Kürdanı Y’nin üstündeki dikmeye bantlayın. Önce P1’i, üstüne yaklaşık 1 cm arayla P2’yi aynı kürdana geçirin.':'P1 ön, P2 arka ana rotordur; ikisini de ortasından kürdanın sivri ucuyla delin. Y’nin üstündeki iki dikmeye birer kürdan bantlayın, rotorları kürdanların tepesine yatay geçirin. Arka rotor öndekinden yüksekte durmalı.'});
 else if(a.hel)st.push({h:'Ana rotor',f:'rotor',tl:['kurdan','bant'],t:'P1 ana rotordur; ortasını kürdanın sivri ucuyla delin. Y’nin üstündeki ince dikme rotor direğidir: kürdanı direğin yanına, ucu direğin 1 cm üstüne çıkacak biçimde bantlayın. Rotoru kürdanın tepesine geçirip yatay olarak yapıştırın. P2 kuyruk rotorunu Y’nin kuyruk ucuna, yan yüze düz olarak yapıştırın.'});
 else{const wh=pr.map((p,j)=>`P${j+1} ${Math.abs(p[1])>.01?'motor gövdelerinin (nasellerin) ön ucuna':p[0]>(D.xa+D.xb)/2?'gövdenin arka ucuna, Ü ile Y’nin kesiştiği noktaya':'burnun ucuna'}`);
 st.push({h:'Pervaneler',f:'propx',tl:['kurdan','makas','pritt'],t:`Pervanelerin ortasını kürdanın sivri ucuyla delin. Kürdandan yaklaşık 1 cm’lik bir parçayı makasla kesip mil yapın; pervaneyi mile geçirip bir damla yapıştırıcı ya da minik bir bant parçasıyla sabitleyin. Mili yerine yapıştırın: ${wh.join('; ')}. Pervane gövdeye dik durmalı.`})}}
@@ -2571,7 +2639,8 @@ p.map(q=>`<div class="pi" data-g="${q.it.grp}" data-ty="${a.ty}" style="left:${(
 gp.map((g2,i)=>pg+pc+head(pages.length+MC.np+MC.nr+i+1,`<b>${esc(a.n)}</b> · kesim ve montaj kılavuzu · ölçek 1:${fmtSc(sc)}`)+g2+foot+'</div></div>').join('')}
 
 let dlns=null,lastHtml='';
-(async()=>{try{if(typeof claude!=='undefined'&&claude.use){dlns=await claude.use('downloads');if(dlns)$('#doDl').hidden=false}}catch(e){}})();
+(async()=>{try{if(typeof claude!=='undefined'&&claude.use){dlns=await claude.use('downloads');if(dlns)$('#doDl').hidden=false}}catch(e){}
+if(!dlns){dlns={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:/\.html$/.test(filename)?'text/html;charset=utf-8':'application/octet-stream'})),l=document.createElement('a');l.href=u;l.download=filename;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},8000)}};$('#doDl').hidden=false}})();
 let lastDoc='';
 const PREV={kind:'maket'};
 function showPages(html,title,kind,warn){const P=geomPage();PREV.kind=kind;lastHtml=html;
@@ -3072,7 +3141,7 @@ if(BD.length){const ls=BD.map(b=>`${b.i?'kırılma çizgisinden':'kök çizgisin
 push('join','Ü ile Y’yi birleştirin',xm!=null?'Y’yi dik tutup kuyruğu Ü’nün burnuna bakacak biçimde getirin. Yuvaları birbirine geçirip Y’yi geriye kaydırın; birleşim köşelerini bantlayın.':'Y’yi Ü’nün orta çizgisi boyunca dik yerleştirip iki yandan bantlayın.',5.6);
 if(nF)push('fins','Kuyruk ve yüzgeçler','F parçalarının dibindeki payı 90° katlayın. Paya yapıştırıcı sürüp parçayı Ü ya da Y üzerindeki F çizgisine bastırın; 1 dakika tutun.',1.4+nF);
 if(nT)push('tank','Yakıt tankları','T parçalarının pilon payını katlayın. Tankı Ü’nün alt yüzüne, T çizgisinin altına, burnu öne bakacak biçimde yapıştırın.',1.4+nT);
-if(nP)push('prop',a.hel?'Rotorlar':'Pervaneler',a.hel?'Ana rotoru ortasından kürdana geçirip kürdanı Y’nin üstündeki dikmeye bantlayın. Kuyruk rotorunu Y’nin kuyruk ucuna, yan yüze yapıştırın.':'Pervaneleri ortasından 1 cm’lik kürdan mile geçirin ve mili yerine yapıştırın; pervane gövdeye dik durmalı.',1.4+nP);
+if(nP)push('prop',a.hel?'Rotorlar':'Pervaneler',a.rt2?'İki ana rotoru ortasından kürdana geçirip Y’nin üstündeki dikmelere bantlayın; rotorlar yatay durmalı.':a.hel?'Ana rotoru ortasından kürdana geçirip kürdanı Y’nin üstündeki dikmeye bantlayın. Kuyruk rotorunu Y’nin kuyruk ucuna, yan yüze yapıştırın.':'Pervaneleri ortasından 1 cm’lik kürdan mile geçirin ve mili yerine yapıştırın; pervane gövdeye dik durmalı.',1.4+nP);
 if(nG)push('gear','İniş takımı','Dikmelerin arkasına kürdan yapıştırın. N’yi Y’nin yan yüzündeki N işaretine, A’ları payını katlayarak Ü’nün alt yüzündeki A çizgilerine yapıştırın.',1.4+nG);
 push('done','Kurutma ve son kontrol','Yapıştırıcı yaklaşık bir saatte kurur. Önden ve üstten bakarak kanatların ve kuyruğun simetrik durduğunu kontrol edin.',5.5);
 let T=0;st.forEach(e=>{e.s=T;T+=e.d});const S2=k=>st.find(e=>e.k===k),cS=S2('cut'),sS=S2('slot');
@@ -3289,7 +3358,7 @@ $('#anR').addEventListener('input',e=>{AN.t=e.target.value/1000*AN.T;AN.play=fal
 $('#anSt').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;AN.t=AN.st[+b.dataset.i].s+.001;anBtn();anDraw();if(AN.play)anKick()});
 window.addEventListener('resize',()=>{if($('#anim').classList.contains('on')){anSize();if(!AN.play)anDraw()}});
 
-function select(i){if(!(i>=0&&i<A.length))return;if(S.cmp&&S.cmp.on){cmpToggle(A[i].id);return}S.i=i;const t=A[i].ty;if(S.ty!==t){S.ty=t;S.f='all';typeUI()}S.last[t]=i;save();window.__select&&window.__select();renderList();info()}
+function select(i){if(!(i>=0&&i<A.length))return;if(S.cmp&&S.cmp.on){cmpToggle(A[i].id);return}S.i=i;const t=tOf(A[i]);if(S.ty!==t){S.ty=t;S.f='all';typeUI()}S.last[t]=i;save();window.__select&&window.__select();renderList();info()}
 
 /* ================= v7: karşılaştırma arayüzü (liste, şerit, panel, ortak ölçek) ================= */
 const cmpMaxN=()=>window.matchMedia&&matchMedia('(max-width: 900px)').matches?4:6;
