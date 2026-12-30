@@ -172,6 +172,7 @@ d.addEventListener('pointerdown',off);addEventListener('keydown',off,{once:true}
 <button class="vb" id="tTank" aria-pressed="true">Yakıt tankları</button>
 <button class="vb" id="tArm" aria-pressed="true" hidden>Silahlar</button>
 <button class="vb" id="tUw" aria-pressed="true" hidden>Su altı gövdesi</button>
+<button type="button" class="vb" id="arBtn" title="Modeli kamerayla odanıza yerleştirir" hidden>Odanda gör</button>
 <button class="vb" id="tAuto" aria-pressed="false">Otomatik döndür</button>
 </div>
 <div class="vname"><h2 id="vn"></h2><div id="vs"></div></div>
@@ -513,7 +514,7 @@ details.pp summary{cursor:pointer;font-size:14px;min-height:32px;display:flex;al
 .gmc:disabled{opacity:.5;cursor:not-allowed}.gmc b{font-size:16px}.gmc small{color:#c3ccb7;font-size:13px}.gs{color:#ffc857;letter-spacing:2px}
 .gstars{font-size:40px;color:#ffc857;letter-spacing:6px;margin:4px 0}
 .gbtns{display:grid;gap:8px;margin-top:12px}.gbtns .go2{margin-top:0;color:#ffb08f;border-color:#ffb08f}
-.lv{display:inline-block;border-radius:6px;padding:2px 8px;color:#fff}.lv.k{background:#2f7d46}.lv.o{background:#9a6200}.lv.z{background:#a8322a}#mkLv p{margin:0 0 8px}#mkLv .go2{margin:0 0 10px}.hkb{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-top:12px}.hkb[hidden]{display:none}.hkb select{min-height:44px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);font-size:15px;padding:4px 8px}.hkb small{color:var(--mut);font-weight:500}
+.lv{display:inline-block;border-radius:6px;padding:2px 8px;color:#fff}.lv.k{background:#2f7d46}.lv.o{background:#9a6200}.lv.z{background:#a8322a}#mkLv p{margin:0 0 8px}#mkLv .go2{margin:0 0 10px}.hkb{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-top:12px}.hkb[hidden]{display:none}.hkb select{min-height:44px;border-radius:8px;border:1px solid var(--ln);background:var(--bg);font-size:15px;padding:4px 8px}.hkb small{color:var(--mut);font-weight:500}.arui{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));pointer-events:none}.arui p{align-self:center;margin:0;padding:10px 16px;border-radius:12px;background:#11160fd9;color:#fff}.arui div{display:flex;gap:8px;justify-content:center;pointer-events:auto}.arui button{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:#11160fd9;color:#fff;font-weight:600;font-size:16px}#lnote{display:none}.lnote2{margin:14px 8px 8px;color:#aeb9a3;font-size:13px;line-height:1.45}@media(min-width:901px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.chip{flex:none}}
 .gfd{border-top:1px solid #435039;margin-top:4px}.gfd+.gbtns{border-top:1px solid #435039;padding-top:12px}.gfd summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;list-style:none}.gfd summary::-webkit-details-marker{display:none}.gfd summary::before{content:'';width:8px;height:8px;border:solid #ffb08f;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin:0 4px}.gfd[open] summary::before{transform:rotate(45deg)}.gfd summary span{flex:1}.gfd summary small{color:#ffd9a8;font-weight:500;font-size:14px}.gfd[open]{padding-bottom:10px}.gcon{display:grid;gap:1px;width:100%;margin:12px 0;text-align:left;padding:10px 16px}.gcon b{font-size:18px}.gcon small{font-weight:500}.itx{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 8px 8px}.itx button{min-height:44px;border:1px solid #55614b;border-radius:8px;background:#2c3527;color:#e8ece1;font-weight:600;cursor:pointer}.bqh{display:flex;justify-content:space-between;color:var(--mut)}#bqC{display:block;width:100%;height:auto;border-radius:10px;background:#e9ebe4}#bqC.ic{background:#3b4634}.bqo{display:grid;gap:8px;margin-top:12px}.bqo .go2{margin:0;min-height:48px}.bqo .ok{background:#2f7d46;color:#fff;border-color:#2f7d46;opacity:1}.bqo .no{background:#a8322a;color:#fff;border-color:#a8322a;opacity:1}.bqe{min-height:1.4em}#mdQ{display:block;width:min(100%,220px);margin:12px auto;border-radius:10px;image-rendering:pixelated}.mwd h4{margin:12px 0 0;font-size:17px}
 .gkeys{margin-top:12px;font-size:14px}.gkeys summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
 .gkeys dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 12px;margin:6px 0}.gkeys dt{color:#ffd9a8}.gkeys dd{margin:0;color:#dfe5d6}
@@ -1479,7 +1480,7 @@ function renderList(){const q=S.q.toLocaleLowerCase('tr-TR').trim(),m=a=>!q||(a.
 row=(a,o)=>`<div class="itw"><button class="it" data-i="${a.no-1}" aria-current="${a.no-1===S.i}"><img class="no" ${THB.has(a.id)?`src="${THB.get(a.id)}"`:`data-th="${a.no-1}"`} alt="" width="66" height="44"><b>${esc(a.n)}</b><small>${o?esc(TY[tOf(a)].n)+' · ':''}${esc(a.c)} · ${KN[a.k]}${LSF.s==='yil'&&yrOf(a)?' · '+yrOf(a):LSF.s==='hiz'&&spOf(a)?' · '+spOf(a)+(a.ty==='gemi'?' kn':' km/sa'):LSF.s==='boy'?' · '+nf(a.L)+' m':''}</small></button><button type="button" class="fav" data-fav="${esc(a.id)}" aria-pressed="${FAV.has(a.id)}" aria-label="${esc(a.n)} favori">${FAV.has(a.id)?'★':'☆'}</button></div>`;
 const base=A.filter(a=>tOf(a)===S.ty&&(S.f==='all'||(S.f==='fav'?FAV.has(a.id):a.k===S.f)));lsfUI(base);
 const cmpS=(SRT[LSF.s]||[])[1],own=base.filter(a=>(!LSF.c||ctry(a).includes(LSF.c))&&m(a)).sort(cmpS||((x,y)=>(y.custom?1:0)-(x.custom?1:0))),oth=q?A.filter(a=>tOf(a)!==S.ty&&m(a)):[];
-$('#items').innerHTML=(q?'':'<div class="itx"><button type="button" data-x2="bq">Bilgi yarışması</button><button type="button" data-x2="nw">Yenilikler</button></div>')+(own.map(a=>row(a)).join('')||`<p class="nomatch">${S.f==='fav'&&!base.length?'Bu türde favoriniz yok. Bir modelin yanındaki yıldıza dokunun.':'Bu türde eşleşen model yok.'}</p>`)+(oth.length?'<p class="oth">Diğer türlerde</p>'+oth.map(a=>row(a,1)).join(''):'');thMark();if(typeof cmpMark==='function')cmpMark()}
+$('#items').innerHTML=(q?'':'<div class="itx"><button type="button" data-x2="bq">Bilgi yarışması</button><button type="button" data-x2="nw">Yenilikler</button></div>')+(own.map(a=>row(a)).join('')||`<p class="nomatch">${S.f==='fav'&&!base.length?'Bu türde favoriniz yok. Bir modelin yanındaki yıldıza dokunun.':'Bu türde eşleşen model yok.'}</p>`)+(oth.length?'<p class="oth">Diğer türlerde</p>'+oth.map(a=>row(a,1)).join(''):'');if(!q)$('#items').insertAdjacentHTML('beforeend',`<p class="lnote2">${esc(TY[S.ty].ln)}</p>`);thMark();if(typeof cmpMark==='function')cmpMark()}
 $('#items').addEventListener('click',e=>{const v=e.target.closest('.fav');if(v){const id=v.dataset.fav;favT(id);const on=FAV.has(id);v.setAttribute('aria-pressed',on);v.textContent=on?'★':'☆';if(S.f==='fav'&&!on)renderList();return}const b=e.target.closest('.it');if(b)select(+b.dataset.i)});
 $('#lsf').addEventListener('change',e=>{const id=e.target.id;LSF[id==='lsC'?'c':'s']=e.target.value;renderList();const n=$('#'+id);if(n)n.focus()});
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
@@ -6095,7 +6096,76 @@ function hkOpen(){const a=A[S.i];if(!hkOk(a))return;const sc=hkSc(),r=hkPages(a,
 function mkLvl(R){const n=R.reduce((s,r)=>s+r.c,0);return{n,l:n<=7?'Kolay':n<=14?'Orta':'Zor',m:Math.round((20+n*7)/15)*15}}
 function mkLvUI(R){const el=$('#mkLv'),a=A[S.i];if(!el||!a)return;const k=$('#hkBox');if(k){k.hidden=!hkOk(a);$('#hkS').value=hkSc()}el.innerHTML='';if(!R.length)return;try{const v=mkLvl(R),h=Math.floor(v.m/60),d=v.m%60;el.innerHTML=`<p><b class="lv ${v.l==='Kolay'?'k':v.l==='Orta'?'o':'z'}">${v.l}</b> ${v.n} parça · yaklaşık ${h?h+' sa ':''}${d?d+' dk':''}<small> (kaba tahmin)</small></p>${v.l==='Kolay'?'':'<button type="button" class="go2" id="mkIlk">İlk maketiniz için: Spitfire (kolay)</button>'}`}catch(e){el.innerHTML='';eLog('zorluk etiketi',e)}}
 $('#mkLv').addEventListener('click',e=>{if(e.target.closest('#mkIlk'))select(A.findIndex(a=>a.id==='spitfire'))});$('#hkS').addEventListener('change',e=>{S.hks=+e.target.value;save()});$('#hkGo').addEventListener('click',()=>{try{hkOpen()}catch(e){eLog('hacimli maket',e);msg('Hacimli maket hazırlanamadı.');$('#ov').classList.add('on')}});
-window.__mhGame={hkModel,hkPieces,hkPages,hkUnroll,HKA,mkLvl,gSfOpen,gContI,mdParse,mdUrl,bqMake,bqOpen,BQ,ctry,thumb,thumbDraw,FAV,LSF,gWn,gMT,gRkFire,gPyOf,gLoadPy,gLoadTxt,gCbStep,mkUI,mkPhoto,mkRows,mkTx,HDP,HDR,HDO,hdFix,hdPerf,gHgStreak,gHgSet,gTpEdit,gTpApply,gVib,gWake,gHvTut,gHvTutStart,qrMake,shEnc,shDec,shUrl,shIn,dsUndo,gOvOpen,gOvClose,gOvTick,gOvKey,gBigFx,gMsD,gMsCfg,gMsSim,gMsPhys,gMsRange,gMsOrbit,gMsAct,gMsSep,GMSP,GMSO,gAtlOpen,gAtlAct,gAtlHTML,gRkLd,gRkLZ,gMoonView,gRkMoonStars,gPgFin,gPgAct,gUpBuy,gPtBuy,gPtOn,gSkinOf,gPyOf,gLoadPy,gPyCycle,gPyPreset,gCbRack,gCbRackVis,gLobTick,gLobWant,GPT,GPTC,GUPC,GBMT,gLvl,gLvlXP,gNbStart,gNbPred,gNbFire,gNbSel,gNbLaunch,gNbStore,gNbRecover,gNbRepair,gNbClear,gNbHit,gNbPick,gNbAI,gUpM,gLvl,gPgGain,GNE,GNBT,GNBM,GBELT,GUPN,gBmStart,gBmDrop,gBmStep,gBmPred,gBmStars,gBmClear,GBM,gCbBomb,GEV,gCbPart,gCbPdTick,gPdTxt,gMusTick,GA,gPal,gUiApply,gSpdU,gAltU,gLg,gLgHTML,GACH,gAchCheck,gStarSum,gBkData,gBkParse,gBkRead,gBkApply,gBkExport,gFotoOpen,gFotoClose,gFotoAct,gFotoShot,gAtmos,gWind,GTOD,gGpDay,gGpNorm,gGpLayout,gBK,gGpPick,gHash,gRng,gAkTick,gAkStart,gTouch,gGndStep,gPsStart,gOnRw,gRwY,gLandStars,gGhAll,gGhKey,gGhInit,gGhDrop,gGhFin,gRpInit,gRpRec,gRpStart,gRpEnd,gRpSeek,gRpAct,gRpOk,gTTFin,gTTRes,gTTCmp,gTTOpen,gPerf,gResScale,gQualAuto,gRecInit,gRec,gRepHTML,gRepDraw,GKD,GPD,gKmBuild,gSetHTML,gTiltEv,gTiltCal,gPad,gBindKey,gSetPad,gPause,gResume,gShake,gFeel,eLog,gLoopErr,gErrRep,gErrCopy,gLost,gRestored,gTutStart,gTutTick,gHint,gTutShow,gDmgDir,gCbHit,gTrails,gVM,gMOk,gNxM,gOpenM,gMdStart,gMdStep,gMdIdle,gMdLogic,gMdCam,gMdHud,GXF,GRK,gRkStep,gShStep,gHvStep,gSfx,gSnd,gEng,GA,gTouchUI,gHangarHTML,gResultHTML,gPanClick,gKeys,gPanel,gCbFlare,gCbLeft,GWN,GCD,gHud,gFx,gMap,gCam,A,S,gSetPlane,gNext,gGround,GMIS,gFly,G,GM,GS,GW,GWD,gWorldBuild,gWorldTick,gStep,gPrep,gStart,gLayout,gTH,gStats,gOpen,gClose,gFinish};
+/* ================= v22: modeli odanda gör (AR) =================
+   iPhone ve iPad: model USDZ dosyasına çevrilir, Apple'ın kendi görüntüleyicisi açılır. Android: tarayıcının WebXR desteği kullanılır.
+   Dosya cihazda üretilir, hiçbir yere gönderilmez. */
+function arParts(a){const PS=paintOf(a),M=new Map();for(const[g,k]of build(a)){const m=paintMat(a,PS,g.userData.tag||'',k),c=m&&m.color&&!m.vertexColors&&!m.map&&m.color.getHex()!==0xffffff?m.color:new THREE.Color(k==='glass'?PS.glass:k==='body'?PS.b:PS.noz),key=k+c.getHexString(),G=g.index?g.toNonIndexed():g;if(!G.attributes.normal)G.computeVertexNormals();if(a.ty==='roket')G.rotateZ(-Math.PI/2);if(!M.has(key))M.set(key,{k,c:c.clone(),u:c.clone().convertSRGBToLinear(),L:[]});M.get(key).L.push(G)}return[...M.values()]}
+function arUsda(a,sc){const P=arParts(a),bx=new THREE.Box3();P.forEach(p=>p.L.forEach(G=>{G.computeBoundingBox();bx.union(G.boundingBox)}));const c=bx.getCenter(new THREE.Vector3()),f=1/sc,n4=v=>(+v.toPrecision(5)).toString();
+const mat=P.map((p,i)=>`def Material "M${i}"
+{
+token outputs:surface.connect=</Root/Mats/M${i}/S.outputs:surface>
+def Shader "S"
+{
+uniform token info:id="UsdPreviewSurface"
+color3f inputs:diffuseColor=(${n4(p.u.r)},${n4(p.u.g)},${n4(p.u.b)})
+float inputs:roughness=${p.k==='glass'?.2:.65}
+float inputs:metallic=${p.k==='noz'?.4:0}
+token outputs:surface
+}
+}`).join('\n');
+const mesh=P.map((p,i)=>{const v=[],n=[];p.L.forEach(G=>{const q=G.attributes.position.array,r=G.attributes.normal.array;for(let j=0;j<q.length;j+=3){v.push(`(${n4((q[j]-c.x)*f)},${n4((q[j+1]-bx.min.y)*f)},${n4((q[j+2]-c.z)*f)})`);n.push(`(${r[j].toFixed(2)},${r[j+1].toFixed(2)},${r[j+2].toFixed(2)})`)}});const t=v.length/3;
+return`def Mesh "P${i}" (
+prepend apiSchemas = ["MaterialBindingAPI"]
+)
+{
+uniform bool doubleSided = 1
+int[] faceVertexCounts=[${Array(t).fill(3).join()}]
+int[] faceVertexIndices=[${[...Array(v.length).keys()].join()}]
+point3f[] points=[${v.join()}]
+normal3f[] normals=[${n.join()}](
+interpolation = "vertex"
+)
+uniform token subdivisionScheme="none"
+rel material:binding = </Root/Mats/M${i}>
+}`}).join('\n');
+return`#usda 1.0
+(
+defaultPrim = "Root"
+metersPerUnit = 1
+upAxis = "Y"
+)
+def Xform "Root" (
+kind = "component"
+)
+{
+def Scope "Mats"
+{
+${mat}
+}
+def Xform "Model"
+{
+${mesh}
+}
+}
+`}
+function arCrc(b){let T=arCrc.T;if(!T){T=arCrc.T=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0}}let c=~0;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return~c>>>0}
+/* USDZ: sıkıştırmasız ZIP; dosya içeriği 64 baytın katında başlar */
+function arUsdz(a,sc){const d=new TextEncoder().encode(arUsda(a,sc)),nm=new TextEncoder().encode('model.usda'),ex=(64-(30+nm.length+4)%64)%64+4,h=new DataView(new ArrayBuffer(30)),cd=new DataView(new ArrayBuffer(46)),e=new DataView(new ArrayBuffer(22)),cr=arCrc(d),X=new Uint8Array(ex);new DataView(X.buffer).setUint16(0,0x1986,true);new DataView(X.buffer).setUint16(2,ex-4,true);
+[[0,0x04034b50,4],[4,20],[12,0x21],[14,cr,4],[18,d.length,4],[22,d.length,4],[26,nm.length],[28,ex]].forEach(([o,v,n])=>n?h.setUint32(o,v,true):h.setUint16(o,v,true));
+[[0,0x02014b50,4],[4,20],[6,20],[14,0x21],[16,cr,4],[20,d.length,4],[24,d.length,4],[28,nm.length]].forEach(([o,v,n])=>n?cd.setUint32(o,v,true):cd.setUint16(o,v,true));const of=30+nm.length+ex+d.length;
+[[0,0x06054b50,4],[8,1],[10,1],[12,46+nm.length,4],[16,of,4]].forEach(([o,v,n])=>n?e.setUint32(o,v,true):e.setUint16(o,v,true));return new Blob([h,nm,X,d,cd,nm,e],{type:'model/vnd.usdz+zip'})}
+function arIos(a){const u=URL.createObjectURL(arUsdz(a,curScale())),l=document.createElement('a'),im=document.createElement('img');l.rel='ar';l.appendChild(im);l.href=u+'#allowsContentScaling=1';l.style.display='none';document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},60000)}
+async function arXr(a){const ui=document.createElement('div');ui.className='arui';ui.innerHTML='<p role="status">Telefonu masaya ya da yere doğru yavaşça gezdirin.</p><div><button type="button" data-s="0.67">Küçült</button><button type="button" data-s="1.5">Büyüt</button><button type="button" data-e>Kapat</button></div>';document.body.appendChild(ui);let R=null,ses=null;
+const end=()=>{if(R){R.setAnimationLoop(null);R.dispose();R.domElement.remove();R=null}ui.remove()};
+try{ses=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:ui}});ses.addEventListener('end',end);R=new THREE.WebGLRenderer({alpha:true,antialias:true});R.xr.enabled=true;R.xr.setReferenceSpaceType('local');const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(),m=new THREE.Group(),inn=new THREE.Group();
+sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,2.4));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(1,3,2);sc.add(dl);arParts(a).forEach(p=>{const mt=new THREE.MeshStandardMaterial({color:p.c,roughness:.65,side:THREE.DoubleSide});p.L.forEach(G=>inn.add(new THREE.Mesh(G,mt)))});const bx=new THREE.Box3().setFromObject(inn),c=bx.getCenter(new THREE.Vector3());inn.position.set(-c.x,-bx.min.y,-c.z);m.add(inn);m.scale.setScalar(1/curScale());m.visible=false;sc.add(m);
+const rt=new THREE.Mesh(new THREE.RingGeometry(.05,.06,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xe0532c}));rt.matrixAutoUpdate=false;rt.visible=false;sc.add(rt);await R.xr.setSession(ses);const vs=await ses.requestReferenceSpace('viewer'),hs=await ses.requestHitTestSource({space:vs});
+ses.addEventListener('select',()=>{if(rt.visible){m.position.setFromMatrixPosition(rt.matrix);m.visible=true;ui.firstChild.textContent='Taşımak için başka bir yere dokunun.'}});ui.addEventListener('beforexrselect',e=>{if(e.target.closest('button'))e.preventDefault()});ui.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)m.scale.multiplyScalar(+b.dataset.s);else ses.end()});
+R.setAnimationLoop((t,fr)=>{if(fr){const h=fr.getHitTestResults(hs)[0],p=h&&h.getPose(R.xr.getReferenceSpace());rt.visible=!!p;if(p){rt.matrix.fromArray(p.transform.matrix);if(!m.visible)ui.firstChild.textContent='Turuncu halkanın yerine koymak için dokunun.'}}R.render(sc,cam)})}
+catch(e){eLog('AR',e);if(ses)ses.end().catch(()=>{});end();dlgOpen('arD','<h3>Kamera görünümü açılamadı</h3><p>Kamera izni verilmemiş ya da cihaz bu özelliği desteklemiyor olabilir.</p><div class="mwb"><button type="button" class="go" data-x>Tamam</button></div>')}}
+{const b=$('#arBtn'),l=document.createElement('a').relList,ql=!!(l&&l.supports&&l.supports('ar'));if(ql)b.hidden=false;else if(navigator.xr&&navigator.xr.isSessionSupported)navigator.xr.isSessionSupported('immersive-ar').then(o=>{if(o)b.hidden=false}).catch(()=>{});
+b.addEventListener('click',()=>{const a=A[S.i];try{ql?arIos(a):arXr(a)}catch(e){eLog('AR',e)}})}
+window.__mhGame={arUsda,arUsdz,arXr,hkModel,hkPieces,hkPages,hkUnroll,HKA,mkLvl,gSfOpen,gContI,mdParse,mdUrl,bqMake,bqOpen,BQ,ctry,thumb,thumbDraw,FAV,LSF,gWn,gMT,gRkFire,gPyOf,gLoadPy,gLoadTxt,gCbStep,mkUI,mkPhoto,mkRows,mkTx,HDP,HDR,HDO,hdFix,hdPerf,gHgStreak,gHgSet,gTpEdit,gTpApply,gVib,gWake,gHvTut,gHvTutStart,qrMake,shEnc,shDec,shUrl,shIn,dsUndo,gOvOpen,gOvClose,gOvTick,gOvKey,gBigFx,gMsD,gMsCfg,gMsSim,gMsPhys,gMsRange,gMsOrbit,gMsAct,gMsSep,GMSP,GMSO,gAtlOpen,gAtlAct,gAtlHTML,gRkLd,gRkLZ,gMoonView,gRkMoonStars,gPgFin,gPgAct,gUpBuy,gPtBuy,gPtOn,gSkinOf,gPyOf,gLoadPy,gPyCycle,gPyPreset,gCbRack,gCbRackVis,gLobTick,gLobWant,GPT,GPTC,GUPC,GBMT,gLvl,gLvlXP,gNbStart,gNbPred,gNbFire,gNbSel,gNbLaunch,gNbStore,gNbRecover,gNbRepair,gNbClear,gNbHit,gNbPick,gNbAI,gUpM,gLvl,gPgGain,GNE,GNBT,GNBM,GBELT,GUPN,gBmStart,gBmDrop,gBmStep,gBmPred,gBmStars,gBmClear,GBM,gCbBomb,GEV,gCbPart,gCbPdTick,gPdTxt,gMusTick,GA,gPal,gUiApply,gSpdU,gAltU,gLg,gLgHTML,GACH,gAchCheck,gStarSum,gBkData,gBkParse,gBkRead,gBkApply,gBkExport,gFotoOpen,gFotoClose,gFotoAct,gFotoShot,gAtmos,gWind,GTOD,gGpDay,gGpNorm,gGpLayout,gBK,gGpPick,gHash,gRng,gAkTick,gAkStart,gTouch,gGndStep,gPsStart,gOnRw,gRwY,gLandStars,gGhAll,gGhKey,gGhInit,gGhDrop,gGhFin,gRpInit,gRpRec,gRpStart,gRpEnd,gRpSeek,gRpAct,gRpOk,gTTFin,gTTRes,gTTCmp,gTTOpen,gPerf,gResScale,gQualAuto,gRecInit,gRec,gRepHTML,gRepDraw,GKD,GPD,gKmBuild,gSetHTML,gTiltEv,gTiltCal,gPad,gBindKey,gSetPad,gPause,gResume,gShake,gFeel,eLog,gLoopErr,gErrRep,gErrCopy,gLost,gRestored,gTutStart,gTutTick,gHint,gTutShow,gDmgDir,gCbHit,gTrails,gVM,gMOk,gNxM,gOpenM,gMdStart,gMdStep,gMdIdle,gMdLogic,gMdCam,gMdHud,GXF,GRK,gRkStep,gShStep,gHvStep,gSfx,gSnd,gEng,GA,gTouchUI,gHangarHTML,gResultHTML,gPanClick,gKeys,gPanel,gCbFlare,gCbLeft,GWN,GCD,gHud,gFx,gMap,gCam,A,S,gSetPlane,gNext,gGround,GMIS,gFly,G,GM,GS,GW,GWD,gWorldBuild,gWorldTick,gStep,gPrep,gStart,gLayout,gTH,gStats,gOpen,gClose,gFinish};
 
 renderList();info();if(S.cmp.on){if(window.__cmp){window.__cmp.load();cmpUI()}else S.cmp.on=false}
 }
