@@ -1,6 +1,6 @@
 # Maket Hangarı (M WAR)
 
-Uçak, helikopter, uzay roketi ve savaş gemilerini 3B inceleyebileceğiniz, A4 kâğıttan maketini yapabileceğiniz ve oyunda uçurabileceğiniz bir web uygulaması. Tek sayfadır, sunucu gerektirmez ve ilk açılıştan sonra internetsiz de çalışır.
+Uçak, helikopter, uzay roketi ve savaş gemilerini 3B inceleyebileceğiniz, A4 kâğıttan maketini yapabileceğiniz ve oyunda uçurabileceğiniz bir web uygulaması. Sunucu gerektirmez ve ilk açılıştan sonra internetsiz de çalışır.
 
 **Aç:** https://ahmetafs.github.io/maket-hangari/
 
@@ -9,12 +9,13 @@ Uçak, helikopter, uzay roketi ve savaş gemilerini 3B inceleyebileceğiniz, A4 
 - **3B hangar:** modelleri döndürme, teknik çizim görünümü, gerçek oranlarla karşılaştırma
 - **Helikopterler:** T129 ATAK, T625 Gökbey, Black Hawk, Apache, Ka-52, Mi-24, Chinook, H145, UH-1H
 - **Kâğıt maket:** ölçekli A4 sayfalar, kesim ve montaj kılavuzu, PDF; uçaklar için origami
-- **Tasarım atölyesi:** kendi uçağını tasarlama ve test pistinde ölçme
-- **Oyun:** uçak, helikopter, dron, roket ve gemi görevleri; klavye, dokunmatik ve oyun kolu desteği
+- **Maket masam:** kesilen parçaları işaretleme, bitmiş maketlerin fotoğraf galerisi (yalnızca cihazda durur)
+- **Tasarım atölyesi:** kendi uçağını ve helikopterini tasarlama, geri al / yinele, bağlantı ya da QR kodla paylaşma
+- **Oyun:** uçak, helikopter, dron, roket ve gemi görevleri; klavye, dokunmatik ve oyun kolu desteği; helikopter öğreticisi ve her gün değişen helikopter görevi
 
 ## Telefonda
 
-Altta beş sekme vardır: Modeller, 3B, Bilgi, Maket, Uç. Tarayıcının "Ana ekrana ekle" seçeneğiyle uygulama gibi açılır. Oyunu telefonu yatay tutarak oynamak daha rahattır.
+Altta beş sekme vardır: Modeller, 3B, Bilgi, Maket, Uç. Üstteki "Ana ekrana ekle" düğmesiyle uygulama gibi kurulur. Dokunmatik düğmelerin yeri oyunun ayarlarından değiştirilebilir. Oyunu telefonu yatay tutarak oynamak daha rahattır.
 
 Helikopterde soldaki kol ileri götürür ve döndürür, sağdaki dikey kol yükseltip alçaltır; bırakınca helikopter irtifasını korur.
 
@@ -30,12 +31,13 @@ Sonra http://localhost:8765 adresini açın.
 
 | Dosya | İçerik |
 | --- | --- |
-| `index.html` | Uygulamanın tamamı (kütüphaneler gömülü) |
-| `sw.js` | Çevrimdışı önbellek. Her sürümde `mwar-v…` adını artırın |
+| `index.html` | Uygulamanın kendisi |
+| `lib/` | Kütüphaneler; baskı araçları gerektiğinde yüklenir |
+| `sw.js` | Çevrimdışı önbellek. Her sürümde buradaki `V` ile `index.html` içindeki `MWV` birlikte artırılır; `lib/` değişirse `L` de artırılır |
 | `manifest.webmanifest`, `icons/` | Ana ekrana ekleme bilgileri |
 
 ## Notlar
 
-Ölçüler açık kaynaklardan alınmıştır, gövde biçimleri yaklaşıktır. Modeller silahsız gösterilir; oyundaki görevler, silahlar ve performans değerleri kurgusaldır. Kayıtlar yalnızca kendi tarayıcınızda tutulur.
+Ölçüler açık kaynaklardan alınmıştır, gövde biçimleri yaklaşıktır. Modeller silahsız gösterilir; oyundaki görevler, silahlar ve performans değerleri kurgusaldır. Kayıtlar yalnızca kendi tarayıcınızda tutulur. Paylaşım bağlantısı tasarımı ve adını kendi içinde taşır; bağlantıyı alan herkes görür.
 
-Gömülü kütüphaneler: three.js, jsPDF, svg2pdf.js, html2canvas, polygon-clipping (MIT); Liberation Sans alt kümesi (SIL OFL 1.1).
+Kullanılan kütüphaneler: three.js, jsPDF, svg2pdf.js, html2canvas, polygon-clipping (MIT); Liberation Sans alt kümesi (SIL OFL 1.1).
