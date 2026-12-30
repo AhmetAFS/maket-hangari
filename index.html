@@ -1444,7 +1444,9 @@ mt:[[38.5,20,2,4,0,1.2,0,'Anten direği']]})}
 function HL(o){const R=o.S/2,d=Math.max(0,R-o.hb[0][0]),X=a=>[a[0]+d,...a.slice(1)],g={fus:o.fus.map(X),pr:[],tb:[]};
 if(o.can)g.can=o.can.map(X);if(o.hs)g.hs=o.hs.map(s=>s.map(X));if(o.vt)g.vt=o.vt.map(s=>s.map(X));
 if(o.pods)g.pods=o.pods.map(([y,s])=>({y,np:1,s:s.map(q=>[q[0]+d,q[1],q[2],q[3],q[4]||2.4])}));
-o.hb.forEach(([x,z,n,ph,z0])=>{g.pr.push([x+d,0,z,R,n,'z',ph||0]);g.tb.push([x+d,0,z0??z-1.1,x+d,0,z,.13,1])});
+o.hb.forEach(([x,z,n,ph,z0])=>{g.pr.push([x+d,0,z,R,n,'z',ph||0,0,.6]);/* rotor kaidesi: yan silüette gövdeye bağlı kalsın diye gövde üstünün içinden başlar */
+const F=o.fus,i=Math.max(1,F.findIndex(f=>f[0]>=x)),u=(x-F[i-1][0])/(F[i][0]-F[i-1][0]),top=F[i-1][2]+(F[i][2]-F[i-1][2])*u,cb=o.pc||1.5,ct=cb*.5;
+g.tb.push([x+d,0,z0??top-.3,x+d,0,z,.13,1]);if(z0==null)(g.vt=g.vt||[]).push([[x+d-cb*.5,0,top-.35,cb,.16],[x+d-ct*.5,0,z-.22,ct,.16]])});
 if(o.tr){const[x,z,r,n,off]=o.tr;g.pr.push([x+d,.009,z,r,n,'y',.4,off||.2])}
 const T1=(a,r,c)=>g.tb.push([a[0]+d,a[1],a[2],a[3]+d,a[4],a[5],r,1,1,c]);
 (o.wh||[]).forEach(([x,y,z,r])=>{const w=r*.32;T1([x,y?y-w:0,z,x,y?y+w:w,z],r,'glass')});(o.st||[]).forEach(s=>T1(s,s[6]||.07));
@@ -1476,7 +1478,7 @@ wh:[[3.2,1.05,-1.55,.33],[13.1,0,-.75,.2]],st:[[3.9,.5,-.6,3.2,.95,-1.55,.09],[1
 {id:'ka52',n:'Ka-52 Alligator',c:'Rusya',k:'hsal',r:'Eş eksenli rotorlu taarruz helikopteri',L:16,S:14.5,H:4.93,cr:2,w:10800,est:1,rt2:'coax',gm:{v:55,vz:10,tr:1.15,hp:135},nt:'Ölçüler Ka-50/52 ailesinden alındı. Üst üste iki rotor ters yönde döner; kuyruk rotoru yoktur.',g:HL({S:14.5,
 fus:[[0,.03,-.1,-.18,2],[.3,.45,.05,-.45,2.4],[1.1,.85,.45,-.75,2.8],[2.6,1,.8,-.9,3.2],[4.5,.95,.95,-.9,3.2],[6.5,.8,.86,-.75,3],[8,.55,.68,-.4,2.6],[10.5,.35,.52,-.05,2.4],[12.6,.2,.42,.1,2.2],[13.2,.06,.32,.2,2]],
 can:[[1,0,.42,.3],[1.6,.65,1,.4],[2.4,.82,1.35,.5],[3.2,.75,1.35,.7],[3.9,0,1,.9]],hs:[[[4.7,.9,.05,1.4,.12],[4.9,3.6,-.1,1,.12]],[[10.9,.3,.4,1.1,.1],[11.1,1.6,.4,.9,.1]]],vt:[FIN(0,.35,11,2,1.5,30,1.15,0,.1),FIN(1.6,-.05,11.1,1.1,.95,15,.8,0,.08)],
-pods:[[1.05,[[3.9,.2,1.05,.55],[4.3,.38,1.25,.4],[6.4,.38,1.25,.4],[7.4,.22,1.05,.55]]]],hb:[[4.9,1.95,3,0],[4.9,3.05,3,1.05,1.95]],
+pods:[[1.05,[[3.9,.2,1.05,.55],[4.3,.38,1.25,.4],[6.4,.38,1.25,.4],[7.4,.22,1.05,.55]]]],hb:[[4.9,1.95,3,0],[4.9,3.05,3,1.05,1.5]],
 wh:[[1.7,0,-1.4,.22],[5.6,1.3,-1.4,.34]],st:[[1.7,0,-.75,1.7,0,-1.4,.07],[5.4,.75,-.65,5.6,1.2,-1.4,.08]]})},
 {id:'mi24',n:'Mi-24V Hind',c:'Rusya',k:'hsal',r:'Asker taşıyabilen taarruz helikopteri',L:19.79,S:17.2,H:6.5,cr:3,w:12000,gm:{v:60,vz:8,tr:.75,hp:160},g:HL({S:17.2,
 fus:[[0,.03,-.2,-.28,2],[.3,.4,0,-.6,2.4],[1,.6,.3,-.9,2.8],[2.4,.75,.7,-1,3],[4,.85,1,-1.05,3.2],[7,.85,1,-1,3.2],[8.6,.65,.86,-.6,2.8],[10,.42,.72,-.1,2.5],[13,.28,.57,.12,2.3],[14.6,.08,.5,.28,2]],
@@ -1487,7 +1489,7 @@ wh:[[2.2,0,-1.75,.27],[6.7,1.4,-1.7,.42]],st:[[2.2,0,-.9,2.2,0,-1.75,.08],[6.9,.
 fus:[[0,.05,-.3,-.4,2],[.3,.7,.2,-.9,2.6],[1.1,1.1,1.1,-1.15,3.4],[2,1.25,1.5,-1.2,3.8],[3,1.28,1.45,-1.25,4],[11,1.28,1.45,-1.25,4],[13,1.2,1.45,-.7,3.6],[14.6,.9,1.4,.1,3],[15.5,.35,1.2,.65,2.4]],
 can:[[.35,0,.22,.15],[.8,.75,.82,.2],[1.3,1,1.26,.4],[1.9,.7,1.52,.9],[2.2,0,1.5,1.4]],
 pods:[[0,[[1,.18,1.5,1.2],[1.5,.48,2.15,1.2],[2.4,.48,2.05,1.2],[3.6,.16,1.6,1.3]]],[0,[[11.2,.15,1.6,1.3],[12.8,.5,3.3,1.2],[14.2,.5,3.45,1.1],[15.2,.16,2.9,1.1]]],[1.6,[[12.2,.2,2.1,1.6],[12.6,.4,2.3,1.4],[14.2,.4,2.3,1.4],[14.8,.22,2.1,1.62]]],[1.42,[[3,.08,-.65,-1.05],[3.6,.3,-.4,-1.2],[10.6,.3,-.4,-1.2],[11.3,.08,-.65,-1.05]]]],
-hb:[[1.9,2.65,3,0,1.9],[13.75,4,3,1.05,3.2]],wh:[[3.9,1.5,-1.65,.33],[10.9,1.6,-1.65,.33]],st:[[3.9,1.35,-1.05,3.9,1.4,-1.65,.09],[10.9,1.4,-1.05,10.9,1.5,-1.65,.09]]})},
+pc:2.4,hb:[[1.9,2.65,3,0],[13.75,4,3,1.05]],wh:[[3.9,1.5,-1.65,.33],[10.9,1.6,-1.65,.33]],st:[[3.9,1.35,-1.05,3.9,1.4,-1.65,.09],[10.9,1.4,-1.05,10.9,1.5,-1.65,.09]]})},
 {id:'h145',n:'H145',c:'Almanya / Fransa',k:'hgen',r:'Hava ambulansı ve polis helikopteri',L:13.54,S:10.8,H:3.45,cr:2,w:3800,est:1,gm:{v:50,vz:9,tr:1.1,hp:80},nt:'Beş palalı son sürümün rotoru; yükseklik önceki sürümden. Kuyruk rotoru yüzgecin içindedir.',g:HL({S:10.8,
 fus:[[0,.03,-.2,-.28,2],[.3,.45,.05,-.5,2.4],[1,.75,.55,-.8,2.8],[2,.85,.95,-.9,3.2],[4,.85,1,-.9,3.2],[5.5,.8,.95,-.75,3],[6.6,.4,.9,.02,2.6],[8,.26,.8,.3,2.3],[10.3,.2,.73,.36,2.2],[11,.06,.66,.42,2]],
 can:[[.35,0,.1,.02],[.9,.6,.66,.05],[1.6,.78,1,.3],[2.3,.7,1.1,.6],[2.8,0,1.02,.95]],hs:[[[9.4,.15,.55,.7,.1],[9.45,1.45,.55,.55,.1]]],vt:[FIN(0,.1,10.4,1.6,1.9,28,.75,0,.1),FIN(1.45,.3,9.4,.65,.7,20,.45,0,.07)],
@@ -1516,7 +1518,7 @@ if(g.inl)o.inl=g.inl.map(i=>[i[0]*sx,i[1]*sx,i[2]*sy,i[3]*sz,i[4]*sy,i[5]*sz,i[6
 if(g.nz)o.nz=g.nz.map(n=>[n[0]*sx,n[1]*sy,n[2]*sz,n[3]*sm,n[4]*sx,n[5]]);
 if(g.ms)o.ms=g.ms.map(m=>[m[0]*sx,m[1]*sy,m[2]*sz,m[3]*sx,m[4]*sm]);
 if(g.pods)o.pods=g.pods.map(p=>({y:p.y*sy,np:p.np,s:p.s.map(s=>[s[0]*sx,s[1]*sy,s[2]*sz,s[3]*sz,s[4]])}));
-if(g.pr)o.pr=g.pr.map(p=>[p[0]*sx,p[1]*sy,p[2]*sz,p[3]*sm,p[4],p[5],p[6],(p[7]||0)*sy]);
+if(g.pr)o.pr=g.pr.map(p=>[p[0]*sx,p[1]*sy,p[2]*sz,p[3]*sm,p[4],p[5],p[6],(p[7]||0)*sy,p[8]]);
 if(g.tb)o.tb=g.tb.map(t=>[t[0]*sx,t[1]*sy,t[2]*sz,t[3]*sx,t[4]*sy,t[5]*sz,t[6]*sm,t[7],t[8],t[9]]);
 if(g.mo)o.mo=g.mo.map(m=>[m[0]*sx,m[1]*sy,m[2]*sz,m[3]*sz,m[4]*sm]);
 if(g.bl)o.bl=g.bl.map(b=>[b[0]*sx,b[1]*sy,b[2]*sz,b[3]*sm]);return o}
@@ -1825,10 +1827,10 @@ const mir=y=>y>.01?[y,-y]:[y];
 const V3s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],V3a=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],V3m=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],V3d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V3c=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],V3n=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
 function fring(c,v,w,ra,rb,M){const r=[];for(let k=0;k<M;k++){const t=2*Math.PI*k/M,p=ra*Math.cos(t),q=rb*Math.sin(t);r.push([c[0]+v[0]*p+w[0]*q,c[1]+v[1]*p+w[1]*q,c[2]+v[2]*p+w[2]*q])}return r}
 function tubeG(p0,p1,r0,r1,M){const u=V3n(V3s(p1,p0));let v=Math.abs(u[2])>.95?[1,0,0]:[0,0,1];v=V3n(V3s(v,V3m(u,V3d(v,u))));const w=V3c(u,v);return[fring(p0,v,w,r0,r0,M),fring(p1,v,w,r1,r1,M)]}
-function propG(p,add){const[x,y,z,R,nb,ax,ph]=p,C=[x,y,z],A=ax==='z'?[0,0,1]:ax==='y'?[0,1,0]:[1,0,0],e1=ax==='x'?[0,1,0]:[1,0,0],e2=ax==='y'?[0,0,1]:ax==='z'?[0,1,0]:[0,0,1],hr=R*.09;
+function propG(p,add){const[x,y,z,R,nb,ax,ph,cw]=p,C=[x,y,z],A=ax==='z'?[0,0,1]:ax==='y'?[0,1,0]:[1,0,0],e1=ax==='x'?[0,1,0]:[1,0,0],e2=ax==='y'?[0,0,1]:ax==='z'?[0,1,0]:[0,0,1],hr=R*.09;
 add(tubeG(V3a(C,V3m(A,-R*.07)),V3a(C,V3m(A,R*.07)),hr,hr*.7,16),'noz');
 for(let i=0;i<nb;i++){const t=(ph||0)+2*Math.PI*i/nb,d=V3a(V3m(e1,Math.cos(t)),V3m(e2,Math.sin(t))),tg=V3c(A,d),rs=[];
-[[hr*.8,.15,.44],[R*.55,.13,.32],[R,.07,.18]].forEach(([r,c,b])=>{const cd=V3n(V3a(V3m(tg,Math.cos(b)),V3m(A,Math.sin(b)))),td=V3c(d,cd);rs.push(fring(V3a(C,V3m(d,r)),cd,td,c*R/2,.012*R,12))});add(rs,'noz')}}
+[[hr*.8,.15,.44],[R*.55,.13,.32],[R,.07,.18]].forEach(([r,c,b])=>{const cd=V3n(V3a(V3m(tg,Math.cos(b)),V3m(A,Math.sin(b)))),td=V3c(d,cd);rs.push(fring(V3a(C,V3m(d,r)),cd,td,c*R/2*(cw||1),.012*R,12))});add(rs,'noz')}}
 function shipRing(s,uw){const[x,,zt,zb0,n,hwl,hwd]=s,wet=zb0<0,zb=uw?zb0:Math.max(0,zb0),hb=wet?hwl:0,z0=wet?0:zb0,e=2/(n||3),r=[];
 for(let k=0;k<20;k++){const a=Math.PI*k/20,c=Math.cos(a),sn=Math.sin(a);r.push(wet?[x,hwl*Math.sign(c)*Math.pow(Math.abs(c),e),Math.min(0,zb)*Math.pow(sn,e)]:[x,0,z0])}
 const side=(t,sg)=>{const f=hwd>hb?Math.pow(t,1.5):t;return[x,sg*(hb+(hwd-hb)*f),z0+(zt-z0)*t]};
@@ -1856,7 +1858,7 @@ BTAG='ms';(g.ms||[]).forEach(m=>mir(m[1]).forEach(y=>{const[x,,z,len,r]=m;add([[
 BTAG='tb';(g.tb||[]).filter(t=>!t[8]||S.gear).forEach(t=>(t[1]>.01||t[4]>.01?[1,-1]:[1]).forEach(sg=>add(tubeG([t[0],sg*t[1],t[2]],[t[3],sg*t[4],t[5]],t[6],t[6],16),a.ty==='roket'?'noz':t[9]||'body')));
 BTAG='mo';(g.mo||[]).forEach(m=>mir(m[1]).forEach(y=>add(tubeG([m[0],y,m[2]],[m[0],y,m[3]],m[4],m[4],20),'noz')));
 BTAG='bl';(g.bl||[]).forEach(b=>mir(b[1]).forEach(y=>{const rs=[];for(let i=0;i<=10;i++){const th=Math.PI*i/10,rr=Math.max(1e-4,b[3]*Math.sin(th));rs.push(ring(b[0]-b[3]*Math.cos(th),y,rr,b[2]+rr,b[2]-rr,b[2],2,20))}add(rs,'glass')}));
-BTAG='pr';(g.pr||[]).forEach(p=>mir(p[1]).forEach(y=>propG([p[0],y+(p[7]||0),p[2],p[3],p[4],p[5],y<0?-(p[6]||0):(p[6]||0)],add)));
+BTAG='pr';(g.pr||[]).forEach(p=>mir(p[1]).forEach(y=>propG([p[0],y+(p[7]||0),p[2],p[3],p[4],p[5],y<0?-(p[6]||0):(p[6]||0),p[8]],add)));
 const ex=bare?null:exData(a);BTAG='tank';
 if(ex&&S.tanks)ex.tanks.forEach(t=>mir(t.y).forEach(y=>{add(TKP.map(([u,f])=>{const x=t.x0+u*t.Lt,r=Math.max(1e-4,f*t.D/2);return ring(x,y,r,t.zc+r,t.zc-r,t.zc,2,24)}),'body');const pc=Math.max(.05,t.px1-t.px0);add(airfoil([[t.px0,y,t.zlo+.03,pc,.12],[t.px0+.04*pc,y,t.zc+.42*t.D,pc*.94,.12]],false),'body')}));
 if(ex&&S.gear){BTAG='gear';const G=ex.gear,wl=(x,y,z,r)=>{const w=r*.55;add(tubeG([x,y-w/2,z],[x,y+w/2,z],r,r,22),'glass');add(tubeG([x,y-w*.56,z],[x,y+w*.56,z],r*.42,r*.42,14),'noz')},
@@ -1879,10 +1881,11 @@ edges.forEach(e=>e.visible=S.edge);dirty=1}
 function applyStyle(){meshes.forEach(m=>m.material=S.style==='line'?MAT.line[m.userData.k]:(m.userData.pm||MAT.shade[m.userData.k]));dirty=1}
 
 let dirty=1,W=1,H=1;
-function size(){const r=view.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);R.setSize(W,H,false);pc.aspect=W/H;pc.updateProjectionMatrix();dirty=1}
+function size(){const r=view.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);R.setSize(W,H,false);pc.aspect=W/H;pc.fov=2*Math.atan(vTan())/DEG;pc.updateProjectionMatrix();dirty=1}
+/* yarım dikey açının tanjantı; ekran dikse genişliğe göre açılır */function vTan(){return Math.tan(15*DEG)/Math.min(1,W/H*1.12)}
 new ResizeObserver(size).observe(view);
 function cam(){const c=S.ortho?oc:pc,p=[S.r*Math.sin(S.ph)*Math.sin(S.th),S.r*Math.cos(S.ph),S.r*Math.sin(S.ph)*Math.cos(S.th)];c.position.set(...p);c.up.set(0,1,0);c.lookAt(0,0,0);
-if(S.ortho){const h=S.r*Math.tan(15*DEG);oc.left=-h*W/H;oc.right=h*W/H;oc.top=h;oc.bottom=-h;oc.updateProjectionMatrix()}return c}
+if(S.ortho){const h=S.r*vTan();oc.left=-h*W/H;oc.right=h*W/H;oc.top=h;oc.bottom=-h;oc.updateProjectionMatrix()}return c}
 function frame(){if(S.auto){S.th+=.004;dirty=1}if(dirty){R.render(scene,cam());if(S.cmp.on&&CMP.G)cmpLabels();dirty=0}requestAnimationFrame(frame)}
 
 const VIEWS={persp:[-2.35,1.05],top:[0,.0008],bottom:[0,Math.PI-.0008],side:[0,Math.PI/2],front:[-Math.PI/2,Math.PI/2],back:[Math.PI/2,Math.PI/2]};
@@ -1909,7 +1912,7 @@ window.__snap=(view,mmW,mmH,eW,eH)=>{
 const dpi=Math.min(200,3800/(Math.max(mmW,mmH)/25.4)),pw=Math.round(mmW/25.4*dpi),ph=Math.round(mmH/25.4*dpi);
 const st=S.style,gv=grid.visible,ev=edges[0]&&edges[0].visible,mp=model.position.clone();let rot=0;S.style='line';applyStyle();grid.visible=false;edges.forEach(x=>x.visible=true);
 R.setPixelRatio(1);R.setSize(pw,ph,false);R.setClearColor(0xffffff,1);let c;
-if(view==='snap'){c=pc;pc.aspect=pw/ph;pc.updateProjectionMatrix();const p=[S.r*Math.sin(S.ph)*Math.sin(S.th),S.r*Math.cos(S.ph),S.r*Math.sin(S.ph)*Math.cos(S.th)];pc.position.set(...p);pc.lookAt(0,0,0)}
+if(view==='snap'){c=pc;pc.aspect=pw/ph;pc.fov=30;pc.updateProjectionMatrix();const p=[S.r*Math.sin(S.ph)*Math.sin(S.th),S.r*Math.cos(S.ph),S.r*Math.sin(S.ph)*Math.cos(S.th)];pc.position.set(...p);pc.lookAt(0,0,0)}
 else{const hw=eW*K/2,hh=eH*K/2;if(inner.rotation.z){inner.rotation.z=0;model.position.copy(BX0.getCenter(new THREE.Vector3())).multiplyScalar(-K);model.updateMatrixWorld(true);rot=1}
 c=new THREE.OrthographicCamera(-hw,hw,hh,-hh,.1,200);
 if(view==='top'){c.position.set(0,60,0);c.up.set(0,0,-1)}else if(view==='topr'){c.position.set(0,60,0);c.up.set(-1,0,0)}else if(view==='side'){c.position.set(0,0,60);c.up.set(0,1,0)}else{c.position.set(-60,0,0);c.up.set(0,1,0)}c.lookAt(0,0,0)}
@@ -3376,7 +3379,7 @@ cmpMsg(ms.length<cmpMaxN()?`Listeden model seçerek ekleyin ya da çıkarın (en
 else{const a=A[S.i];if(a){$('#vn').textContent=a.n;$('#vs').textContent=a.c+' · '+a.r}}
 cmpMark()}
 function cmpPanel(ms){const m=v=>v?nf(v,v<2?2:1)+' m':null,R=a=>[[a.ty==='roket'?'Yükseklik':a.ty==='gemi'?'Boy':'Uzunluk',m(a.L)],[a.ty==='gemi'?(a.BW&&a.BW>a.B+.5?'Uçuş güvertesi genişliği':'Genişlik'):a.ty==='roket'?'Gövde çapı':a.mr?'Genişlik':a.hel?'Rotor çapı':'Kanat açıklığı',a.ty==='gemi'?m(a.BW&&a.BW>a.B+.5?a.BW:a.B):a.ty==='roket'?m(a.D):m(a.S)],[a.ty==='ucak'?'Yükseklik':null,a.ty==='ucak'?m(a.H):null],[a.ty==='gemi'?'Deplasman':a.ty==='roket'?'Kalkış kütlesi':a.w?(a.wl||'Azami kalkış ağırlığı'):null,a.ty==='gemi'?(a.disp||null):a.ty==='roket'?(a.m0||null):a.w?(a.w<1?nf(a.w*1000,0)+' g':nf(a.w,a.w<10?1:0)+' kg'):null]].filter(r=>r[0]&&r[1]);
-$('#cmpBody').innerHTML=ms.length?`<div class="cml">${ms.map(a=>`<div class="cmi"><b>${esc(a.n)}</b><span class="cty">${esc(({ucak:'Uçak',roket:'Roket',gemi:'Gemi'})[a.ty]+' · '+(KN[a.k]||'')+' · '+a.c)}</span><dl>${R(a).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`).join('')}</div>
+$('#cmpBody').innerHTML=ms.length?`<div class="cml">${ms.map(a=>`<div class="cmi"><b>${esc(a.n)}</b><span class="cty">${esc((a.heli?'Helikopter':({ucak:'Uçak',roket:'Roket',gemi:'Gemi'})[a.ty])+' · '+(KN[a.k]||'')+' · '+a.c)}</span><dl>${R(a).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`).join('')}</div>
 <p class="tip">Değerler modellerin teknik bilgi kartlarındaki değerlerdir. Sahnede herkes aynı ölçekte ve aynı zeminde durur; gemiler su hattında, roketler dik, uçaklar tekerlekleri üstündedir. 1,8 m’lik insan figürü boyut fikri verir.</p>
 <h4 class="ch4">Ortak ölçek</h4><p class="tip" style="margin-top:0">Hepsini aynı ölçekte basmak için seçili modellerin tüm parçalarının A4’e sığdığı en büyük ölçeği bulur.</p>
 <button class="go2" id="cScale">Ortak ölçeği bul</button><div id="cRes" class="cres" aria-live="polite"></div>`:'<p class="tip">Listeden en az bir model seçin.</p>';
@@ -3779,7 +3782,7 @@ function gMerge(parts){let n=0;const gs=parts.map(p=>{let g=p.g.index?p.g.toNonI
 const pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),c=new THREE.Color();let o=0;
 gs.forEach((g,k)=>{const p=g.attributes.position,nm=g.attributes.normal;c.set(parts[k].c);for(let i=0;i<p.count;i++){pos[o*3]=p.getX(i);pos[o*3+1]=p.getY(i);pos[o*3+2]=p.getZ(i);nor[o*3]=nm.getX(i);nor[o*3+1]=nm.getY(i);nor[o*3+2]=nm.getZ(i);col[o*3]=c.r;col[o*3+1]=c.g;col[o*3+2]=c.b;o++}g.dispose()});
 const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('color',new THREE.BufferAttribute(col,3));G.computeBoundingSphere();return G}
-const gM4=(x,y,z,sx,sy,sz,ry,rx)=>{const m=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,0));return m.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(sx,sy==null?sx:sy,sz==null?sx:sz))};
+const gM4=(x,y,z,sx=1,sy,sz,ry,rx)=>{const m=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,0));return m.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(sx,sy==null?sx:sy,sz==null?sx:sz))};
 function gJit(g,a,seed){g=g.index?g.toNonIndexed():g;const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.round(x*97)*7+Math.round(y*89)*13+Math.round(z*83)*17+seed;p.setXYZ(i,x*(1+a*(gHs(k,1)-.5)),y*(1+a*(gHs(k,2)-.5)),z*(1+a*(gHs(k,3)-.5)))}return g}
 /* çatı: üçgen prizma, taban 1x1, yükseklik 1 */
 function gPrism(){const v=[-.5,0,-.5,.5,0,-.5,0,1,-.5, .5,0,.5,-.5,0,.5,0,1,.5, -.5,0,-.5,0,1,-.5,0,1,.5, -.5,0,-.5,0,1,.5,-.5,0,.5, .5,0,-.5,.5,0,.5,0,1,.5, .5,0,-.5,0,1,.5,0,1,-.5];for(let i=0;i<v.length;i+=9)for(let k=0;k<3;k++){const t=v[i+3+k];v[i+3+k]=v[i+6+k];v[i+6+k]=t}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}
@@ -3975,7 +3978,7 @@ GM.mc=$('#gMap').getContext('2d');gBind();GM.ok=true;return true}
 function gSetPlane(a){gCbRackClr();if(G.bmR){G.bmR.forEach(o=>{if(o.parent)o.parent.remove(o)});G.bmR=null}G.a=a;G.vm=gVM(a)||'ucak';if(GM.pl){GM.sc.remove(GM.pl);GM.pl.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!(o.material.userData&&o.material.userData.pmc))o.material.dispose()})}
 const PS=paintOf(a),C={body:PS.b||'#9aa1a7',glass:PS.glass||'#2f3b47',noz:PS.noz||'#5f6368',dark:'#151515'},M={};for(const k in C)M[k]=new THREE.MeshLambertMaterial({color:new THREE.Color(C[k])});
 GM.rkCut=GM.rkCut||new THREE.Plane(new THREE.Vector3(0,1,0),1e7);if(G.vm==='roket')for(const k in M)M[k].clippingPlanes=[GM.rkCut];
-const inn=new THREE.Group();for(const[Gm,k]of build(a,1)){let mt=M[k]||M.body;if(G.vm==='roket'||G.vm==='gemi'){const pm=paintMat(a,PS,Gm.userData.tag||'',k);if(pm){if(G.vm==='roket')mt=gRkMat(pm);else{pm.userData.pmc=1;mt=pm}}}const ms=new THREE.Mesh(Gm,mt);ms.userData.tag=Gm.userData.tag||'';ms.userData.k=k;inn.add(ms)}const bb=new THREE.Box3().setFromObject(inn),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+const inn=new THREE.Group();for(const[Gm,k]of build(a,1)){let mt=M[k]||M.body;if(G.vm==='roket'||G.vm==='gemi'){const pm=paintMat(a,PS,Gm.userData.tag||'',k);if(pm){if(G.vm==='roket')mt=gRkMat(pm);else{pm.userData.pmc=1;mt=pm}}}const ms=new THREE.Mesh(Gm,mt);ms.userData.tag=Gm.userData.tag||'';ms.userData.k=k;inn.add(ms)}gHeRotor(a,inn);const bb=new THREE.Box3().setFromObject(inn),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
 const wr=new THREE.Group();wr.add(inn);if(G.vm==='roket'){inn.position.set(-bb.max.x,-c.y,-c.z);wr.rotation.set(0,0,-Math.PI/2)}else if(G.vm==='gemi'){inn.position.set(-c.x,0,-c.z);wr.rotation.y=-Math.PI/2}else{inn.position.set(-c.x,-c.y,-c.z);wr.rotation.y=-Math.PI/2}GM.pl=new THREE.Group();GM.pl.add(wr);GM.sc.add(GM.pl);GM.pl.traverse(o=>{if(o.isMesh)o.castShadow=!!GW.sh});
 const st=G.st=gMdStats(a),P=G.P={vmax:50+1.15*st.hz,pr:(35+.5*st.tr)*DEG,rr:(80+1.4*st.rl)*DEG,yr:22*DEG,kt:1.5+1.0*st.tr/100,tau:.1+.22*st.dn/100};P.vmin=.33*P.vmax;
 G.nose=sz.x/2;G.ph=sz.y;G.span=sz.z;G.clr=sz.y*.5+1;const big=Math.max(sz.x,sz.z);G.cd=1.7*big+9;G.ch=.35*big+3.5;if(G.vm!=='ucak')gMdSet(a,sz,bb)}
@@ -4160,7 +4163,7 @@ const gBq=(ty,f,Q)=>{const b=GA.c.createBiquadFilter();b.type=ty;b.frequency.val
 const gGn=v=>{const g=GA.c.createGain();g.gain.value=v||0;return g};
 const gOsc=(ty,f)=>{const o=GA.c.createOscillator();o.type=ty;o.frequency.value=f;o.start();return o};
 /* aracın türüne göre motor sesi: jet, pervane, elektrikli dron, roket, gemi */
-function gEngKind(a){if(!a)return'jet';if(a.ty==='roket')return'rk';if(a.ty==='gemi')return'sh';if(a.hel||a.k==='dron'&&!(a.g&&(a.g.nz||[]).length)&&(a.w||9)<25)return'el';return(a.g&&(a.g.nz||[]).length)?'jet':'prop'}
+function gEngKind(a){if(!a)return'jet';if(a.ty==='roket')return'rk';if(a.ty==='gemi')return'sh';if(a.heli)return'prop';if(a.hel||a.k==='dron'&&!(a.g&&(a.g.nz||[]).length)&&(a.w||9)<25)return'el';return(a.g&&(a.g.nz||[]).length)?'jet':'prop'}
 function gEngBuild(k){const E={k,n:[]},keep=x=>{E.n.push(x);return x},ebus=GA.ebus;
 /* rüzgâr sesi bütün araçlarda */
 E.wf=keep(gBq('bandpass',600,.7));E.wg=keep(gGn());keep(gLoopSrc(GA.nb)).connect(E.wf).connect(E.wg).connect(ebus);
@@ -4172,7 +4175,7 @@ else if(k==='prop'||k==='el'){const el=k==='el';E.p1=keep(gOsc('sawtooth',el?240
 const sh=keep(GA.c.createWaveShaper()),cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/127.5-1;cv[i]=Math.tanh(2.2*x)}sh.curve=cv;
 E.pf=keep(gBq(el?'bandpass':'lowpass',el?900:900,el?1.2:.8));E.pg=keep(gGn());const mix=keep(gGn(.33));[E.p1,E.p2,E.p3].forEach(o=>o.connect(mix));mix.connect(sh).connect(E.pf);
 /* pervane kanat geçişi: genlik dalgalanması */
-E.am=keep(gGn(1));E.lfo=keep(gOsc('sine',el?55:24));E.lfg=keep(gGn(el?.18:.35));E.lfo.connect(E.lfg).connect(E.am.gain);E.pf.connect(E.am).connect(E.pg).connect(ebus);
+E.am=keep(gGn(1));E.lfo=keep(gOsc('sine',el?55:24));E.lfg=keep(gGn(el?.18:G.a&&G.a.heli?.62:.35));E.lfo.connect(E.lfg).connect(E.am.gain);E.pf.connect(E.am).connect(E.pg).connect(ebus);
 E.rf=keep(gBq('lowpass',el?600:240,.7));E.rg=keep(gGn());keep(gLoopSrc(el?GA.pb:GA.bb)).connect(E.rf).connect(E.rg).connect(ebus)}
 else if(k==='rk'){E.rf=keep(gBq('lowpass',260,.7));E.rg=keep(gGn());keep(gLoopSrc(GA.bb)).connect(E.rf).connect(E.rg).connect(ebus);
 E.of=keep(gBq('bandpass',800,.6));E.og=keep(gGn());keep(gLoopSrc(GA.pb)).connect(E.of).connect(E.og).connect(ebus);
@@ -4194,7 +4197,7 @@ T(GA.ecab.frequency,S.in?900:16000,.2);
 T(E.wf.frequency,350+1100*sp,.2);T(E.wg.gain,(E.k==='sh'?.02:E.k==='rk'?.25*S.air:.03)*sp*sp*(S.in?.4:1),.25);
 if(E.k==='jet'){T(E.rf.frequency,120+260*th);T(E.rg.gain,.12+.28*th);T(E.of.frequency,450+1300*th);T(E.og.gain,.04+.16*th*th);
 const n2=1050+1500*th;T(E.w1.frequency,n2,.4);T(E.w2.frequency,n2*1.506,.4);T(E.wn.gain,.006+.012*th,.4);const ab=th>.92?(th-.92)/.08:0;T(E.ag.gain,ab*(.16+.08*Math.random()),.03);T(E.af.frequency,700+500*Math.random(),.03)}
-else if(E.k==='prop'||E.k==='el'){const el=E.k==='el',f=el?180+300*th:52+46*th;T(E.p1.frequency,f,.25);T(E.p2.frequency,el?f*1.03:f*2,.25);T(E.p3.frequency,el?f*.97:f*.5,.25);T(E.lfo.frequency,el?f*.25:f*.5,.25);
+else if(E.k==='prop'||E.k==='el'){const el=E.k==='el',f=el?180+300*th:52+46*th;T(E.p1.frequency,f,.25);T(E.p2.frequency,el?f*1.03:f*2,.25);T(E.p3.frequency,el?f*.97:f*.5,.25);T(E.lfo.frequency,G.a&&G.a.heli?11+5*th:el?f*.25:f*.5,.25);
 T(E.pf.frequency,el?700+900*th:500+900*th);T(E.pg.gain,(el?.05:.09)+(el?.08:.12)*th);T(E.rg.gain,(el?.01:.06)+.06*th)}
 else if(E.k==='rk'){const a=S.air,v=th;T(E.rg.gain,v*(.16+.34*a)+.0,.08);T(E.rf.frequency,140+200*v);T(E.og.gain,v*(.06+.16*a)*(.6+.8*Math.random()),.02);T(E.of.frequency,500+700*Math.random(),.02);T(E.hg.gain,v*.03*a,.1)}
 else if(E.k==='sh'){const v=th;T(E.d1.frequency,36+26*v,.6);T(E.d2.frequency,(36+26*v)*1.507,.6);T(E.dg.gain,.05+.09*v,.4);T(E.rg.gain,.05+.05*v,.4);
@@ -4237,7 +4240,7 @@ function gCbBeep(f,L,v){if(!GA.c||GA.c.state!=='running')return;try{gTone(GA.c.c
    İtki, yakıt, hız ve silah değerleri oyun içindir; gerçek performans değildir. */
 function gVM(a){if(!a)return null;if(a.ty==='gemi')return'gemi';if(a.ty==='roket')return'roket';if(a.ty!=='ucak')return null;if(gFly(a))return'ucak';return(a.hel||a.mr)?'hover':null}
 function gDroneLike(a){return!!a&&(a.k==='dron'||a.k==='iha'||a.k==='mius')}
-function gMOk(a,m){const v=gVM(a);if(!v||!m)return false;if(v==='roket')return m.g==='rk'||m.g==='ay';if(v==='gemi')return m.g==='gm'||(m.g==='nb'||m.g==='nt');if(v==='hover')return m.id==='serbest'||(m.g==='dr'&&!m.fw);return m.g==='tr'||m.g==='bm'||m.g==='cb'||m.g==='tt'||m.g==='ps'||m.g==='ak'||m.g==='gp'||(m.g==='dr'&&gDroneLike(a))}
+function gMOk(a,m){const v=gVM(a);if(!v||!m)return false;if(v==='roket')return m.g==='rk'||m.g==='ay';if(v==='gemi')return m.g==='gm'||(m.g==='nb'||m.g==='nt');if(v==='hover')return m.id==='serbest'||(a.heli?m.g==='he':m.g==='dr'&&!m.fw);return m.g==='tr'||m.g==='bm'||m.g==='cb'||m.g==='tt'||m.g==='ps'||m.g==='ak'||m.g==='gp'||(m.g==='dr'&&gDroneLike(a))}
 function gNxM(){const m=G.m;for(let j=G.mi+1;j<GMIS.length;j++){const x=GMIS[j];if(x.g===m.g&&x.k!=='free'&&gMOk(G.a,x))return gOpenM(j)?j:-1}return -1}
 GMIS.forEach(m=>{if(!m.g)m.g=m.cb?'cb':'tr'});
 GMIS.push(
@@ -4257,6 +4260,77 @@ GMIS.push(
 {id:'g3',g:'gm',k:'md',md:'sh',sh:'A',n:'Hava savunması',d:'Gemiye alçaktan yaklaşan gemisavar füzelerini yakın savunma topu ve hava savunma füzeleriyle düşürün.'},
 {id:'g4',g:'gm',k:'md',md:'sh',sh:'S',n:'Kurtarma',d:'Denizdeki dört can salına yanaşıp kazazedeleri alın. Salın yanında hızınız 6 knotun altında olmalı.'});
 
+/* ================= v18: helikopter görevleri =================
+   Büyük helikopterler dronlarla aynı 'hover' uçuşunu kullanır; hız, atalet, menzil ve iniş sınırları farklıdır.
+   Görevler silahsızdır: iniş turu, arama kurtarma, orman yangını, yük taşıma. Değerler oyun içindir. */
+GMIS.push(
+{id:'he1',g:'he',k:'md',md:'tur',n:'İniş turu',d:'Pistten kalkın, altı halkadan sırayla geçin ve H işaretli piste yumuşak inin. Yaklaşırken önce yavaşlayın, sonra alçalın.'},
+{id:'he2',g:'he',k:'md',md:'kurtar',n:'Arama kurtarma',d:'Gölde, dağda ve denizde birer kazazede bekliyor. Üstlerinde alçak ve yavaş asılı kalın: vinç kendiliğinden çalışır. Üçünü de alıp piste dönün.'},
+{id:'he3',g:'he',k:'md',md:'yangin',n:'Orman yangını',d:'Gölün üstünde alçalıp kovayı doldurun, alevlerin üstünde Su bırak düğmesine basın. Kova iki atımlıktır; bütün alevleri söndürün.'},
+{id:'he4',g:'he',k:'md',md:'yuk',n:'Yük taşıma',d:'Pistteki sandığı kancayla alıp iki köye götürün. Yer işaretinin üstünde alçalıp yavaşlayın ve Bırak düğmesine basın. Her sandık için piste dönün.'});
+const gHeWet=(x,z)=>gTH(x,z)<0;
+function gHePad(){const o=G.hv.home,c=GM.hePad||(GM.hePad=gMerge([{g:new THREE.CylinderGeometry(13,13.6,.5,40),m:gM4(0,-.1,0),c:0x4b5157},{g:new THREE.TorusGeometry(11.2,.45,6,48),m:gM4(0,.15,0,1,1,.15,0,Math.PI/2),c:0xf2f2ec},
+{g:new THREE.BoxGeometry(1.3,.1,9),m:gM4(-2.9,.16,0),c:0xf2f2ec},{g:new THREE.BoxGeometry(1.3,.1,9),m:gM4(2.9,.16,0),c:0xf2f2ec},{g:new THREE.BoxGeometry(5,.1,1.3),m:gM4(0,.16,0),c:0xf2f2ec}]));
+const m=new THREE.Mesh(c,GM.cbVM);m.position.copy(o);m.position.y+=.05;GM.cbg.add(m)}
+function gHeFlat(x,z){let a=1e9,b=-1e9;for(let i=0;i<8;i++){const h=gGround(x+14*Math.cos(i*.785),z+14*Math.sin(i*.785));a=Math.min(a,h);b=Math.max(b,h)}return b-a}
+function gHePrep(m){const h=gHvHome(),L=G.mdL={home:h,P:[]},vm=G.P.vmax,D=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pt=(x,z,n)=>({x,z,y:gGround(x,z),n});G.lim=900;
+/* gölün en derin noktası: kova oradan dolar */
+let lk=null,ld=0;for(let x=-1700;x<=100;x+=50)for(let z=-1100;z<=600;z+=50){const q=gTH(x,z);if(q<ld){ld=q;lk=pt(x,z,'Göl')}}L.lake=lk||pt(-850,-250,'Göl');
+if(m.md==='tur'){for(let i=0;i<6;i++){const a=Math.PI*.95-i*Math.PI*1.72/5,x=h.x+300+520*Math.cos(a),z=h.z-120-430*Math.sin(a);L.P.push({x,z,y:gGround(x,z)+45+25*Math.sin(i*1.1),n:(i+1)+'. halka'})}
+let d=0,p=h;L.P.forEach(q=>{d+=D(p,q);p=q});G.par=(d+D(p,h))/(.42*vm)+35}
+else if(m.md==='kurtar'){let b=null,bs=-1e9;for(let t=0;t<400;t++){const x=-2600+3600*gHs(t,611),z=-2400+3300*gHs(t,613),y=gGround(x,z);if(y<110||D({x,z},h)>3600||gHeWet(x,z))continue;const s=-gHeFlat(x,z)*8-Math.abs(y-190)*.05;if(s>bs){bs=s;b=pt(x,z,'Dağcı')}}
+let sx=0;for(let x=1500;x<5200;x+=60)if(gTH(x,900)<-2&&gTH(x+120,900)<-2){sx=x+160;break}
+L.P=[{...L.lake,n:'Göldeki sal',k:'sal'}];if(b)L.P.push({...b,k:'insan'});if(sx)L.P.push({...pt(sx,900,'Denizdeki sal'),k:'sal'});G.par=(gGreedyP(h,L.P)+D(h,L.P[L.P.length-1]))/(.5*vm)+18*L.P.length+15}
+else if(m.md==='yangin'){for(let t=0;t<900&&L.P.length<4;t++){const a=gHs(t,621)*6.283,r=750+850*gHs(t,623),x=L.lake.x+r*Math.cos(a),z=L.lake.z+r*Math.sin(a),y=gGround(x,z);if(y<8||y>230||x>1700||gHeWet(x,z)||gHeFlat(x,z)>7||Math.abs(x)<330&&z>700||GWD.vil.some(v=>Math.hypot(v.x-x,v.z-z)<v.r+120)||L.P.some(q=>D(q,{x,z})<330))continue;L.P.push(pt(x,z,'Yangın'))}
+let d=D(h,L.lake);L.P.forEach(q=>d+=D(q,L.lake)*1.6);G.par=d/(.45*vm)+14*L.P.length}
+else{const V=GWD.vil[0],W=GWD.vil[1];L.P=[pt(V.x-V.r-40,V.z+20,'Vadi köyü'),pt(W.x+W.r+45,W.z+30,'Dağ köyü')];G.par=(2*D(h,L.P[0])+D(h,L.P[1]))/(.45*vm)+40}
+G.par=Math.round(G.par)}
+function gHeStart(M){const m=M.m,L=G.mdL,mk=(g,o)=>new THREE.Mesh(g,new THREE.MeshBasicMaterial(o));gHePad();M.nf=m.md==='tur'||m.md==='kurtar';M.fl=m.md==='yangin'?'Su bırak':'Bırak';M.nx=new THREE.Vector3();M.home=G.hv.home;M.w=0;M.ld=0;
+M.T=L.P.map((q,i)=>({n:q.n,p:new THREE.Vector3(q.x,q.y,q.z),ok:0,k:q.k,i,st:i*.05}));
+if(m.md==='tur'){const g=GM.heRg||(GM.heRg=new THREE.TorusGeometry(15,1.1,8,36));M.T.forEach((t,i)=>{const a=i?M.T[i-1].p:M.home,b=(M.T[i+1]||{p:M.home}).p;t.o=mk(g,{color:0xffb35c});t.o.position.copy(t.p);t.o.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);GM.cbg.add(t.o)});M.msg='Yükselin ve halkaları sırayla geçin'}
+else if(m.md==='kurtar'){M.T.forEach(t=>{t.o=gDrObj(t.k,t.p.x,t.p.y,t.p.z,t.i,t.k==='insan'?1.5:1.6)});M.msg='Turuncu dumana doğru uçun'}
+else if(m.md==='yangin'){const g=GM.heFl||(GM.heFl=new THREE.ConeGeometry(3.2,9,7));M.T.forEach(t=>{t.hp=GS.d==='zor'?3:GS.d==='orta'?2:1;t.fl=[0,1,2,3,4].map(i=>{const o=mk(g,{color:i%2?0xff7a1a:0xffc03a,transparent:true,opacity:.85}),x=t.p.x+(i?7*Math.cos(i*1.57):0),z=t.p.z+(i?7*Math.sin(i*1.57):0);o.position.set(x,gGround(x,z)+3.5,z);GM.cbg.add(o);return o})});M.msg='Önce gölde kovayı doldurun'}
+else{M.T.forEach(t=>{const o=mk(new THREE.RingGeometry(9,11,40),{color:0xffd34d,side:THREE.DoubleSide,transparent:true,opacity:.9});o.userData.own=1;o.rotation.x=-Math.PI/2;o.position.set(t.p.x,t.p.y+1.2,t.p.z);GM.cbg.add(o);t.o=o});M.msg='Sandığın üstünde alçalıp kancayı takın'}
+if(m.md==='yangin'||m.md==='yuk'){M.rope=mk(new THREE.CylinderGeometry(.06,.06,1,5),{color:0x222222});M.rope.userData.own=1;GM.cbg.add(M.rope);
+if(m.md==='yangin'){M.sl=new THREE.Mesh(new THREE.CylinderGeometry(1.3,.9,1.7,14),new THREE.MeshLambertMaterial({color:0xe0532c}));M.sl.userData.own=1;GM.cbg.add(M.sl)}else{M.bx=gDrObj('sandik',M.home.x+22,gGround(M.home.x+22,M.home.z),M.home.z,.3,1.5);M.bxp=M.bx.position.clone()}}}
+const gHeHv=()=>Math.hypot(G.hv.vel.x,G.hv.vel.z),gHeD=p=>Math.hypot(p.x-G.pos.x,p.z-G.pos.z);
+function gHeHover(M,ok,need,dt,done){if(ok){M.w+=dt;if(M.w>=need){M.w=0;done()}}else M.w=Math.max(0,M.w-dt)}
+function gHeLogic(dt,fe){const M=G.md,md=M.m.md,H=G.hv,kol=GS.d==='kolay',al=G.agl-G.clr,sp=gHeHv(),W=kol?1.5:GS.d==='zor'?.75:1,left=M.T.filter(t=>!t.ok);
+if(G.lim&&G.t>=G.lim){gMdFail('Süre doldu');return}
+if(md==='tur'){const t=left[0];if(t){if(t.p.distanceTo(G.pos)<17*(kol?1.3:1)){t.ok=1;t.o.material.color.set(0x59cd90);gSfx('ring');gMsg(left.length>1?`Halka ${t.i+1}/6`:'Şimdi piste inin',1.4)}return}}
+else if(md==='kurtar'){const t=left.find(t=>gHeD(t.p)<18*W);M.near=t||null;gHeHover(M,t&&al<30*W&&al>3&&sp<5*W,3.5,dt,()=>{t.ok=1;GM.cbg.remove(t.o);gSfx('ok');gMsg(left.length>1?`Kazazede alındı: ${4-left.length}/${M.T.length}`:'Hepsi güvende: piste dönün',2)});if(left.length)return}
+else if(md==='yangin'){const wet=gHeWet(G.pos.x,G.pos.z);if(!M.ld)gHeHover(M,wet&&al<22&&sp<9*W,2.2,dt,()=>{M.ld=2;gSfx('splash',{p:G.pos});gMsg('Kova doldu',1.4)});
+if(fe){if(!M.ld)gMsg('Kova boş: göle dönün',1.4);else{M.ld--;gSfx('splash',{p:G.pos});for(let i=0;i<26;i++)gPuff(mV1.copy(G.pos).add(mV2.set((Math.random()-.5)*5,-G.clr-7,(Math.random()-.5)*5)),mV3.set(H.vel.x*.5+(Math.random()-.5)*5,-15-Math.random()*10,H.vel.z*.5+(Math.random()-.5)*5),2,1.6,5,0xdff1ff,0xb9d8ea);
+const f=Math.sqrt(2*Math.max(0,al-7)/9.81)*.5,ix=G.pos.x+H.vel.x*f,iz=G.pos.z+H.vel.z*f,t=al<130&&left.find(t=>Math.hypot(t.p.x-ix,t.p.z-iz)<26*W);
+if(t){G.hits++;t.hp--;if(t.hp<=0){t.ok=1;t.fl.forEach(o=>GM.cbg.remove(o));gSfx('ok');gMsg(`Yangın söndü: ${M.T.length-left.length+1}/${M.T.length}`,1.6)}else{t.fl.forEach(o=>o.scale.setScalar(.65));gMsg('İsabet: bir atım daha gerek',1.4)}}else gMsg(al>=130?'Çok yüksek: alçalın':'Su alevlere ulaşmadı',1.4);G.shots++}}
+if(M.T.every(t=>t.ok))gFinish('ok');return}
+else{if(!left.length){gFinish('ok');return}const t=left[0];
+if(!M.ld)gHeHover(M,Math.hypot(G.pos.x-M.bxp.x,G.pos.z-M.bxp.z)<16*W&&al<22&&sp<5*W,1.6,dt,()=>{M.ld=1;gSfx('ok');gMsg('Yük kancada: '+t.n,2)});
+else if(fe){if(gHeD(t.p)<14*W&&al<24*W&&sp<6*W){M.ld=0;t.ok=1;const b=gDrObj('sandik',t.p.x,t.p.y,t.p.z,.5,1.5);b.userData.st=1;GM.cbg.remove(t.o);M.bx.position.copy(M.bxp);gSfx('ok');gMsg(left.length>1?'Teslim edildi: sıradaki sandık için piste dönün':'Bütün yükler teslim edildi',2)}else gMsg(gHeD(t.p)>=14*W?'İşaretin üstünde değilsiniz':al>=24*W?'Alçalın':'Yavaşlayın',1.4)}return}
+/* tur ve kurtarma: piste iniş */
+if(H.land&&gHeD(M.home)<14*(kol?1.4:1))gFinish('ok')}
+function gHeFx(dt){const M=G.md;if(!M||!G.hv)return;const md=M.m.md,H=G.hv;
+if(md==='kurtar'||md==='yangin')for(const t of M.T){if(t.ok)continue;if(t.fl)t.fl.forEach((o,i)=>{o.scale.y=(t.hp>1||GS.d==='kolay'?1:.65)*(1+.25*Math.sin(G.t*11+i*2+t.i))});if((t.st+=dt)<(t.fl?.45:.28))continue;t.st=0;if(t.p.distanceTo(G.pos)>4500)continue;
+gPuff(mV1.copy(t.p).add(mV2.set(t.fl?(Math.random()-.5)*12:0,t.fl?13:3,t.fl?(Math.random()-.5)*12:0)),mV2.set(3+Math.random()*2,t.fl?11+Math.random()*4:4+Math.random(),1.5),t.fl?7:4,t.fl?2:.8,t.fl?7:3.2,t.fl?0x4a4744:0xff7417,t.fl?0x9a9793:0xe0d6ca)}
+/* pervane rüzgârı: yere ya da suya yakınken savrulan toz */
+const al=G.agl-G.clr;if(al<16&&!(H.land&&H.pw<.2)&&(M.ds=(M.ds||0)+dt)>.1){M.ds=0;const a=Math.random()*6.283,r=G.msz.z*.45,w=gHeWet(G.pos.x,G.pos.z);gPuff(mV1.set(G.pos.x+r*Math.cos(a),G.pos.y-G.agl+.6,G.pos.z+r*Math.sin(a)),mV2.set(9*Math.cos(a),1,9*Math.sin(a)),1,.4,1.6,w?0xffffff:0xb8ab8c,w?0xdfe8ee:0xc9c0a8)}
+if(M.rope){const it=M.sl||(M.ld?M.bx:null);M.rope.visible=!!it;if(it){const g=G.pos.y-G.agl,y=Math.max(g+(M.sl?.8:.2),G.pos.y-G.clr-8),x=G.pos.x-H.vel.x*.05,z=G.pos.z-H.vel.z*.05;it.position.set(x,y,z);const a=mV1.set(G.pos.x,G.pos.y-G.clr*.4,G.pos.z),b=mV2.set(x,y+1.4,z),d=a.distanceTo(b);M.rope.position.copy(a).add(b).multiplyScalar(.5);M.rope.scale.y=d;M.rope.quaternion.setFromUnitVectors(UPW,mV3.copy(a).sub(b).normalize())}}}
+function gHeNext(){const M=G.md,md=M.m.md,L=G.mdL,left=M.T.filter(t=>!t.ok),nr=()=>left.reduce((b,t)=>!b||gHeD(t.p)<gHeD(b.p)?t:b,null),up=(p,h)=>M.nx.set(p.x,p.y+h,p.z);
+if(!left.length)return up(M.home,4);if(md==='tur')return left[0].p;if(md==='kurtar')return up(nr().p,8);if(md==='yangin')return M.ld?up(nr().p,14):up(L.lake,5);return M.ld?up(left[0].p,6):up(M.bxp,6)}
+function gHeHud(dt,up){const M=G.md,md=M.m.md,left=M.T.filter(t=>!t.ok),n=M.T.length-left.length,al=G.agl-G.clr,sp=gHeHv();$('#gRet').hidden=true;
+gMdMarks(md==='yangin'||md==='kurtar'?left.map(t=>({p:t.p,c:'gnd',d:t.n})):[]);if(!up)return;
+$('#gSc').textContent=({tur:'Halka',kurtar:'Kurtarılan',yangin:'Söndürülen',yuk:'Teslimat'})[md]+` ${n}/${M.T.length}`+(md==='yangin'?` · Su ${M.ld}/2`:'');
+let s='';if(M.w>.05)s=(md==='kurtar'?'Vinç':md==='yangin'?'Kova doluyor':'Kanca')+` %${Math.min(100,Math.round(M.w/(md==='kurtar'?3.5:md==='yangin'?2.2:1.6)*100))}`;
+else{const tg=!left.length?M.home:md==='yuk'?(M.ld?left[0].p:M.bxp):md==='kurtar'&&M.near?M.near.p:null;if(tg&&gHeD(tg)<70){if(sp>6)s='Yavaşlayın';else if(al>22)s='Alçalın'}}
+$('#gLk').textContent=s;$('#gWarn').textContent=G.hv.far?'Menzil sınırı: geri dönün':G.hv.vel.y<-(GS.d==='kolay'?6:4.5)&&al<35?'Çok hızlı alçalıyorsunuz':''}
+function gHeMap(dot){const M=G.md,L=G.mdL;for(const t of M.T)dot(t.p.x,t.p.z,3.5,t.ok?gPal().ok:gPal().cur);dot(M.home.x,M.home.z,4,'#fff');if(M.m.md==='yangin')dot(L.lake.x,L.lake.z,4,'#5cc8ff')}
+function gHeStars(){const T=G.t+G.pen,p=G.par*GDF[GS.d].par;return T<=p?3:T<=p*1.45?2:1}
+function gHeCrit(){const p=G.par*GDF[GS.d].par;return`Süre 15 dk · ★ bitirmek · ★★ ${gFmt(p*1.45)} altında · ★★★ ${gFmt(p)} altında`}
+function gHeRes(){const M=G.md,n=M.T.filter(t=>t.ok).length;return`Tamamlanan: ${n}/${M.T.length}`+(M.m.md==='yangin'&&G.shots?` · Su isabeti: ${G.hits}/${G.shots}`:'')}
+/* rotorlar: gövdeden ayrılıp kendi göbeği çevresinde döner */
+function gHeRotor(a,inn){GM.rot=[];if(!a.heli)return;const pr=a.g.pr;inn.children.filter(o=>o.userData.tag==='pr').forEach((o,i)=>{const p=pr[i];if(!p)return;const mn=p[5]==='z';o.geometry.translate(-p[0],-p[2],0);o.position.set(p[0],p[2],0);GM.rot.push({o,ax:mn?'y':'z',w:(mn?(i%2&&a.rt2?-1:1)*Math.min(30,210/p[3]):55)});
+if(mn){const d=new THREE.Mesh(new THREE.CircleGeometry(p[3],40),new THREE.MeshBasicMaterial({color:0x20242a,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(p[0],p[2],0);d.userData.tag='disk';inn.add(d);GM.rot.push({o:d,d:1})}})}
+function gHeSpin(dt){if(!GM.rot||!GM.rot.length||!G.hv)return;const on=G.phase==='play'?(G.hv.land?.55:1):.2;G.hv.rs=(G.hv.rs==null?on:G.hv.rs)+(on-(G.hv.rs==null?on:G.hv.rs))*Math.min(1,dt*1.5);for(const r of GM.rot){if(r.d)r.o.material.opacity=.15*G.hv.rs;else r.o.rotation[r.ax]=(r.o.rotation[r.ax]+r.w*G.hv.rs*dt)%6.28318}}
 let mV1,mV2,mV3,mV4,mV5,mQ1,mQ2,mM1;
 const GXF={puf:[],pi:0,pk:0,blt:[],bk:0};
 const GRK={R:600000,PAD:{x:-120,y:13.2,z:1100},LZ:{x:-120,y:12.8,z:2250}};GRK.mu=9.81*GRK.R*GRK.R;
@@ -4295,11 +4369,12 @@ const Tm=GM.cbT;k=0;for(const b of GXF.blt){if(!b.on)continue;const l=b.v.length
 function gMdK(){return gCl((G.P?G.P.vmax:90)/95,.06,1.5)}
 function gLosClear(a,b,n){n=n||14;for(let i=1;i<n;i++){const t=i/n*.94,x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,z=a.z+(b.z-a.z)*t;if(gGround(x,z)>y-1.5)return false}return true}
 /* hazırlık: görev yerleşimi ve ölçüt süresi (brifingte de gösterilir) */
-function gMdPrep(m){G.mdL=null;if(m.g==='dr')gDrPrep(m);else if(m.g==='gm')gShPrep(m);else if((m.g==='nb'||m.g==='nt'))gNbPrep(m);else if(m.g==='rk'||m.g==='ay')gRkPrep(m)}
+function gMdPrep(m){G.mdL=null;if(m.g==='he')gHePrep(m);else if(m.g==='dr')gDrPrep(m);else if(m.g==='gm')gShPrep(m);else if((m.g==='nb'||m.g==='nt'))gNbPrep(m);else if(m.g==='rk'||m.g==='ay')gRkPrep(m)}
 function gMdStats(a){if(G.vm==='ucak')return gStats(a);try{return gStats(a)}catch(e){return{hz:50,tr:50,rl:50,dn:50,uns:0}}}
 /* araç değişince: model ayarları */
 function gMdSet(a,sz,bb){gMdInit();const vm=G.vm;G.msz=new THREE.Vector3(sz.x,sz.y,sz.z);G.mbb=bb.clone();GM.space=false;
-if(vm==='hover'){G.P={vmax:GS.d==='kolay'?6.5:7.5,vmin:0,vz:2.6};G.nose=sz.x/2;G.cd=Math.max(1.1,sz.x*5);G.ch=G.cd*.3;G.clr=Math.max(.06,sz.y*.6)}
+if(vm==='hover'&&a.heli){const q=a.gm;G.P={vmax:q.v*(GS.d==='kolay'?.85:1),vmin:0,vz:q.vz,tr:q.tr};G.nose=sz.x*.42;G.cd=sz.x*1.55+8;G.ch=G.cd*.32;G.clr=sz.y*.5}
+else if(vm==='hover'){G.P={vmax:GS.d==='kolay'?6.5:7.5,vmin:0,vz:2.6};G.nose=sz.x/2;G.cd=Math.max(1.1,sz.x*5);G.ch=G.cd*.3;G.clr=Math.max(.06,sz.y*.6)}
 else if(vm==='gemi')gShSet(a,sz);else if(vm==='roket')gRkSet(a,sz,bb)}
 function gMdIdle(){gMdInit();if(G.nb)gNbClear();gMdSpace(0);const vm=G.vm;GM.mdFix.visible=vm==='roket';G.md=null;G.mapR=0;if(GM.cbg)gCbClear();G.cb=null;for(const q of GXF.puf)q.on=0;for(const b of GXF.blt)b.on=0;gXfDraw(0);gXfVis();if(GM.cbg)GM.cbg.visible=false;
 if(vm==='roket')gRkReset('I');else if(vm==='gemi')gShReset();else if(vm==='hover')gHvReset();if(vm!=='ucak')gMdPose()}
@@ -4309,14 +4384,14 @@ function gMdStart(m){gMdInit();if(G.nb)gNbClear();const vm=G.vm;G.md=null;G.mapR
 if((!m.md&&vm==='ucak')||(m.md&&!gMOk(G.a,m))){gXfVis();return}GM.cbg.visible=true;
 const M=G.md={m,t:0,fl:'At',wb:'',fb:'',ph:0,lf:-9,f0:0,hud:0,fr:'',mk:[],nOk:0};
 if(vm==='hover'){gHvReset();M.fl='Foto'}else if(vm==='gemi')gShReset();else if(vm==='roket')gRkReset(m.rk||'F');
-if(m.g==='dr')gDrStart(M);else if(m.g==='gm')gShStart(M);else if((m.g==='nb'||m.g==='nt'))gNbStart(M);else if(m.g==='rk'||m.g==='ay')gRkStart(M);
+if(m.g==='he')gHeStart(M);else if(m.g==='dr')gDrStart(M);else if(m.g==='gm')gShStart(M);else if((m.g==='nb'||m.g==='nt'))gNbStart(M);else if(m.g==='rk'||m.g==='ay')gRkStart(M);
 G.prev.copy(G.pos);G.cp.p.copy(G.pos);G.cp.h=0;if(vm!=='ucak')gMdPose();gCamSnap();gTouchUI();gXfVis();if(M.msg)gMsg(M.msg,3.5)}
 function gXfVis(){const v=!!(G.cb||G.md||G.bm);if(GM.cbP)GM.cbP.visible=v;if(GM.cbT)GM.cbT.visible=v}
 function gMdStep(dt){if(G.vm==='hover'){gHvStep(dt);if(G.phase==='play'&&G.md)gMdLogic(dt)}else if(G.vm==='gemi'){if(G.nb)gNbStepIn(dt);else gShStep(dt);if(G.phase==='play'&&G.md)gMdLogic(dt)}else if(G.vm==='roket')gRkStep(dt)}
-function gMdLogic(dt){const M=G.md;if(!M||G.done)return;M.t+=dt;const fe=G.in.f&&!M.f0;M.f0=G.in.f;if(M.m.g==='dr'||(G.vm==='hover'&&!M.m.md)){if(fe||(G.in.f&&G.t-M.lf>1.2))gDrPhoto();if(M.m.md)gDrLogic(dt)}else if(M.m.g==='gm')gShLogic(dt,fe);else if(G.nb)gNbLogic(dt,fe)}
-function gMdFx(dt){gXfDraw(dt);if(G.vm==='gemi')gShFx(dt);else if(G.vm==='roket')gRkFx(dt);else if(G.md&&G.md.m.g==='dr')gDrFx(dt)}
-function gMdCam(dt){if(G.vm==='roket')gRkCam(dt);else if(G.vm==='gemi')gShCam(dt);else gHvCam(dt);GM.sky.position.copy(GM.cam.position);GM.snap=0}
-function gMdNext(){const M=G.md;if(!M)return null;if(M.m.g==='dr')return gDrNext();if(M.m.g==='gm')return gShNext();if(G.nb){const t=G.nb.tg;return t&&t.st==='ok'?t.p:null}if(M.m.g==='rk'||M.m.g==='ay')return G.rk&&gRkLd(G.rk)?M.lzp:null;return null}
+function gMdLogic(dt){const M=G.md;if(!M||G.done)return;M.t+=dt;const fe=G.in.f&&!M.f0;M.f0=G.in.f;if(M.m.g==='he')gHeLogic(dt,fe);else if(M.m.g==='dr'||(G.vm==='hover'&&!M.m.md)){if(fe||(G.in.f&&G.t-M.lf>1.2))gDrPhoto();if(M.m.md)gDrLogic(dt)}else if(M.m.g==='gm')gShLogic(dt,fe);else if(G.nb)gNbLogic(dt,fe)}
+function gMdFx(dt){gXfDraw(dt);if(G.vm==='gemi')gShFx(dt);else if(G.vm==='roket')gRkFx(dt);else if(G.md&&G.md.m.g==='he')gHeFx(dt);else if(G.md&&G.md.m.g==='dr')gDrFx(dt)}
+function gMdCam(dt){if(G.vm==='roket')gRkCam(dt);else if(G.vm==='gemi')gShCam(dt);else{gHvCam(dt);gHeSpin(dt)}GM.sky.position.copy(GM.cam.position);GM.snap=0}
+function gMdNext(){const M=G.md;if(!M)return null;if(M.m.g==='he')return gHeNext();if(M.m.g==='dr')return gDrNext();if(M.m.g==='gm')return gShNext();if(G.nb){const t=G.nb.tg;return t&&t.st==='ok'?t.p:null}if(M.m.g==='rk'||M.m.g==='ay')return G.rk&&gRkLd(G.rk)?M.lzp:null;return null}
 function gMdKey(e){const M=G.md,c=e.code;if(G.vm==='roket'){if(c==='KeyT'){gRkWarp();return true}if(c==='KeyV'){gRkPro();return true}}
 if(G.vm==='gemi'){if(c==='KeyH'){gSfx('horn');return true}if(G.nb){if(/^Digit[1-6]$/.test(c)){gNbSel(+c[5]-1);return true}if(c==='KeyT'){gNbCycle();return true}if(GKM[c]==='w'){gMdBtn(1);return true}if(GKM[c]==='fl'){gMdBtn(2);return true}}if(M&&M.m.sh==='A'){if(c==='Digit1'||c==='Digit2'){gShW(+c[5]-1);return true}if(c==='KeyG'){gShW(-1);return true}}}return false}
 function gMdBtn(i){const M=G.md;if(!M)return;if(G.vm==='roket'){if(i===1)gRkWarp();else gRkPro()}else if(G.vm==='gemi'){if(G.nb){if(i===1){if(G.nb.so)gNbStore();else gNbSel(-1)}else gNbRepair();return}if(i===1&&M.m.sh==='A')gShW(-1);else gSfx('horn')}}
@@ -4325,21 +4400,22 @@ function gMdMarks(L){const en=$('#gEn'),cam=GM.cam,W=GM.W,Hh=GM.H;while(en.child
 for(let i=0;i<en.children.length;i++){const el=en.children[i],e=L[i];if(!e){el.hidden=true;continue}mV2.copy(e.p).project(cam);mV3.copy(e.p).sub(cam.position);const fr=mV3.dot(mV4.set(0,0,-1).applyQuaternion(cam.quaternion))>0;
 if(!fr||Math.abs(mV2.x)>1.05||Math.abs(mV2.y)>1.05){el.hidden=true;continue}el.hidden=false;el.style.transform=`translate(${(mV2.x*.5+.5)*W}px,${(-mV2.y*.5+.5)*Hh}px)`;const cl='gen'+(e.c?' '+e.c:'')+(e.hp!=null&&e.hp<.35?' hl':'');if(el.className!==cl)el.className=cl;el.dataset.d=e.d||'';if(e.hp!=null)el.style.setProperty('--hp',e.hp.toFixed(3))}}
 function gMdHud(dt){const M=G.md,up=GM.hud===0;if(G.vm==='roket'){gRkHud(dt,up);return}if(G.vm==='gemi'){gShHud(dt,up);return}
-const ret=$('#gRet');if(M&&(M.m.g==='dr'||G.vm==='hover')){const f=gDrDir();mV2.copy(G.pos).addScaledVector(f,Math.max(30,(M.rph||200)*.6)).project(GM.cam);if(mV2.z<1){ret.style.transform=`translate(${(mV2.x*.5+.5)*GM.W}px,${(-mV2.y*.5+.5)*GM.H}px)`;ret.hidden=false}else ret.hidden=true}
+if(M&&M.m.g==='he'){gHeHud(dt,up);return}const ret=$('#gRet');if(M&&(M.m.g==='dr'||G.vm==='hover')){const f=gDrDir();mV2.copy(G.pos).addScaledVector(f,Math.max(30,(M.rph||200)*.6)).project(GM.cam);if(mV2.z<1){ret.style.transform=`translate(${(mV2.x*.5+.5)*GM.W}px,${(-mV2.y*.5+.5)*GM.H}px)`;ret.hidden=false}else ret.hidden=true}
 if(M&&M.m.g==='dr')gDrHud(dt,up);else{if(G.vm==='hover'&&up){$('#gSc').textContent=M&&M.nOk?`Fotoğraf ${M.nOk}`:'';$('#gWarn').textContent=G.hv.far?'Menzil sınırı: geri dönün':''}gMdMarks([])}}
-function gMdMap(dot,c,pt,k){const M=G.md;if(!M)return;const ring=(x,z,r,col,w)=>{const[a,b]=pt(x,z);c.strokeStyle=col;c.lineWidth=w||1.5;c.beginPath();c.arc(a,b,Math.max(2,r*k),0,7);c.stroke()};if(M.m.g==='dr')gDrMap(dot,ring);else if(M.m.g==='gm')gShMap(dot,ring);else if(G.nb)gNbMap(dot)}
-function gMdStars(){const M=G.md;if(!M)return 1;if(M.m.g==='dr')return gDrStars();if(M.m.g==='gm')return gShStars();if(G.nb)return gNbStars();if(M.m.g==='rk'||M.m.g==='ay')return gRkStars();return 1}
-function gMdCrit(){const m=G.m;if(m.g==='dr')return gDrCrit(m);if(m.g==='gm')return gShCrit(m);if((m.g==='nb'||m.g==='nt'))return gNbCrit();if(m.g==='rk'||m.g==='ay')return gRkCrit(m);return''}
-function gMdRes(){const M=G.md;if(!M)return'';if(M.m.g==='dr')return gDrRes();if(M.m.g==='gm')return gShRes();if(G.nb)return gNbRes();if(M.m.g==='rk'||M.m.g==='ay')return gRkRes();return''}
+function gMdMap(dot,c,pt,k){const M=G.md;if(!M)return;const ring=(x,z,r,col,w)=>{const[a,b]=pt(x,z);c.strokeStyle=col;c.lineWidth=w||1.5;c.beginPath();c.arc(a,b,Math.max(2,r*k),0,7);c.stroke()};if(M.m.g==='he')gHeMap(dot);else if(M.m.g==='dr')gDrMap(dot,ring);else if(M.m.g==='gm')gShMap(dot,ring);else if(G.nb)gNbMap(dot)}
+function gMdStars(){const M=G.md;if(!M)return 1;if(M.m.g==='he')return gHeStars();if(M.m.g==='dr')return gDrStars();if(M.m.g==='gm')return gShStars();if(G.nb)return gNbStars();if(M.m.g==='rk'||M.m.g==='ay')return gRkStars();return 1}
+function gMdCrit(){const m=G.m;if(m.g==='he')return gHeCrit();if(m.g==='dr')return gDrCrit(m);if(m.g==='gm')return gShCrit(m);if((m.g==='nb'||m.g==='nt'))return gNbCrit();if(m.g==='rk'||m.g==='ay')return gRkCrit(m);return''}
+function gMdRes(){const M=G.md;if(!M)return'';if(M.m.g==='he')return gHeRes();if(M.m.g==='dr')return gDrRes();if(M.m.g==='gm')return gShRes();if(G.nb)return gNbRes();if(M.m.g==='rk'||M.m.g==='ay')return gRkRes();return''}
 function gMdFail(t){if(G.done)return;G.md.fr=t;gFinish('fail')}
 function gMdKeysHTML(){const vm=G.vm,r=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;let s='';
-if(vm==='hover')s=r('W / S ya da ↑ / ↓','İleri / geri')+r('A / D ya da ← / →','Sola / sağa dön')+r('Q / E','Yana kay')+r('R / F','Yüksel / alçal (gaz kolu ortada irtifayı tutar)')+r('Boşluk ya da sol tık','Fotoğraf çek')+r('C','Kamera: arkadan / dronun kamerası')+r('P ya da Esc','Duraklat')+r('Dokunmatik','Sol altta kumanda kolu: ileri ve dönüş; sağdaki gaz kolu yükselip alçalır; Foto düğmesi');
+if(vm==='hover'&&G.a.heli)s=r('W / S ya da ↑ / ↓','İleri / geri')+r('A / D ya da ← / →','Sola / sağa dön')+r('Q / E','Yana kay')+r('R / F','Yüksel / alçal; bırakınca irtifa korunur')+r('Boşluk ya da sol tık','Su ya da yük bırak; serbest uçuşta fotoğraf')+r('C','Kamera: arkadan / burundan')+r('P ya da Esc','Duraklat')+r('Dokunmatik','Soldaki kol ileri götürür ve döndürür; sağdaki dikey kol yükseltip alçaltır, bırakınca ortaya döner');
+else if(vm==='hover')s=r('W / S ya da ↑ / ↓','İleri / geri')+r('A / D ya da ← / →','Sola / sağa dön')+r('Q / E','Yana kay')+r('R / F','Yüksel / alçal (gaz kolu ortada irtifayı tutar)')+r('Boşluk ya da sol tık','Fotoğraf çek')+r('C','Kamera: arkadan / dronun kamerası')+r('P ya da Esc','Duraklat')+r('Dokunmatik','Sol altta kumanda kolu: ileri ve dönüş; sağdaki gaz kolu yükselip alçalır; Foto düğmesi');
 else if(vm==='roket')s=r('Boşluk ya da sol tık','Motoru ateşle; uçuşta kademe ayır')+r('A / D ya da ← / →','Roketi batıya / doğuya yatır')+r('R / F ya da fare tekerleği','Gaz artır / azalt (F ile sıfıra indirince motor durur)')+r('V','Yön tutucu: roket uçuş yönünü (inişte ters yönü) izler')+r('T','Zamanı hızlandır (atmosferde en çok ×4, uzayda motor kapalıyken ×100)')+r('C','Kamera: yandan / roketin üstünden')+r('P ya da Esc','Duraklat')+r('Dokunmatik','Kumanda kolu yatırır; gaz kolu; Ateşle/Ayır, Zaman ve Yön düğmeleri');
 else s=r('A / D ya da ← / →','Dümen iskele / sancak')+r('R / F ya da fare tekerleği','Makine telgrafı: ileri / geri yol')+r('W / S','Topçu görevinde mesafe artır / azalt')+r('Q / E','Topçu görevinde topu sola / sağa çevir')+r('Boşluk ya da sol tık','Ateş et (topçu ve hava savunması)')+r('1 / 2 ya da G','Hava savunmasında silah: yakın savunma topu, füze')+r('H','Düdük')+r('C','Kamera: arkadan / köprüüstü ya da top nişangâhı')+r('P ya da Esc','Duraklat')+r('Dokunmatik','Kumanda kolu dümen; gaz kolu telgraf; Ateş ve Silah düğmeleri (topçu ve hedef seçimi otomatik)');
 return`<details class="gkeys"><summary>Kumandalar</summary><dl>${s}</dl></details>`}
 function gMdStatHTML(a){const vm=gVM(a);if(vm==='roket'){const n=Math.max(1,Math.min(3,parseInt(a.stg)||2));return`<p class="gnote">Boy ${nf(a.L,1)} m · Çap ${nf(a.D||a.S,1)} m · Kademe: ${esc(String(a.stg||n))}${a.m0?' · Kalkış kütlesi '+esc(a.m0):''}${a.leo?' · Alçak yörüngeye yük '+esc(a.leo):''}</p><p class="gnote">Oyunda ${n} kademe olarak uçar. Yakıt ve itki her roket için aynı oyun değerleriyle hesaplanır; zorluk düzeyi toplam hız değişimini (Δv) belirler.</p>`}
 if(vm==='gemi'){const L=a.L,kn=parseFloat(String(a.v||'28'))||28;return`<p class="gnote">Boy ${nf(L,1)} m · Su çekimi ${nf(a.dr||0,1)} m · Hız ${esc(String(a.v||''))}${a.disp?' · Deplasman '+esc(a.disp):''}</p><p class="gnote">Oyunda en çok ${kn} knot; tam dümende dönüş çapı yaklaşık ${gKm(4.8*L)}. Büyük gemi geç hızlanır, geç döner.</p>`}
-if(vm==='hover')return`<p class="gnote">Boy ${nf(a.L*100,0)} cm · Oyunda en çok yaklaşık ${Math.round((G.P?G.P.vmax:7)*3.6)} km/sa, 120 m irtifa ve başlangıçtan 1,8 km menzil.</p>`;return''}
+if(a.heli)return`<p class="gnote">Uzunluk ${nf(a.L,1)} m · Rotor ${nf(a.S,1)} m · Oyunda en çok ${Math.round((G.P?G.P.vmax:50)*3.6)} km/sa. Oyun değerleridir, gerçek performans değildir.</p>`;if(vm==='hover')return`<p class="gnote">Boy ${nf(a.L*100,0)} cm · Oyunda en çok yaklaşık ${Math.round((G.P?G.P.vmax:7)*3.6)} km/sa, 120 m irtifa ve başlangıçtan 1,8 km menzil.</p>`;return''}
 
 /* ---------- döner kanatlı mini dron: hız denetimli uçuş ---------- */
 function gMdIn(dt){G.t+=dt;if(G.inv>0)G.inv-=dt}
@@ -4347,21 +4423,23 @@ function gHvHome(){const m=G.m,V=GWD.vil[0];if(m&&m.g==='dr'){const x=V.x-V.r-40
 function gHvReset(){const h=gHvHome(),V=GWD.vil[0],H=G.hv={home:h,yaw:0,vel:new THREE.Vector3(),land:1,tp:0,tr:0,far:0,dx:0,pw:.4,vmax:G.P.vmax};const dx=V.x-h.x,dz=V.z-h.z;H.yaw=G.m&&G.m.g==='dr'?Math.atan2(-dx,-dz):Math.PI*.5;
 G.pos.set(h.x,h.y+G.clr,h.z);G.prev.copy(G.pos);G.v=0;G.thr=.5;G.agl=0;G.stall=false;gHvPose()}
 function gHvPose(){const H=G.hv;if(!H)return;mQ1.setFromEuler(new THREE.Euler(H.tp,H.yaw,H.tr,'YXZ'));G.q.copy(mQ1)}
-function gHvStep(dt){gMdIn(dt);const H=G.hv,P=G.P,kol=GS.d==='kolay',cs=Math.cos(H.yaw),sn=Math.sin(H.yaw);
-const fw=G.in.p,tr=G.in.r,sd=G.in.y,vz=gCl((G.in.tu-G.in.td)+(G.thr-.5)*2.2,-1,1);H.yaw-=tr*1.6*dt;
-const tx=-sn*fw*P.vmax+cs*sd*P.vmax*.6,tz=-cs*fw*P.vmax-sn*sd*P.vmax*.6,ty=vz*P.vz,k=1-Math.exp(-dt/(kol?.4:.6));
-H.vel.x+=(tx-H.vel.x)*k;H.vel.z+=(tz-H.vel.z)*k;H.vel.y+=(ty-H.vel.y)*(1-Math.exp(-dt/.35));
+function gHvStep(dt){gMdIn(dt);const H=G.hv,P=G.P,kol=GS.d==='kolay',cs=Math.cos(H.yaw),sn=Math.sin(H.yaw),he=!!G.a.heli;
+const fw=G.in.p,tr=G.in.r,sd=G.in.y,vz=gCl((G.in.tu-G.in.td)+(Math.abs(G.thr-.5)<.05?0:G.thr-.5)*2.2,-1,1);if(he){H.yr=(H.yr||0)+(tr*P.tr-(H.yr||0))*(1-Math.exp(-dt/.25));H.yaw-=H.yr*dt}else H.yaw-=tr*1.6*dt;
+const tx=-sn*fw*P.vmax+cs*sd*P.vmax*.6,tz=-cs*fw*P.vmax-sn*sd*P.vmax*.6,ty=vz*P.vz,k=1-Math.exp(-dt/(he?(fw||sd?1.7:1.1)*(kol?.8:1):kol?.4:.6));
+H.vel.x+=(tx-H.vel.x)*k;H.vel.z+=(tz-H.vel.z)*k;H.vel.y+=(ty-H.vel.y)*(1-Math.exp(-dt/(he?.6:.35)));
 if(GS.d==='zor'){H.vel.x+=Math.sin(G.t*.7)*.35*dt;H.vel.z+=Math.cos(G.t*.53)*.3*dt}
 G.prev.copy(G.pos);G.pos.addScaledVector(H.vel,dt);
 const g=gGround(G.pos.x,G.pos.z),fl=g+G.clr;G.agl=G.pos.y-g;
-if(G.pos.y<fl){if(H.vel.y<-2.5&&!H.land&&G.inv<=0){gHvCrash();return}G.pos.y=fl;if(H.vel.y<0)H.vel.y=0;if(!H.land&&vz<=0){H.land=1;gSfx('land')}H.vel.x*=.8;H.vel.z*=.8}else if(G.agl>G.clr+.15)H.land=0;
-if(G.agl>120){G.pos.y=g+120;if(H.vel.y>0)H.vel.y=0}
-const dx=G.pos.x-H.home.x,dz=G.pos.z-H.home.z,dh=Math.hypot(dx,dz);H.far=dh>1700;if(dh>2000){const ux=dx/dh,uz=dz/dh,o=H.vel.x*ux+H.vel.z*uz;if(o>0){H.vel.x-=ux*o;H.vel.z-=uz*o}G.pos.x=H.home.x+ux*2000;G.pos.z=H.home.z+uz*2000}
+if(he&&!H.land&&G.inv<=0&&G.pos.y<fl&&gHeWet(G.pos.x,G.pos.z)){gSfx('splash',{p:G.pos});gHvCrash('Suya indiniz');return}
+if(he&&G.agl>G.clr+18&&(H.st=(H.st||0)+dt)>1.5){H.st=0;(H.safe=H.safe||new THREE.Vector3()).copy(G.pos)}
+if(G.pos.y<fl){if(he&&!H.land&&G.inv<=0&&(H.vel.y<-(kol?6:4.5)||Math.hypot(H.vel.x,H.vel.z)>(kol?20:12))){gHvCrash();return}if(!he&&H.vel.y<-2.5&&!H.land&&G.inv<=0){gHvCrash();return}G.pos.y=fl;if(H.vel.y<0)H.vel.y=0;if(!H.land&&vz<=0){H.land=1;gSfx('land')}H.vel.x*=.8;H.vel.z*=.8}else if(G.agl>G.clr+.15)H.land=0;
+const AC=he?900:120,RC=he?6000:2000;if(G.agl>AC){G.pos.y=g+AC;if(H.vel.y>0)H.vel.y=0}
+const dx=G.pos.x-H.home.x,dz=G.pos.z-H.home.z,dh=Math.hypot(dx,dz);H.far=dh>RC*.85;if(dh>RC){const ux=dx/dh,uz=dz/dh,o=H.vel.x*ux+H.vel.z*uz;if(o>0){H.vel.x-=ux*o;H.vel.z-=uz*o}G.pos.x=H.home.x+ux*RC;G.pos.z=H.home.z+uz*RC}
 /* görsel yatış: ileri giderken burun eğilir */
 const fs=-(H.vel.x*sn+H.vel.z*cs),ss=H.vel.x*cs-H.vel.z*sn,kk=1-Math.exp(-dt*5);H.tp+=(-.28*fs/P.vmax-H.tp)*kk;H.tr+=(-.28*ss/P.vmax-H.tr)*kk;
 G.v=Math.hypot(H.vel.x,H.vel.y,H.vel.z);H.pw=H.land&&vz<=0?.15:gCl(.45+.35*Math.max(0,vz)+.25*Math.min(1,Math.hypot(fw,sd)),0,1);gHvPose()}
-function gHvCrash(){gSfx('crash');const H=G.hv,m=G.m;if(GS.d==='zor'&&m.k!=='free'){gFinish('crash');return}const pen=m.k==='free'?0:GDF[GS.d].pen;G.pen+=pen;
-const p=H.safe||H.home;G.pos.set(p.x,gGround(p.x,p.z)+G.clr+3,p.z);H.vel.set(0,0,0);H.land=0;G.inv=1.5;gCamSnap();gMsg(pen?`Dron düştü: +${pen} sn ceza`:'Dron düştü',2.2)}
+function gHvCrash(t){gSfx('crash');const nm=t||(G.a.heli?'Sert çarptınız':'Dron düştü');const H=G.hv,m=G.m;if(GS.d==='zor'&&m.k!=='free'){gFinish('crash');return}const pen=m.k==='free'?0:GDF[GS.d].pen;G.pen+=pen;
+const p=H.safe||H.home;G.pos.set(p.x,gGround(p.x,p.z)+G.clr+(G.a.heli?22:3),p.z);H.vel.set(0,0,0);H.land=0;G.inv=1.5;gCamSnap();gMsg(pen?`${nm}: +${pen} sn ceza`:nm,2.2)}
 function gHvCam(dt){const cam=GM.cam,H=G.hv;if(!H)return;const cs=Math.cos(H.yaw),sn=Math.sin(H.yaw),k=GM.snap?1:1-Math.exp(-dt*5);
 if(GS.cam===0){CP.set(G.pos.x+sn*G.cd,G.pos.y+G.ch,G.pos.z+cs*G.cd);const gy=gGround(CP.x,CP.z)+.25;if(CP.y<gy)CP.y=gy;cam.position.lerp(CP,k);cam.up.set(0,1,0);LT.set(G.pos.x-sn*G.cd*.8,G.pos.y,G.pos.z-cs*G.cd*.8);cam.lookAt(LT);GM.pl.visible=true}
 else{cam.position.copy(G.pos);cam.position.x-=sn*G.nose;cam.position.z-=cs*G.nose;cam.up.set(0,1,0);LT.set(cam.position.x-sn,cam.position.y-.21,cam.position.z-cs);cam.lookAt(LT);GM.pl.visible=false}
@@ -4703,7 +4781,7 @@ cv.addEventListener('wheel',e=>{if(G.phase!=='play')return;e.preventDefault();G.
 const st=$('#gStick'),kn=$('#gKnob');let sid=null;const mv=e=>{const r=st.getBoundingClientRect(),R=r.width/2,dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R,l=Math.hypot(dx,dy),s=l>1?1/l:1;(G.ax||(G.ax={})).stk={r:dx*s,p:-dy*s};kn.style.transform=`translate(${dx*s*R*.6}px,${dy*s*R*.6}px)`;gKeys()};
 st.addEventListener('pointerdown',e=>{sid=e.pointerId;try{st.setPointerCapture(sid)}catch(_){}mv(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===sid)mv(e)});
 const end=e=>{if(e.pointerId!==sid)return;sid=null;if(G.ax)delete G.ax.stk;kn.style.transform='';gKeys()};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
-$('#gThrIn').addEventListener('input',e=>{G.thr=e.target.value/100});
+$('#gThrIn').addEventListener('input',e=>{G.thr=e.target.value/100});['change','pointerup','pointercancel'].forEach(n=>$('#gThrIn').addEventListener(n,e=>{if(G.vm==='hover'){G.thr=.5;e.target.value=50}}));
 const fb=$('#gFire');fb.addEventListener('pointerdown',e=>{e.preventDefault();G.tp.f=1;gKeys()});['pointerup','pointercancel','pointerleave'].forEach(t=>fb.addEventListener(t,()=>{G.tp.f=0;gKeys()}));
 $('#gPause').addEventListener('click',()=>G.phase==='play'?gPause():G.phase==='pause'?gResume():0);
 $('#gCamB').addEventListener('click',()=>{GS.cam=1-GS.cam;gSave();gCamSnap()});
@@ -4711,7 +4789,7 @@ $('#gSndB').addEventListener('click',()=>{GS.snd=!GS.snd;gSave();$('#gSndB').set
 $('#gFs').addEventListener('click',()=>{const el=$('#game');try{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>gMsg('Tam ekran bu görüntüleyicide kullanılamıyor',2))}catch(e){gMsg('Tam ekran bu görüntüleyicide kullanılamıyor',2)}});
 $('#gX').addEventListener('click',gClose);$('#gWpn').addEventListener('pointerdown',e=>{e.preventDefault();if(G.md){gMdBtn(1);return}gCbW(-1)});$('#gFlr').addEventListener('pointerdown',e=>{e.preventDefault();if(G.md){gMdBtn(2);return}gCbFlare()});
 $('#gPan').addEventListener('click',gPanClick);gUiApply();$('#gPan').addEventListener('change',e=>{if(e.target&&e.target.id==='gImp')gBkRead(e.target)});gFotoBind();$('#gRp').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)gRpAct(b.dataset.rp)});$('#gRpS').addEventListener('input',e=>{const r=G.rp;if(r){gRpSeek(r.t0+(+e.target.value/1000)*(r.T-r.t0));r.play=0;gRpUI(1);$('#gRpP').textContent='Oynat'}});$('#gPan').addEventListener('change',e=>{if(e.target.id==='gPl'){const a=A[+e.target.value];if(gVM(a)){gSetPlane(a);G.pos.set(0,232,2800);G.q.identity();G.m=GMIS[0];gMdIdle();gCamSnap();gPanel('hangar')}}else if(e.target.id==='gInv'){GS.inv=e.target.checked;gSave()}else gSetIn(e,true)});$('#gPan').addEventListener('input',e=>gSetIn(e,false))}
-function gTouchUI(){const t=$('#gTouch');t.hidden=!(G.phase==='play'&&(GM.mob||GM.touched));$('#game').classList.toggle('touch',!t.hidden);$('#game').classList.toggle('cbm',!!G.cb&&G.phase==='play');$('#gFire').textContent=G.cb?'Ateş':G.md?G.md.fl:G.bm?'Bomba':'At';{const M=G.md,w=$('#gWpn'),f=$('#gFlr');if(M&&G.phase==='play'){w.style.display=M.wb?'block':'';w.textContent=M.wb||'Silah';f.style.display=M.fb?'block':'';f.textContent=M.fb||'Fişek'}else{w.style.display='';f.style.display='';w.textContent='Silah';f.textContent='Fişek'}}if(!t.hidden)$('#gThrIn').value=Math.round(G.thr*100)}
+function gTouchUI(){const t=$('#gTouch');t.hidden=!(G.phase==='play'&&(GM.mob||GM.touched));$('#game').classList.toggle('touch',!t.hidden);$('#game').classList.toggle('cbm',!!G.cb&&G.phase==='play');$('#gFire').textContent=G.cb?'Ateş':G.md?G.md.fl:G.bm?'Bomba':'At';$('#gFire').style.display=G.md&&G.md.nf?'none':'';$('#gFire').style.fontSize=$('#gFire').textContent.length>6?'16px':'';{const M=G.md,w=$('#gWpn'),f=$('#gFlr');if(M&&G.phase==='play'){w.style.display=M.wb?'block':'';w.textContent=M.wb||'Silah';f.style.display=M.fb?'block':'';f.textContent=M.fb||'Fişek'}else{w.style.display='';f.style.display='';w.textContent='Silah';f.textContent='Fişek'}}if(!t.hidden)$('#gThrIn').value=Math.round(G.thr*100)}
 addEventListener('touchstart',()=>{GM.touched=true},{passive:true,once:true});{const c=$('#gCv');if(c)c.classList.toggle('gms',!!GS.o.ms)}
 
 /* ---------- sağlamlık (v13): grafik bağlantısı kopması, oyun döngüsü hataları, hata raporu ---------- */
@@ -4828,26 +4906,26 @@ const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==='functi
 
 /* ---------- paneller ---------- */
 function gKeysHTML(){if(G.vm&&G.vm!=='ucak')return gMdKeysHTML()+(gKDef()?'':'<p class="gnote">Tuşları Ayarlar’da değiştirdiniz: hareket ve ateş için yeni tuşlarınız geçerlidir.</p>');return`<details class="gkeys"><summary>Kumandalar</summary><dl><dt>${gKP('pu','pd')}</dt><dd>Burun yukarı / aşağı</dd><dt>${gKP('rl','rr')}</dt><dd>Sola / sağa yatış; yatan uçak döner</dd><dt>${gKP('yl','yr')}</dt><dd>İstikamet dümeni</dd><dt>${gKP('tu','td')} ya da fare tekerleği</dt><dd>Gaz artır / azalt</dd><dt>${gKN('f')} ya da sol tık</dt><dd>Boya topu at; savaş görevlerinde ateş et (füze için önce kilit)</dd><dt>${gKN('b')}</dt><dd>Bomba bırak: bombalama ve savaş görevlerinde</dd><dt>1 / 2 / 3 / 4 ya da ${gKN('w')}</dt><dd>Savaşta silah seç: top, IR füze, radar füze, bomba</dd><dt>${gKN('fl')}</dt><dd>Fişek at: ısı güdümlü füzeyi şaşırtabilir</dd><dt>${gKN('cam')}</dt><dd>Kamera: arkadan / kokpit</dd><dt>${gKN('pz')} ya da Esc</dt><dd>Duraklat</dd><dt>Dokunmatik</dt><dd>Sol altta kumanda kolu; sağda gaz ve At düğmesi; savaşta Silah ve Fişek düğmeleri</dd><dt>Oyun kolu</dt><dd>Sol çubuk, RT / LT gaz, A at; savaşta B fişek, Y silah, RB kamera, Start duraklat (Ayarlar’dan değiştirilebilir)</dd><dt>Ayarlar</dt><dd>Hassasiyet, ölü bölge, fare ya da eğerek uçuş, tuş atama</dd></dl></details>`}
-function gHangarHTML(){const vm=G.vm||'ucak',AV=A.filter(a=>gVM(a)),pg=[['tasarim','Tasarımlarım'],['avci','Avcı'],['bomb','Bombardıman'],['iha','İHA / SİHA'],['mius','İnsansız savaş uçağı'],['dron','Dron']],gr=pg.map(([k,n])=>[n,a=>gVM(a)==='ucak'&&a.k===k]).concat([['Diğer uçaklar',a=>gVM(a)==='ucak'&&!pg.some(p=>p[0]===a.k)],['Dron ve helikopter (dikey kalkış)',a=>gVM(a)==='hover'],['Uzay roketleri',a=>gVM(a)==='roket'],['Gemiler',a=>gVM(a)==='gemi'&&a.k!=='denizalti'],['Denizaltılar',a=>gVM(a)==='gemi'&&a.k==='denizalti']]);
+function gHangarHTML(){const vm=G.vm||'ucak',AV=A.filter(a=>gVM(a)),pg=[['tasarim','Tasarımlarım'],['avci','Avcı'],['bomb','Bombardıman'],['iha','İHA / SİHA'],['mius','İnsansız savaş uçağı'],['dron','Dron']],gr=pg.map(([k,n])=>[n,a=>gVM(a)==='ucak'&&a.k===k]).concat([['Diğer uçaklar',a=>gVM(a)==='ucak'&&!pg.some(p=>p[0]===a.k)],['Helikopterler',a=>!!a.heli],['Dron (dikey kalkış)',a=>gVM(a)==='hover'&&!a.heli],['Uzay roketleri',a=>gVM(a)==='roket'],['Gemiler',a=>gVM(a)==='gemi'&&a.k!=='denizalti'],['Denizaltılar',a=>gVM(a)==='gemi'&&a.k==='denizalti']]);
 const sel=gr.map(([n,f])=>{const L=AV.filter(f);return L.length?`<optgroup label="${n}">${L.map(a=>`<option value="${A.indexOf(a)}"${a===G.a?' selected':''}>${esc(a.n)}</option>`).join('')}</optgroup>`:''}).join(''),st=G.st;
 const mis=f=>GMIS.map((m,i)=>{if(!f(m)||!gMOk(G.a,m))return'';const b=GS.best[gBK(m)],ok=gOpenM(i),s=b?b.s:0;return`<button type="button" class="gmc" data-m="${i}"${ok?'':' disabled'}><b>${esc(m.n)}</b>${m.k==='free'?'':`<span class="gs" aria-label="${s} yıldız">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}<small>${ok?esc(m.d):'Önceki görevden en az bir yıldız alınca açılır.'}</small></button>`}).join('');
 const sec=(t,f,nt,pre)=>{const h=(pre||'')+mis(f);return h?`<h3>${t}</h3>${nt?`<p class="gnote">${nt}</p>`:''}<div class="gmis">${h}</div>`:''};
-const TT={ucak:'Uçuş · Eğitim alanı',hover:'Dron · Eğitim alanı',roket:'Uzay üssü · Fırlatma rampası',gemi:'Deniz · Açık deniz'}[vm],LB={ucak:'Uçak',hover:'Araç',roket:'Roket',gemi:'Gemi'}[vm];
+const TT={ucak:'Uçuş · Eğitim alanı',hover:G.a.heli?'Helikopter · Eğitim alanı':'Dron · Eğitim alanı',roket:'Uzay üssü · Fırlatma rampası',gemi:'Deniz · Açık deniz'}[vm],LB={ucak:'Uçak',hover:G.a.heli?'Helikopter':'Araç',roket:'Roket',gemi:'Gemi'}[vm];
 const DR='Fotoğraf çekerek oynanır: Boşluk ya da Foto düğmesi deklanşöre basar. Hedefler kurgusaldır.';
-const MS=vm==='ucak'?sec('Eğitim görevleri',m=>m.g==='tr','',gTutCard())+sec('Günlük parkur',m=>m.g==='gp','Her gün yeni, on halkalık bir parkur. Bir kodu yazıp aynı parkuru arkadaşınızla uçabilirsiniz; en iyi süre kod başına saklanır.',gGpForm())+sec('Pist ve akrobasi',m=>m.g==='ps'||m.g==='ak','Pistten kalkış ve pist üzerine iniş; ayrıca tonoz, takla, sırtüstü uçuş ve Immelmann gibi gösteri figürleri.')+sec('Bombalama görevleri',m=>m.g==='bm',`Uçağın altına takılı bombaları ${esc(gKN('b'))} tuşuyla, ateş düğmesiyle ya da dokunmatik Bomba düğmesiyle bırakın. Yerdeki halka bombanın düşeceği yeri gösterir. Bombalar ve hedefler kurgusaldır.`)+sec('Tasarım testi',m=>m.g==='tt','Aynı parkurda hız, tırmanış ve dönüş ölçülür; sonuç bu uçağın önceki test uçuşuyla karşılaştırılır.')+sec('Savaş görevleri',m=>m.g==='cb','Top, füze, bomba ve fişekle oynanır. Silahlar, düşmanlar ve hedefler kurgusaldır; değerler oyun içindir.')+sec('Dron görevleri',m=>m.g==='dr',DR):vm==='hover'?sec('Serbest uçuş',m=>m.g==='tr')+sec('Dron görevleri',m=>m.g==='dr',DR):vm==='roket'?sec('Roket görevleri',m=>m.g==='rk','Gezegen oyun için küçültülmüştür: yarıçapı 600 km, yüzey yerçekimi 9,81 m/s². Yakıt ve itki değerleri oyun içindir.')+sec('Ay görevleri',m=>m.g==='ay','Ay yerçekimi 1,62 m/s², atmosfer yok: paraşüt ya da hava sürtünmesi yardım etmez, yalnız motor yavaşlatır.'):sec('Takım savaşı',m=>m.g==='nt','4\'e 4: her tarafta bir uçak gemisi, bir denizaltı ve iki muhrip. Seçtiğiniz gemi kendi sınıfının yerini alır; diğer üç gemiyi takım arkadaşlarınız yönetir.')+sec('Deniz savaşları',m=>m.g==='nb',`Gemiler uzun sürede batar: bir muhrip yaklaşık 20 ile 25 top isabeti ya da 6 ile 8 füzeyle batar. 1 ile 4 tuşları ya da Silah düğmesi silah seçer, Boşluk ateş eder, ${esc(gKN('fl'))} onarım yapar, T hedef değiştirir. Gemiler, silahlar ve değerler kurgusaldır.`)+sec('Gemi görevleri',m=>m.g==='gm','Gemiler gerçek azami hızlarının 1,5 katıyla ilerler; göstergedeki knot gerçek hızdır. Silahlar ve hedefler kurgusaldır.');
-const DN=vm==='ucak'?{kolay:'Otomatik düzeltme ve tutunma koruması açık, hedefler büyük; çarpınca 5 sn ceza.',orta:'Hafif otomatik düzeltme ve tutunma koruması; çarpınca 10 sn ceza.',zor:'Yardım yok, hedefler küçük; çarpmak görevi bitirir.'}[GS.d]:{kolay:'Toleranslar geniş, süreler uzun.',orta:'Orta toleranslar ve süreler.',zor:'Toleranslar dar, süreler kısa; dron ve gemide çarpmak görevi bitirir.'}[GS.d];
-return`<div class="gbox"><h2>${TT}</h2>${gPgBar()}<div class="grow"><label for="gPl">${LB}</label><select id="gPl">${sel}</select></div>
+const MS=vm==='ucak'?sec('Eğitim görevleri',m=>m.g==='tr','',gTutCard())+sec('Günlük parkur',m=>m.g==='gp','Her gün yeni, on halkalık bir parkur. Bir kodu yazıp aynı parkuru arkadaşınızla uçabilirsiniz; en iyi süre kod başına saklanır.',gGpForm())+sec('Pist ve akrobasi',m=>m.g==='ps'||m.g==='ak','Pistten kalkış ve pist üzerine iniş; ayrıca tonoz, takla, sırtüstü uçuş ve Immelmann gibi gösteri figürleri.')+sec('Bombalama görevleri',m=>m.g==='bm',`Uçağın altına takılı bombaları ${esc(gKN('b'))} tuşuyla, ateş düğmesiyle ya da dokunmatik Bomba düğmesiyle bırakın. Yerdeki halka bombanın düşeceği yeri gösterir. Bombalar ve hedefler kurgusaldır.`)+sec('Tasarım testi',m=>m.g==='tt','Aynı parkurda hız, tırmanış ve dönüş ölçülür; sonuç bu uçağın önceki test uçuşuyla karşılaştırılır.')+sec('Savaş görevleri',m=>m.g==='cb','Top, füze, bomba ve fişekle oynanır. Silahlar, düşmanlar ve hedefler kurgusaldır; değerler oyun içindir.')+sec('Dron görevleri',m=>m.g==='dr',DR):vm==='hover'?(G.a.heli?sec('Helikopter görevleri',m=>m.g==='he','Büyük helikopter hemen durmaz: hedefe varmadan yavaşlayın, sonra alçalın. Görevler silahsızdır.')+sec('Serbest uçuş',m=>m.id==='serbest'):'')+sec('Serbest uçuş',m=>!G.a.heli&&m.g==='tr')+sec('Dron görevleri',m=>m.g==='dr',DR):vm==='roket'?sec('Roket görevleri',m=>m.g==='rk','Gezegen oyun için küçültülmüştür: yarıçapı 600 km, yüzey yerçekimi 9,81 m/s². Yakıt ve itki değerleri oyun içindir.')+sec('Ay görevleri',m=>m.g==='ay','Ay yerçekimi 1,62 m/s², atmosfer yok: paraşüt ya da hava sürtünmesi yardım etmez, yalnız motor yavaşlatır.'):sec('Takım savaşı',m=>m.g==='nt','4\'e 4: her tarafta bir uçak gemisi, bir denizaltı ve iki muhrip. Seçtiğiniz gemi kendi sınıfının yerini alır; diğer üç gemiyi takım arkadaşlarınız yönetir.')+sec('Deniz savaşları',m=>m.g==='nb',`Gemiler uzun sürede batar: bir muhrip yaklaşık 20 ile 25 top isabeti ya da 6 ile 8 füzeyle batar. 1 ile 4 tuşları ya da Silah düğmesi silah seçer, Boşluk ateş eder, ${esc(gKN('fl'))} onarım yapar, T hedef değiştirir. Gemiler, silahlar ve değerler kurgusaldır.`)+sec('Gemi görevleri',m=>m.g==='gm','Gemiler gerçek azami hızlarının 1,5 katıyla ilerler; göstergedeki knot gerçek hızdır. Silahlar ve hedefler kurgusaldır.');
+const DN=vm==='ucak'?{kolay:'Otomatik düzeltme ve tutunma koruması açık, hedefler büyük; çarpınca 5 sn ceza.',orta:'Hafif otomatik düzeltme ve tutunma koruması; çarpınca 10 sn ceza.',zor:'Yardım yok, hedefler küçük; çarpmak görevi bitirir.'}[GS.d]:{kolay:'Toleranslar geniş, süreler uzun.',orta:'Orta toleranslar ve süreler.',zor:'Toleranslar dar, süreler kısa; dron, helikopter ve gemide çarpmak görevi bitirir.'}[GS.d];
+return`<div class="gbox"><h2>${TT}</h2><div class="gpgw">${gPgBar()}</div><div class="grow"><label for="gPl">${LB}</label><select id="gPl">${sel}</select></div>
 ${vm==='ucak'?`<div class="dstat gstat">${statHTML(st)}</div><p class="gnote">Oyun değerleri uçağın geometrisinden türetilir; gerçek performans değildir.${st.uns?' Bu tasarım kararsız: Zor düzeyde uçuş bilgisayarı yardımı yoktur, burun kendiliğinden sapar.':''}</p>`:gMdStatHTML(G.a)}
 <div class="gseg" role="group" aria-label="Zorluk">${['kolay','orta','zor'].map(d=>`<button type="button" data-d="${d}" aria-pressed="${GS.d===d}">${GDN[d]}</button>`).join('')}</div>
 <p class="gnote">${DN}</p>
-<div class="gseg" role="group" aria-label="Görüntü kalitesi">${['dusuk','orta','yuksek'].map(q=>`<button type="button" data-q="${q}" aria-pressed="${GS.q===q}">${GQN[q]}</button>`).join('')}</div>
+<div class="gayr"><div class="gseg" role="group" aria-label="Görüntü kalitesi">${['dusuk','orta','yuksek'].map(q=>`<button type="button" data-q="${q}" aria-pressed="${GS.q===q}">${GQN[q]}</button>`).join('')}</div>
 <div class="gseg" role="group" aria-label="Gün saati">${GTODK.map(k=>`<button type="button" data-tod="${k}" aria-pressed="${GS.o.tod===k}">${GTOD[k].n}</button>`).join('')}</div>
 <div class="gseg" role="group" aria-label="Hava">${GWXK.map(k=>`<button type="button" data-wx="${k}" aria-pressed="${GS.o.wx===k}">${GWXN[k]}</button>`).join('')}</div>
 <p class="gnote">Ortam: ${GTOD[GS.o.tod].n.toLowerCase()}, ${GWXN[GS.o.wx].toLowerCase()} hava.${GS.o.wx==='ruzgar'?' Rüzgâr uçakları doğuya sürükler ve hafif çalkantı yapar.':GS.o.wx==='sis'?' Görüş yaklaşık 1,5 km.':''}${GS.o.tod==='gece'?' Gece halkalar ve hedefler daha zor görünür.':''}</p>
 <p class="gnote">Görüntü kalitesi: ${{dusuk:'telefonlar için; daha az ağaç ve ayrıntı, gölge yok.',orta:'çoğu bilgisayar için; gölgeler ve orta yoğunlukta orman.',yuksek:'güçlü cihazlar için; sık orman, uzak ayrıntı, ağaç gölgeleri.'}[GS.q]}</p>
-<div class="gbtns"><button type="button" class="go2" data-act="ayar">Ayarlar: kumanda, tuşlar, uçuş hissi</button><button type="button" class="go2" data-act="defter">Pilot defteri, başarımlar ve kayıt yedeği</button></div>
+<div class="gbtns"><button type="button" class="go2" data-act="ayar">Ayarlar: kumanda, tuşlar, uçuş hissi</button><button type="button" class="go2" data-act="defter">Pilot defteri, başarımlar ve kayıt yedeği</button></div></div>
 ${MS}${gKeysHTML()}</div>`}
-function gBriefHTML(){const m=G.m;return`<div class="gbox"><h2>${esc(m.n)}</h2><p>${esc(m.d)}</p><p class="gcrit">${gCrit()}</p>${m.cb?`<p class="gnote">${esc(gLoadTxt(m))}</p>`:''}<p class="gnote">Uçak: ${esc(G.a.n)} · Zorluk: ${GDN[GS.d]}</p>
+function gBriefHTML(){const m=G.m;return`<div class="gbox"><h2>${esc(m.n)}</h2><p>${esc(m.d)}</p><p class="gcrit">${gCrit()}</p>${m.cb?`<p class="gnote">${esc(gLoadTxt(m))}</p>`:''}<p class="gnote">${G.vm==='ucak'?'Uçak':'Araç'}: ${esc(G.a.n)} · Zorluk: ${GDN[GS.d]}</p>
 <div class="gbtns"><button type="button" class="go" data-act="go">Başla</button><button type="button" class="go2" data-act="menu">Görevlere dön</button></div>${gKeysHTML()}</div>`}
 function gPauseHTML(){return`<div class="gbox gsm"><h2>Duraklatıldı</h2><div class="gbtns"><button type="button" class="go" data-act="resume">Devam et</button>${G.m.k==='free'?'':'<button type="button" class="go2" data-act="restart">Yeniden başla</button>'}<button type="button" class="go2" data-act="foto">Fotoğraf modu</button><button type="button" class="go2" data-act="ayar">Ayarlar</button><button type="button" class="go2" data-act="menu">Görevler</button><button type="button" class="go2" data-act="close">Oyunu kapat</button></div></div>`}
 function gResultHTML(){const r=G.res,m=G.m,b=GS.best[gBK(m)],nx=gNxM()>=0;
@@ -5850,6 +5928,102 @@ window.__mhGame={gOvOpen,gOvClose,gOvTick,gOvKey,gBigFx,gMsD,gMsCfg,gMsSim,gMsPh
 
 renderList();info();if(S.cmp.on){if(window.__cmp){window.__cmp.load();cmpUI()}else S.cmp.on=false}
 }
+</script>
+<!-- v18: telefon arayüzü. 900 px altı ya da yatay telefon: tek ekran, altta sekmeler; masaüstü düzeni değişmez. -->
+<style>
+.mnav,.vmob{display:none}
+button,select,summary,label{touch-action:manipulation}
+@media screen and (max-width:900px),screen and (max-height:500px){
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh}
+.top{flex:none;flex-wrap:nowrap;gap:10px;padding:calc(5px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left))}
+.top h1{font-size:24px}#hsub{display:none}.badge{border:0;font-size:12px;padding:0;opacity:.8}
+.app{display:block;position:relative;flex:1 1 0;height:auto;min-height:0}
+.view{position:absolute;inset:0;height:auto;min-height:0}
+.list,.panel{position:absolute;inset:0;z-index:3;display:none}
+body[data-m=liste] .list{display:flex}
+body[data-m=bilgi] .panel,body[data-m=maket] .panel{display:grid;top:38%;padding:14px 12px 24px;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0003;-webkit-overflow-scrolling:touch}
+body[data-m=bilgi] .view,body[data-m=maket] .view{bottom:calc(62% - 14px)}
+body[data-m=bilgi] .mk-m,body[data-m=maket] .mk-b{display:none!important}
+.card{border-radius:14px}.card h3{font-size:22px}.dl{font-size:15px}.ck{min-height:44px;font-size:15px}.ck input{width:22px;height:22px}.fld select,.seg button,.scrow input{min-height:46px}.tip,.est{font-size:14px}
+/* model listesi: dikey, tam ekran */
+.lhead{padding:10px 12px}.lhead input{min-height:46px}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;min-height:40px;font-size:15px}
+.items{display:block;overflow:hidden auto;padding:6px 8px 16px;scroll-snap-type:none}.it{width:100%;min-height:56px}.it b{font-size:17px}.it small{font-size:14px}
+.oth{writing-mode:horizontal-tb;transform:none;margin:12px 8px 4px;align-self:auto}
+.types button{min-height:46px;font-size:15px}
+/* 3B görünüm */
+.vbar{top:8px;left:8px;right:8px;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.vbar::-webkit-scrollbar{display:none}
+.vbar .vb{flex:1 0 auto;min-height:42px;padding:4px 9px}
+#oriBtn2,#flyBtn{display:none!important}
+.vmob{display:flex;gap:6px;position:absolute;right:8px;top:58px;z-index:2}.vmob .vb{min-height:42px}
+.vtog{display:none;left:auto;right:8px;top:106px;max-width:calc(100% - 16px);max-height:calc(100% - 114px);overflow:auto;grid-template-columns:1fr 1fr;gap:6px;justify-items:stretch;padding:8px;border-radius:12px;background:#ffffffe6;box-shadow:0 4px 18px #0003;z-index:3}
+.view.vm .vtog{display:grid}.vtog .vb{min-height:44px}
+.vname{left:12px;bottom:10px}
+body[data-m=bilgi] .vname h2,body[data-m=maket] .vname h2{font-size:21px}body[data-m=bilgi] .vname,body[data-m=maket] .vname{bottom:18px}
+/* alt sekmeler */
+.mnav{display:flex;flex:none;background:var(--ol3);border-top:1px solid #435039;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));z-index:6}
+.mnav button{flex:1;min-width:0;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;border:0;background:transparent;color:#c3ccb7;font:500 13px/1.1 Barlow,system-ui,sans-serif;cursor:pointer;padding:4px 2px}
+.mnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mnav button[aria-current=true]{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
+.mnav .oyna{color:#ffb08f}.mnav .oyna:disabled{opacity:.4}
+/* tam ekran pencereler */
+.ovh{gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.ovh h3{flex:1 1 calc(100% - 110px);font-size:20px;order:0}
+#ovx,#orix,#anx,#vix{order:1}.ovh>button,.ovh>.oseg,.ovh>a{order:2;flex:1 1 auto;min-height:44px;padding:6px 10px;font-size:15px}.ovh #ovx,.ovh #orix,.ovh #anx,.ovh #vix{flex:none}
+.oseg button{flex:1;min-height:44px;font-size:14px}.ovb{padding:10px;gap:12px}
+.olist button{width:44px;height:44px;font-size:15px}.onav{position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:1}
+}
+/* yatay telefon: sekmeler solda, panel sağda */
+@media screen and (max-height:500px) and (orientation:landscape){
+body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:100dvh}
+.top{display:none}.app{grid-column:2;grid-row:1}
+.mnav{grid-column:1;grid-row:1;flex-direction:column;width:calc(68px + env(safe-area-inset-left));padding:4px 0 4px env(safe-area-inset-left);border-top:0;border-right:1px solid #435039}
+.mnav button{min-height:0}.mnav button[aria-current=true]{box-shadow:inset 3px 0 0 var(--acc)}
+body[data-m=bilgi] .panel,body[data-m=maket] .panel{top:0;left:50%;border-radius:0}
+body[data-m=bilgi] .view,body[data-m=maket] .view{bottom:0;right:50%}
+body[data-m=liste] .list{right:auto;width:340px}body[data-m=liste] .view{left:340px}
+.list{overflow:auto}.items{flex:none;overflow:visible}
+.vtog{grid-template-columns:repeat(3,1fr)}
+}
+/* oyun: telefon */
+.gtop{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+.gm.touch #gSndB,.gm.touch #gFs,.gm.touch #gX{display:none}
+.gm.touch .gstick{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+.gm.touch .grt{right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+.gm.touch .gtl{left:calc(12px + env(safe-area-inset-left))}.gm.touch .gbl{left:calc(14px + env(safe-area-inset-left))}
+@media(max-width:900px),(max-height:500px){
+.gtop button{min-height:44px}.gpan{padding:calc(60px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.gbox{padding:14px 12px 12px}.gpgb{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gpgb .go2{font-size:14px;padding:4px 6px}
+.gkb{min-height:44px}
+.gbox:has(>.gpgw){display:flex;flex-direction:column}.gbox:has(>.gpgw)>*{flex:none}.gbox>.gayr{order:8;margin-top:6px}.gbox>.gpgw{order:9;margin-top:14px}
+}
+@media(max-width:600px){.gmis{grid-template-columns:1fr}.gm.touch .gtl{top:12px;max-width:calc(100% - 190px)}}
+@media(max-height:500px) and (orientation:landscape){.gpan{padding-top:56px}.gbox{max-width:none}.gm.touch #gMap{width:110px;height:110px}.gm.touch .gstick{width:140px;height:140px}.gm.touch .gbl{bottom:16px;left:calc(180px + env(safe-area-inset-left))}.gpgb{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<nav class="mnav" id="mnav" aria-label="Bölümler">
+<button type="button" data-m="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Modeller</button>
+<button type="button" data-m="uc" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>3B</button>
+<button type="button" data-m="bilgi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Bilgi</button>
+<button type="button" data-m="maket"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6L20 17M8.2 16.4L20 7"/></svg>Maket</button>
+<button type="button" class="oyna" id="mFly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Uç</span></button>
+</nav>
+<script>
+(function(){const $=s=>document.querySelector(s),nav=$('#mnav'),B=document.body,view=$('#view'),mq=matchMedia('(max-width:900px),(max-height:500px)');
+/* kart → sekme: bilgi (mk-b) ya da maket (mk-m) */
+document.querySelectorAll('.panel>.card').forEach(c=>c.classList.add(c.querySelector('#prev,#oriBtn,#tips,#vids')?'mk-m':'mk-b'));
+const row=document.createElement('div');row.className='vmob';row.innerHTML='<button type="button" class="vb" id="mView" aria-expanded="false">Görünüm</button>';view.appendChild(row);
+const cmp=$('#cmpBtn'),home=cmp.nextSibling,bar=cmp.parentNode,tog=v=>{view.classList.toggle('vm',v);$('#mView').setAttribute('aria-expanded',v);$('#mView').setAttribute('aria-pressed',v)};
+function go(m){B.dataset.m=m;tog(false);nav.querySelectorAll('[data-m]').forEach(b=>b.dataset.m===m?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));if(m!=='uc')$('.panel').scrollTop=0;if(m==='liste'){const c=$('#items [aria-current=true]');if(c)c.scrollIntoView({block:'center'})}}
+function lay(){if(mq.matches)row.prepend(cmp);else{bar.insertBefore(cmp,home);tog(false)}}
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)go(b.dataset.m)});
+$('#mView').addEventListener('click',()=>tog(!view.classList.contains('vm')));$('#cv').addEventListener('pointerdown',()=>tog(false));
+$('#items').addEventListener('click',e=>{if(e.target.closest('.it')&&cmp.getAttribute('aria-pressed')!=='true')go('uc')});
+$('#dsPre').addEventListener('click',e=>{if(e.target.closest('button'))go('bilgi')});
+cmp.addEventListener('click',()=>{if(mq.matches)setTimeout(()=>go(cmp.getAttribute('aria-pressed')==='true'?'liste':'uc'),0)});
+const fly=$('#flyBtn'),mf=$('#mFly'),sync=()=>{mf.lastChild.textContent=fly.textContent;mf.disabled=fly.disabled||fly.hidden;mf.title=fly.title};
+mf.addEventListener('click',()=>fly.click());new MutationObserver(sync).observe(fly,{attributes:true,childList:true,characterData:true,subtree:true});sync();
+mq.addEventListener('change',lay);lay();go('uc')})();
 </script>
 </body>
 </html>
