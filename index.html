@@ -1211,7 +1211,7 @@ A.forEach((a,i)=>{a.no=i+1;if(a.ty){if(a.ty==='roket')a.S=+(2*ext(a.g)[1]).toFix
 /* ================= v9: Tasarım atölyesi — kendi uçağını tasarla ================= */
 /* Tasarımlar tarayıcıda 'mh-tasarim' anahtarıyla saklanır. Geometri metre cinsinden ve hazır uçaklarla aynı biçimde (g) üretilir;
    böylece 3B görünüm, A4 maket, kılavuz, animasyon, karşılaştırma ve uçuş oyunu tasarımlar için de aynen çalışır. */
-const MWV='22.0';/* sw.js içindeki sürümle aynı olmalı */
+const MWV='22.1';/* sw.js içindeki sürümle aynı olmalı */
 const DSK='mh-tasarim',DSMAX=30;
 const DSPRE={
 egitim:{n:'Eğitim uçağı',d:'Düz kanat, önde pervane, iki kişilik',col:'#e4e6e2',p:{L:9,fw:.13,fh:1.05,nose:.16,tail:.3,cr:2,canX:.3,b:10.5,wc:.2,tp:.6,sw:2,dh:5,wx:.3,wz:-.6,wt:.13,tt:'klasik',hs:.2,vs:.12,eng:'pervane',cg:32}},
@@ -6013,10 +6013,16 @@ const q=BQ.q=bqMake();if(q.a)BQ.used.add(q.a.id);const d=dlgOpen('bqD',`<p class
 if(q.cv){const A0=[S.gear,S.tanks,S.arms,S.uw];try{S.gear=S.tanks=S.arms=S.uw=false;thumbDraw(d.querySelector('#bqC'),q.a,q.cv)}finally{[S.gear,S.tanks,S.arms,S.uw]=A0}}
 d.querySelector('.bqo').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||BQ.q.done)return;BQ.q.done=1;const ok=q.o[+b.dataset.o][1];if(ok)BQ.s++;BQ.i++;d.querySelectorAll('[data-o]').forEach((x,i)=>{x.disabled=true;if(q.o[i][1])x.classList.add('ok');else if(x===b)x.classList.add('no')});d.querySelector('.bqe').textContent=(ok?'Doğru. ':'Yanlış. ')+q.e;const n=d.querySelector('#bqN');n.hidden=false;n.onclick=bqNext;n.focus({preventScroll:false})}}
 /* ================= v22: yenilikler ================= */
-const NEWS=[['22.0',['Dünya savaşı seferi: 1916’dan 1945’e, sırayla açılan 10 görev','Hacimli maket (deneme): katlanıp yapıştırılan dolu gövdeli kâğıt uçak','Modeller listesinde küçük resimler, favoriler, ülke süzgeci ve sıralama','Modeli kendi odanızda görme (destekleyen telefonlarda)','Bilgi yarışması ve arkadaşa meydan okuma bağlantısı','Daha kısa oyun menüsü; makette zorluk ve süre tahmini']],['21.0',['Birinci ve İkinci Dünya Savaşı’ndan 16 pervaneli uçak','Oyunda makineli tüfek, top, roket ve bomba']],['20.0',['Helikopter tasarımcısı, maket takibi ve galeri, günün helikopter görevi']]];
-function nwOpen(){dlgOpen('nwD','<h3>Yenilikler</h3>'+NEWS.map(([v,L])=>`<h4>Sürüm ${v}</h4><ul class="kul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')+'<div class="mwb"><button type="button" class="go" data-x>Tamam</button></div>')}
-{let o='',old=false;try{o=localStorage.getItem('mh-surum')||'';old=!!localStorage.getItem('maket-hangari');localStorage.setItem('mh-surum',MWV)}catch(e){}
-if(o!==MWV&&(o||old))setTimeout(()=>{if($('#swB')||document.querySelector('dialog[open]'))return;const d=document.createElement('div');d.className='swb';d.setAttribute('role','status');d.innerHTML=`<span>Sürüm ${MWV} yüklendi.</span><button type="button">Yenilikler</button><button type="button" aria-label="Kapat">✕</button>`;document.body.appendChild(d);const[y,n]=d.querySelectorAll('button');y.onclick=()=>{d.remove();nwOpen()};n.onclick=()=>d.remove();setTimeout(()=>d.remove(),12000)},3500)}
+/* Her yayında en üste [sürüm, [değişiklikler]] eklenir; ilk sürüm MWV ile aynı olmalı. Yeni sürümün ilk açılışında kullanıcıya bu özet gösterilir. */
+const NEWS=[['22.1',['Yeni sürüm geldiğinde değişikliklerin özeti ilk açılışta kendiliğinden gösteriliyor']],['22.0',['Dünya savaşı seferi: 1916’dan 1945’e, sırayla açılan 10 görev','Hacimli maket (deneme): katlanıp yapıştırılan dolu gövdeli kâğıt uçak','Modeller listesinde küçük resimler, favoriler, ülke süzgeci ve sıralama','Modeli kendi odanızda görme (destekleyen telefonlarda)','Bilgi yarışması ve arkadaşa meydan okuma bağlantısı','Daha kısa oyun menüsü; makette zorluk ve süre tahmini']],['21.0',['Birinci ve İkinci Dünya Savaşı’ndan 16 pervaneli uçak','Oyunda makineli tüfek, top, roket ve bomba']],['20.0',['Helikopter tasarımcısı, maket takibi ve galeri, günün helikopter görevi']]];
+function nwOpen(){dlgOpen('nwD','<h3>Yenilikler</h3>'+nwL(NEWS)+'<div class="mwb"><button type="button" class="go" data-x>Tamam</button></div>')}
+const nwN=v=>{const[a,b]=String(v).split('.');return(+a||0)*1000+(+b||0)},nwL=N=>N.map(([v,L])=>`<h4>Sürüm ${v}</h4><ul class="kul">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('');
+/* o: kullanıcının en son gördüğü sürüm; bilinmiyorsa yalnızca son sürüm özetlenir */
+function nwNew(o){const N=o?NEWS.filter(n=>nwN(n[0])>nwN(o)):NEWS.slice(0,1),d=dlgOpen('nwY',`<h3>Yeni sürüm geldi: ${MWV}</h3><p>${o?`Uygulama ${esc(o)} sürümünden ${MWV} sürümüne güncellendi.`:'Uygulama güncellendi.'} ${N.length?'Neler değişti:':'Küçük düzeltmeler yapıldı.'}</p>${nwL(N)}<div class="mwb"><button type="button" class="go" data-x>Tamam</button><button type="button" class="go2" data-all>Önceki sürümler</button></div>`);d.scrollTop=0;d.querySelector('[data-all]').onclick=()=>{d.close();nwOpen()}}
+{const K='mh-surum',put=()=>{try{localStorage.setItem(K,MWV)}catch(e){}};let o='',old=false;try{o=localStorage.getItem(K)||'';old=!!localStorage.getItem('maket-hangari')}catch(e){}
+if(!o&&!old||o&&nwN(o)>nwN(MWV))put();
+/* açılış ekranı, oyun ya da başka bir pencere varken beklenir; özet gösterilmeden sürüm görüldü sayılmaz */
+else if(o!==MWV){const t=setInterval(()=>{if(document.hidden||$('#mwSplash')||!$('#game').hidden||$('#ov').classList.contains('on')||document.querySelector('dialog[open]'))return;clearInterval(t);put();nwNew(o)},400)}}
 $('#items').addEventListener('click',e=>{const b=e.target.closest('[data-x2]');if(b)b.dataset.x2==='bq'?bqOpen():nwOpen()});
 /* ================= v22: hacimli maket (deneme) =================
    Gövde 12 kenarlı halkalara bölünür; her halkanın yüzeyi üçgen üçgen düzleme açılır, bu yüzden kenar boyları korunur.

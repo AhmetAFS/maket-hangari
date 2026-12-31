@@ -37,7 +37,7 @@ Sonra http://localhost:8765 adresini açın.
 | --- | --- |
 | `index.html` | Uygulamanın kendisi |
 | `lib/` | Kütüphaneler; baskı araçları gerektiğinde yüklenir |
-| `sw.js` | Çevrimdışı önbellek. Her sürümde buradaki `V` ile `index.html` içindeki `MWV` birlikte artırılır; `lib/` değişirse `L` de artırılır |
+| `sw.js` | Çevrimdışı önbellek. Her sürümde buradaki `V` ile `index.html` içindeki `MWV` birlikte artırılır; `index.html` içindeki `NEWS` listesinin başına yeni sürümün değişiklikleri yazılır (ilk açılışta kullanıcıya gösterilir); `lib/` değişirse `L` de artırılır |
 | `manifest.webmanifest`, `icons/` | Ana ekrana ekleme bilgileri |
 
 ## Notlar
